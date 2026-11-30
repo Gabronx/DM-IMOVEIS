@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Header from "@/components/layout/Header";
@@ -149,17 +150,31 @@ function SemImoveis({ finalidade }: { finalidade: Finalidade }) {
           </Link>
         </div>
       </div>
-      <div className="flex flex-col justify-center gap-4 border-t border-line bg-mist px-6 py-12 md:border-l md:border-t-0 md:px-12">
-        <p className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-graphite">Enquanto isso</p>
-        <Link href={aluguel ? "/comprar" : "/alugar"} className="group flex items-center justify-between gap-4 border-b border-line pb-4">
-          <span className="font-serif text-[1.625rem] transition-colors group-hover:text-gold">
+      {/* Foto com véu preto suave para o texto branco ficar legível */}
+      <div className="relative isolate flex min-h-[320px] flex-col justify-center gap-4 overflow-hidden bg-black px-6 py-12 text-white md:px-12">
+        <Image
+          src="/img/site/imoveis-para-alugar.jpg"
+          alt=""
+          fill
+          // Bloco alto e estreito: a foto 16:9 é cortada pela altura e aparece ~2,5x mais larga que o bloco
+          sizes="(min-width: 768px) 960px, 220vw"
+          quality={85}
+          className="-z-10 object-cover opacity-80"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.45)_50%,rgba(0,0,0,0.75)_100%)]"
+          aria-hidden
+        />
+        <p className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-white/70">Enquanto isso</p>
+        <Link href={aluguel ? "/comprar" : "/alugar"} className="group flex items-center justify-between gap-4 border-b border-white/20 pb-4">
+          <span className="font-serif text-[1.625rem] transition-colors group-hover:text-[#d9c08a]">
             {aluguel ? "Ver imóveis à venda" : "Ver imóveis para alugar"}
           </span>
-          <span aria-hidden className="text-gold transition-transform duration-500 group-hover:translate-x-1">→</span>
+          <span aria-hidden className="text-[#d9c08a] transition-transform duration-500 group-hover:translate-x-1">→</span>
         </Link>
-        <Link href="/sobre" className="group flex items-center justify-between gap-4 border-b border-line pb-4">
-          <span className="font-serif text-[1.625rem] transition-colors group-hover:text-gold">Conhecer a consultoria</span>
-          <span aria-hidden className="text-gold transition-transform duration-500 group-hover:translate-x-1">→</span>
+        <Link href="/sobre" className="group flex items-center justify-between gap-4 border-b border-white/20 pb-4">
+          <span className="font-serif text-[1.625rem] transition-colors group-hover:text-[#d9c08a]">Conhecer a consultoria</span>
+          <span aria-hidden className="text-[#d9c08a] transition-transform duration-500 group-hover:translate-x-1">→</span>
         </Link>
       </div>
     </div>

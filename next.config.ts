@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    // 85 para as fotos grandes de ambiente (banner, faixas); 75 (padrão) para o resto
+    qualities: [75, 85],
     // Fotos dos imóveis hospedadas pela EEmovel (enquanto forem a fonte dos dados).
     remotePatterns: [{ protocol: "https", hostname: "brokers.eemovel.com.br", pathname: "/media/**" }],
   },

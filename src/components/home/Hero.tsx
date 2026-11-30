@@ -11,13 +11,16 @@ export default function Hero({ opcoes, hero }: { opcoes: OpcoesBusca; hero: Cont
 
   // Imagem principal da página (LCP): carrega já, com prioridade alta.
   const comum = { alt: hero.imagemAlt, fill: true, loading: "eager", fetchPriority: "high" } as const;
-  const desktop = getImageProps({ ...comum, src: hero.imagem ?? PADRAO, sizes: "100vw" }).props;
+  // A foto tem 124% da altura da seção (parallax): em telas pouco largas ela é cortada pela altura e
+  // aparece mais larga que a tela. Os "sizes" abaixo pedem a resolução que realmente aparece.
+  const comumAlta = { ...comum, quality: 85 } as const;
+  const desktop = getImageProps({ ...comumAlta, src: hero.imagem ?? PADRAO, sizes: "(min-aspect-ratio: 2/1) 100vw, 200vh" }).props;
   // Sem foto vertical, usa a horizontal maior (ela é cortada pelas laterais em telas em pé).
   const temCelular = Boolean(hero.imagemCelular);
   const { srcSet, sizes, ...rest } = getImageProps({
-    ...comum,
+    ...comumAlta,
     src: hero.imagemCelular ?? hero.imagem ?? PADRAO,
-    sizes: temCelular ? "100vw" : "200vh",
+    sizes: temCelular ? "(max-aspect-ratio: 7/10) 72vh, 100vw" : "200vh",
   }).props;
   const celular = { srcSet, sizes, rest };
 
@@ -31,7 +34,7 @@ export default function Hero({ opcoes, hero }: { opcoes: OpcoesBusca; hero: Cont
         <Parallax velocidade={0.35} className="absolute inset-x-0 -top-[6%] -z-10 h-[124%]">
           {/* Foto horizontal em telas deitadas e vertical em telas em pé (celular) */}
           <picture>
-            <source media="(min-aspect-ratio: 1/1)" srcSet={desktop.srcSet} sizes="100vw" />
+            <source media="(min-aspect-ratio: 1/1)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
             <source media="(max-aspect-ratio: 1/1)" srcSet={celular.srcSet} sizes={celular.sizes} />
             {/* eslint-disable-next-line jsx-a11y/alt-text -- o alt vem nas props geradas por getImageProps */}
             <img {...celular.rest} className="object-cover object-[50%_60%]" />

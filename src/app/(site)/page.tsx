@@ -155,7 +155,9 @@ export default async function Home() {
                 src="/img/anuncie.jpg"
                 alt=""
                 fill
-                sizes="(min-width: 1280px) 1200px, 100vw"
+                // No celular o cartão é alto e estreito: a foto aparece bem mais larga que a tela
+                sizes="(min-width: 1280px) 1200px, (min-width: 768px) 100vw, 360vw"
+                quality={85}
                 className="object-cover opacity-55"
               />
             </Parallax>

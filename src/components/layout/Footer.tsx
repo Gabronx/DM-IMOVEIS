@@ -19,7 +19,7 @@ export default async function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-[#16130e] text-white">
       <Parallax velocidade={0.2} className="absolute inset-x-0 -top-[20%] -z-10 h-[140%]">
-        <Image src="/img/rodape.jpg" alt="" fill sizes="100vw" className="object-cover opacity-60" />
+        <Image src="/img/rodape.jpg" alt="" fill sizes="(max-width: 767px) 300vw, 100vw" className="object-cover opacity-60" />
       </Parallax>
       {/* Véu escuro neutro (sem o azul) para o texto branco seguir legível… */}
       <div

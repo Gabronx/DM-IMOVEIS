@@ -35,7 +35,9 @@ export default async function Anuncie() {
                     src="/img/anuncie.jpg"
                     alt="Sala de jantar integrada a um jardim interno, com mesa de madeira e cadeiras"
                     fill
-                    sizes="(min-width: 1024px) 40vw, 92vw"
+                    // A foto (16:9) preenche uma caixa 4:3 com parallax (150% de altura): aparece ~2x mais larga que a coluna
+                    sizes="(min-width: 1024px) 80vw, 185vw"
+                    quality={85}
                     className="object-cover"
                     loading="eager"
                   />

@@ -39,7 +39,7 @@ export default async function Sobre() {
           {/* ---------- Imagem com parallax ---------- */}
           <div className="relative mt-16 h-[52vh] min-h-[320px] overflow-hidden max-md:order-last md:mt-36 md:h-[70vh]">
             <Parallax velocidade={0.25} className="absolute inset-x-0 -top-[20%] h-[140%]">
-              <Image src={paginaSobre.imagemFaixa ?? "/img/site/hero/imagem.jpg"} alt="" fill sizes="100vw" className="object-cover" />
+              <Image src={paginaSobre.imagemFaixa ?? "/img/site/hero/imagem.jpg"} alt="" fill sizes="(max-width: 767px) 240vw, 100vw" quality={85} className="object-cover" />
             </Parallax>
           </div>
 
