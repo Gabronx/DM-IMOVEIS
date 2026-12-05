@@ -1,0 +1,101 @@
+"use client";
+
+import { useOptimistic, useTransition } from "react";
+import { excluirLead, marcarLead } from "@/app/painel/acoes";
+import type { Lead } from "@/lib/painel/dados";
+
+const origens: Record<Lead["origem"], string> = {
+  "interesse-imovel": "Interesse em imóvel",
+  anuncie: "Quer anunciar",
+  contato: "Contato",
+};
+const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
+
+function whatsapp(telefone: string, nome: string) {
+  let n = telefone.replace(/\D/g, "");
+  if (n.length <= 11) n = `55${n}`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(`Olá, ${nome.split(" ")[0]}! Aqui é a Deborah, da DM Consultoria.`)}`;
+}
+
+export default function ListaContatos({ leads }: { leads: Lead[] }) {
+  const [lista, alterar] = useOptimistic(leads, (atual, mudanca: { id: string; lido?: boolean; removido?: boolean }) =>
+    mudanca.removido
+      ? atual.filter((l) => l.id !== mudanca.id)
+      : atual.map((l) => (l.id === mudanca.id ? { ...l, lido: mudanca.lido ?? l.lido } : l)),
+  );
+  const [, iniciar] = useTransition();
+
+  if (lista.length === 0) {
+    return (
+      <p className="mt-8 rounded-[12px] border border-dashed border-line bg-white px-6 py-12 text-center text-graphite">
+        Nenhum contato recebido ainda. Os formulários do site aparecem aqui.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="mt-6 space-y-3">
+      {lista.map((l) => (
+        <li key={l.id} className={`rounded-[12px] border bg-white p-5 ${l.lido ? "border-line" : "border-gold"}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="flex flex-wrap items-center gap-2 text-[0.75rem] text-graphite">
+                {!l.lido && <span className="rounded-full bg-gold px-2 py-0.5 font-semibold text-white">Novo</span>}
+                <span>{origens[l.origem]}</span>
+                {l.imovel_codigo && <span>· Imóvel {l.imovel_codigo}</span>}
+                <span>· {data.format(new Date(l.criado_em))}</span>
+              </p>
+              <p className="mt-1 text-[1.125rem] font-medium">{l.nome}</p>
+              <p className="text-[0.875rem] text-graphite">
+                <a href={`mailto:${l.email}`} className="hover:text-ink">
+                  {l.email}
+                </a>{" "}
+                · {l.telefone}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[0.8125rem]">
+              <a href={whatsapp(l.telefone, l.nome)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-ink px-4 py-2 text-white hover:bg-gold">
+                Responder no WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  iniciar(async () => {
+                    alterar({ id: l.id, lido: !l.lido });
+                    await marcarLead(l.id, !l.lido);
+                  })
+                }
+                className="rounded-full border border-line px-4 py-2 hover:border-ink"
+              >
+                {l.lido ? "Marcar como novo" : "Marcar como lido"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirm(`Apagar o contato de ${l.nome}?`)) return;
+                  iniciar(async () => {
+                    alterar({ id: l.id, removido: true });
+                    await excluirLead(l.id);
+                  });
+                }}
+                className="rounded-full px-3 py-2 text-red-700 hover:bg-red-50"
+              >
+                Apagar
+              </button>
+            </div>
+          </div>
+          {(l.mensagem || Object.keys(l.extras ?? {}).length > 0) && (
+            <div className="mt-3 border-t border-line pt-3 text-[0.9375rem] leading-relaxed">
+              {Object.entries(l.extras ?? {}).map(([k, v]) => (
+                <p key={k}>
+                  <span className="text-graphite">{k}:</span> {v}
+                </p>
+              ))}
+              {l.mensagem && <p className="mt-1 whitespace-pre-line">{l.mensagem}</p>}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}

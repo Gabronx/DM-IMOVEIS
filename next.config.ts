@@ -7,17 +7,21 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // 85 para as fotos grandes de ambiente (banner, faixas); 75 (padrão) para o resto
     qualities: [75, 85],
-    // Fotos dos imóveis hospedadas pela EEmovel (enquanto forem a fonte dos dados).
-    remotePatterns: [{ protocol: "https", hostname: "brokers.eemovel.com.br", pathname: "/media/**" }],
+    // Fotos dos imóveis: Storage do Supabase (bucket público "imoveis")
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      // Carteira antiga (EEmovel), usada só como reserva sem Supabase configurado
+      { protocol: "https", hostname: "brokers.eemovel.com.br", pathname: "/media/**" },
+    ],
   },
   // O conteúdo editável (/content) é lido do disco em tempo de execução: garante que ele
   // vá junto para as funções do servidor na hospedagem (Netlify).
   outputFileTracingIncludes: {
     "/**": ["./content/**/*"],
   },
-  // Atalho fácil de lembrar para o painel de conteúdo
+  // Atalho fácil de lembrar para o painel da consultora
   async redirects() {
-    return [{ source: "/admin", destination: "/keystatic", permanent: false }];
+    return [{ source: "/admin", destination: "/painel", permanent: false }];
   },
   // Cabeçalhos básicos de segurança
   async headers() {

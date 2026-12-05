@@ -58,16 +58,10 @@ async function lerAvaliacoes(_versao: string) {
   cacheLife("max");
   return exigir(await reader.singletons.avaliacoes.read(), "avaliacoes.json");
 }
-async function lerImoveisPainel(_versao: string) {
-  "use cache";
-  cacheLife("max");
-  return reader.collections.imoveis.all();
-}
 
 export const getHome = () => lerHome(versaoConteudo());
 export const getSobre = () => lerSobre(versaoConteudo());
 export const getAnuncie = () => lerAnuncie(versaoConteudo());
 export const getAvaliacoes = () => lerAvaliacoes(versaoConteudo());
-export const getImoveisPainel = () => lerImoveisPainel(versaoConteudo());
 
 export type ConteudoHome = Awaited<ReturnType<typeof getHome>>;

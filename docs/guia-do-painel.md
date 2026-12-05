@@ -1,43 +1,52 @@
 # Guia do painel — DM Consultoria
 
-O painel é onde você muda textos, fotos, destaques e imóveis do site, sem precisar de programador.
+O painel é onde você cadastra os imóveis, envia as fotos e vê os contatos que chegam pelo site.
 
-**Endereço:** `seusite.com.br/admin` (entre com a sua conta do GitHub).
-Depois de clicar em **Salvar**, o site atualiza sozinho em cerca de 1 minuto.
+**Endereço:** `seusite.com.br/painel` (ou `/admin`). Entre com o seu e-mail e senha.
+Tudo o que você salva aparece no site na hora.
 
 ---
 
-## Trocar o banner da página inicial
-
-1. Clique em **Página inicial** → **Banner principal**.
-2. Edite as três linhas do título. A linha 2 aparece em itálico.
-3. Em **Foto de fundo**, clique no botão de escolher arquivo (aparece como "Choose file"). Use uma foto horizontal, bem iluminada e grande.
-4. Em **Descrição da foto**, escreva o que aparece nela (ex.: "Sala ampla com sofá branco e janelas para o jardim"). Isso ajuda pessoas com deficiência visual e o Google.
-5. Clique em **Salvar**.
-
-## Escolher os imóveis em destaque
-
-- **Imóveis da EEmovel:** Página inicial → **Imóveis em destaque**. Adicione, remova e arraste para mudar a ordem.
-- **Imóveis cadastrados no painel:** abra o imóvel e marque **Mostrar em destaque na home**. Eles aparecem primeiro.
-
 ## Cadastrar um imóvel
 
-1. Clique em **Imóveis cadastrados no painel** → **+**.
-2. Preencha o **Código** (ex.: DM001), o título, a finalidade, o tipo, o preço e o bairro.
-3. Em **Descrição**, separe parágrafos com uma linha em branco. Linhas que começam com "- " viram uma lista.
-4. Em **Fotos**, adicione as imagens. A **primeira foto é a capa**, e você pode arrastar para mudar a ordem. Escreva uma **legenda** para cada uma (ex.: "Cozinha com ilha").
-5. Latitude e longitude são opcionais. Sem elas, o mapa mostra o bairro.
-6. Para tirar um imóvel do ar sem apagar, desmarque **Publicado no site**.
+1. Em **Imóveis**, clique em **+ Novo imóvel**.
+2. Preencha os dados. Só três são obrigatórios: **título**, **tipo** e **bairro**.
+   - **Código:** deixe vazio para gerar sozinho (DM013, DM014…).
+   - **Preço:** pode digitar com ou sem pontos (980000 ou 980.000). Vazio aparece como "Consulte".
+   - **Descrição:** cada linha vira um parágrafo no site.
+3. Clique em **Criar e adicionar fotos**.
+4. Envie as fotos (veja abaixo).
+5. Quando estiver tudo pronto, mude a **Situação** para **Publicado** e clique em **Salvar alterações**.
 
-## Avaliações
+> Enquanto estiver como **Rascunho**, o imóvel não aparece no site. Assim você pode cadastrar com calma.
 
-Em **Avaliações**, ajuste a nota média, o total de avaliações e as pessoas exibidas (até 4, com foto quadrada).
-Use apenas avaliações reais.
+## Enviar e organizar as fotos
 
-## Textos das páginas
+- Clique em **+ Adicionar fotos** e selecione várias de uma vez (no celular, escolha direto da galeria). Ou arraste as fotos do computador para a área de fotos.
+- Não precisa diminuir as fotos antes: o painel faz isso sozinho.
+- **A primeira foto é a capa** (aparece com a etiqueta dourada). Para trocar, clique em **Tornar capa** na foto desejada.
+- Para mudar a ordem, arraste uma foto para cima de outra, ou use as setas ← →.
+- Escreva uma **legenda** em cada foto (ex.: "Sala de estar com vista para o parque"). Ela ajuda pessoas com deficiência visual e o Google.
+- Para apagar uma foto, clique no **✕** no canto dela.
 
-- **A consultoria:** apresentação, foto, história e valores.
-- **Anuncie seu imóvel:** texto e etapas do "Como funciona".
-- **Página inicial:** "Por que a DM", serviços e a chamada para proprietários.
+## Destaques da página inicial
 
-> Alguns botões do painel aparecem em inglês (ex.: "Save" = Salvar, "Choose file" = Escolher arquivo, "Remove" = Remover).
+No cadastro do imóvel, marque **Destaque na home** e, em **Ordem**, escreva a posição (1, 2, 3…).
+A home mostra os imóveis marcados, na ordem escolhida. Recomendação: entre 3 e 6 destaques.
+
+## Vendeu ou alugou?
+
+Abra o imóvel e mude a **Situação** para **Vendido** ou **Alugado**. Ele sai do site, mas continua guardado no painel, com fotos e tudo.
+Use **Excluir imóvel** (no fim da página) só se quiser apagar de vez — não dá para desfazer.
+
+## Contatos
+
+Em **Contatos** aparecem todas as mensagens dos formulários do site (interesse em um imóvel, "Anuncie seu imóvel" e "Contato").
+Os novos ficam com a etiqueta **Novo** e um número no menu.
+
+- **Responder no WhatsApp** abre a conversa com a pessoa.
+- **Marcar como lido** tira o destaque.
+
+## Esqueci a senha
+
+Fale com o suporte do site para gerar uma senha nova.

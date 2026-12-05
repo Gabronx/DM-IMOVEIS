@@ -1,15 +1,20 @@
 /**
  * Camada de dados dos imóveis.
  *
- * As páginas só conversam com as funções deste arquivo, que juntam duas fontes:
- *  1. `src/data/imoveis.json` — carteira atual publicada pela EEmovel
- *     (será trocada pela API/feed quando a EEmovel liberar o acesso);
- *  2. imóveis cadastrados no painel (Keystatic), em `content/imoveis`.
+ * Fonte: banco do Supabase (tabelas `imoveis` e `fotos`), alimentado pelo painel (/painel).
+ * O site só mostra imóveis com status "publicado". A leitura fica em cache e é
+ * renovada na hora em que a consultora salva algo no painel (tag "imoveis").
+ *
+ * Sem o Supabase configurado (ex.: desenvolvimento sem .env.local), usa a cópia
+ * da carteira antiga em `src/data/imoveis.json`, só para o site não ficar vazio.
  * As páginas não precisam saber de onde cada imóvel veio.
  */
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import dados from "@/data/imoveis.json";
-import { getImoveisPainel } from "./conteudo";
+import { supabasePublico } from "./supabase/publico";
+import { supabaseConfigurado, urlFoto } from "./supabase/config";
+import { categoriaDoTipo, slugificar } from "./slug";
 
 export type Finalidade = "venda" | "aluguel";
 
@@ -42,19 +47,9 @@ export type Imovel = {
   cidade: string;
   uf: string;
   atualizadoEm: string;
-  origem: "eemovel" | "painel";
-  /** Só para imóveis do painel: marcado como destaque da home. */
   destaque: boolean;
+  ordemDestaque: number | null;
 };
-
-function slugificar(t: string) {
-  return t
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 /** Parágrafos separados por linha em branco; cada linha de lista vira um item. */
 function paragrafos(texto: string) {
@@ -64,52 +59,60 @@ function paragrafos(texto: string) {
     .filter(Boolean);
 }
 
-/**
- * Ajustes editoriais por imóvel, sem mexer na fonte original.
- * `capa`: índice da foto usada como capa (ex.: quando a 1ª foto tem texto escrito).
- * TODO: mover para o CMS.
- */
-const ajustes: Record<string, { capa?: number }> = {
-  "274444": { capa: 1 },
+const num = (v: unknown) => (v == null || v === "" ? null : Number(v));
+
+type LinhaBanco = {
+  codigo: string;
+  slug: string;
+  finalidade: Finalidade;
+  tipo: string;
+  titulo: string;
+  descricao: string;
+  preco: number | string | null;
+  condominio: number | string | null;
+  iptu: number | string | null;
+  bairro: string;
+  cidade: string;
+  uf: string;
+  quartos: number | null;
+  suites: number | null;
+  banheiros: number | null;
+  vagas: number | null;
+  area_util: number | string | null;
+  area_total: number | string | null;
+  andar: string | null;
+  comodidades: string[];
+  latitude: number | null;
+  longitude: number | null;
+  destaque: boolean;
+  ordem_destaque: number | null;
+  atualizado_em: string;
+  fotos: { caminho: string; legenda: string | null; ordem: number }[];
 };
 
-/** "COBERTURA DUPLEX - ELEVADOR" → "Cobertura duplex - elevador" */
-function normalizarTitulo(t: string) {
-  const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, "");
-  const maiusculas = letras.replace(/[^A-ZÀ-Þ]/g, "").length;
-  if (letras.length === 0 || maiusculas / letras.length < 0.6) return t.trim();
-  const minusculo = t.toLocaleLowerCase("pt-BR").trim();
-  return minusculo.charAt(0).toLocaleUpperCase("pt-BR") + minusculo.slice(1);
-}
+async function doBanco(): Promise<Imovel[]> {
+  "use cache";
+  cacheTag("imoveis");
+  cacheLife("hours");
 
-type ImovelEEmovel = Omit<Imovel, "legendas" | "origem" | "destaque">;
+  const { data, error } = await supabasePublico()
+    .from("imoveis")
+    .select(
+      "codigo, slug, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
+    )
+    .eq("status", "publicado")
+    .order("criado_em", { ascending: false });
+  if (error) throw new Error(`Supabase: ${error.message}`);
 
-const daEEmovel: Imovel[] = (dados as ImovelEEmovel[]).map((i) => {
-  const capa = ajustes[i.codigo]?.capa ?? 0;
-  const fotos = capa ? [i.fotos[capa], ...i.fotos.filter((_, n) => n !== capa)] : i.fotos;
-  return {
-    ...i,
-    titulo: normalizarTitulo(i.titulo),
-    fotos,
-    legendas: fotos.map(() => null),
-    origem: "eemovel",
-    destaque: false,
-  };
-});
-
-async function doPainel(): Promise<Imovel[]> {
-  const entradas = await getImoveisPainel();
-  return entradas
-    .filter(({ entry }) => entry.publicado)
-    .map(({ slug, entry: e }) => {
-      const fotos = e.fotos.filter((f) => f.imagem);
-      const codigo = e.codigo?.trim() || slug;
+  return (data as LinhaBanco[])
+    .map((e) => {
+      const fotos = [...e.fotos].sort((a, b) => a.ordem - b.ordem);
       return {
-        codigo,
-        slug: `${slugificar(`${e.tipo} ${e.quartos ?? ""} quartos ${e.bairro} ${e.cidade}`)}-${slugificar(codigo)}`,
+        codigo: e.codigo,
+        slug: e.slug,
         titulo: e.titulo,
         finalidade: e.finalidade,
-        categoria: ["Casa", "Sobrado", "Casa em condomínio"].includes(e.tipo) ? "Casa" : "Apartamento",
+        categoria: categoriaDoTipo(e.tipo),
         tipo: e.tipo,
         descricao: paragrafos(e.descricao),
         quartos: e.quartos,
@@ -117,30 +120,46 @@ async function doPainel(): Promise<Imovel[]> {
         banheiros: e.banheiros,
         vagas: e.vagas,
         andar: e.andar || null,
-        comodidades: [...e.comodidades],
-        fotos: fotos.map((f) => f.imagem),
+        comodidades: e.comodidades ?? [],
+        fotos: fotos.map((f) => urlFoto(f.caminho)),
         legendas: fotos.map((f) => f.legenda || null),
-        areaTotal: e.areaTotal,
-        areaUtil: e.areaUtil,
-        preco: e.preco,
-        condominio: e.condominio,
-        iptu: e.iptu,
+        areaTotal: num(e.area_total),
+        areaUtil: num(e.area_util),
+        preco: num(e.preco),
+        condominio: num(e.condominio),
+        iptu: num(e.iptu),
         lat: e.latitude,
         lng: e.longitude,
         bairro: e.bairro,
-        cidade: e.cidade || "Curitiba",
-        uf: e.uf || "PR",
-        atualizadoEm: "",
-        origem: "painel" as const,
+        cidade: e.cidade,
+        uf: e.uf,
+        atualizadoEm: e.atualizado_em,
         destaque: e.destaque,
+        ordemDestaque: e.ordem_destaque,
       };
     })
     .filter((i) => i.fotos.length > 0);
 }
 
+/** Reserva para desenvolvimento sem Supabase: carteira antiga (JSON). */
+function daCopiaLocal(): Imovel[] {
+  return (dados as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque">[]).map((i, n) => ({
+    ...i,
+    legendas: i.fotos.map(() => null),
+    destaque: n < 6,
+    ordemDestaque: n,
+  }));
+}
+
 async function carregar(): Promise<Imovel[]> {
-  // Imóveis do painel primeiro (são os mais recentes)
-  return [...(await doPainel()), ...daEEmovel];
+  if (!supabaseConfigurado) return daCopiaLocal();
+  try {
+    return await doBanco();
+  } catch (e) {
+    // Banco fora do ar: o site continua no ar (sem imóveis) em vez de mostrar erro.
+    console.error("[imoveis] falha ao ler o banco:", e);
+    return [];
+  }
 }
 
 export async function getImoveis(finalidade?: Finalidade) {
@@ -186,20 +205,14 @@ export async function getSemelhantes(base: Imovel, quantidade = 3) {
     .map(({ i }) => i);
 }
 
-/** Destaques da home: imóveis do painel marcados como destaque + os escolhidos da EEmovel, na ordem do painel. */
-export async function getDestaques(codigos: readonly string[]) {
+/** Destaques da home: imóveis marcados como destaque no painel, na ordem escolhida. */
+export async function getDestaques() {
   const todos = await carregar();
-  const doPainel = todos.filter((i) => i.origem === "painel" && i.destaque);
-  const escolhidos = await getImoveisPorCodigos([...codigos]);
-  const vistos = new Set<string>();
-  return [...doPainel, ...escolhidos].filter((i) => !vistos.has(i.codigo) && vistos.add(i.codigo));
-}
-
-export async function getImoveisPorCodigos(codigos: string[]) {
-  const todos = await carregar();
-  return codigos
-    .map((c) => todos.find((i) => i.codigo === c))
-    .filter((i): i is Imovel => Boolean(i));
+  const marcados = todos
+    .filter((i) => i.destaque)
+    .sort((a, b) => (a.ordemDestaque ?? 999) - (b.ordemDestaque ?? 999));
+  // Sem nenhum marcado, mostra os mais recentes para a home não ficar vazia.
+  return marcados.length ? marcados : todos.slice(0, 6);
 }
 
 export async function getBairros() {

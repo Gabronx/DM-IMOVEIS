@@ -1,26 +1,17 @@
 /**
- * Painel de conteúdo (Keystatic) — acessível em /keystatic (atalho: /admin).
+ * Textos das páginas (Keystatic) — acessível em /keystatic, só em desenvolvimento.
+ * Imóveis, fotos e contatos ficam no painel da consultora (/painel, Supabase).
  *
  * Em desenvolvimento as edições são gravadas direto nos arquivos de /content.
  * Em produção, defina NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO ("usuario/repositorio")
  * para que cada edição vire um commit no GitHub (e o Netlify publique sozinho).
  */
-import { collection, config, fields, singleton } from "@keystatic/core";
-import imoveisEEmovel from "./src/data/imoveis.json";
-import comodidades from "./src/data/comodidades.json";
+import { config, fields, singleton } from "@keystatic/core";
 
 const repo = process.env.NEXT_PUBLIC_KEYSTATIC_GITHUB_REPO as `${string}/${string}` | undefined;
 
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
-const opcoesEEmovel = imoveisEEmovel.map((i) => ({
-  value: i.codigo,
-  label: `${i.codigo} · ${i.tipo} · ${i.bairro} · ${i.preco ? brl.format(i.preco) : "Consulte"}`,
-}));
-
 const imagemSite = (label: string, description?: string) =>
   fields.image({ label, description, directory: "public/img/site", publicPath: "/img/site/" });
-
-const tiposImovel = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
 
 export default config({
   storage: repo ? { kind: "github", repo } : { kind: "local" },
@@ -30,7 +21,6 @@ export default config({
     navigation: {
       "Páginas": ["home", "sobre", "anuncie"],
       "Avaliações": ["avaliacoes"],
-      "Imóveis": ["imoveis"],
     },
   },
 
@@ -59,15 +49,6 @@ export default config({
             }),
           },
           { label: "Banner principal" },
-        ),
-        destaques: fields.array(
-          fields.select({ label: "Imóvel", options: opcoesEEmovel, defaultValue: opcoesEEmovel[0]?.value ?? "" }),
-          {
-            label: "Imóveis em destaque (EEmovel)",
-            description:
-              "Escolha e ordene os imóveis exibidos na home. Imóveis cadastrados aqui no painel entram em destaque marcando “Mostrar em destaque” no cadastro.",
-            itemLabel: (p) => opcoesEEmovel.find((o) => o.value === p.value)?.label ?? p.value,
-          },
         ),
         porQue: fields.object(
           {
@@ -174,97 +155,6 @@ export default config({
             validation: { length: { max: 4 } },
           },
         ),
-      },
-    }),
-  },
-
-  collections: {
-    /* ------------------------------ IMÓVEIS ------------------------------ */
-    imoveis: collection({
-      label: "Imóveis cadastrados no painel",
-      path: "content/imoveis/*",
-      slugField: "codigo",
-      format: { data: "json" },
-      columns: ["titulo", "bairro", "preco"],
-      entryLayout: "form",
-      schema: {
-        codigo: fields.slug({
-          name: {
-            label: "Código do imóvel",
-            description: "Ex.: DM001. Aparece na página, na URL e na mensagem do WhatsApp.",
-            validation: { length: { min: 1 } },
-          },
-          slug: {
-            label: "Código no endereço (gerado automaticamente)",
-            description: "Não precisa mexer. Evite alterar depois de publicado.",
-          },
-        }),
-        publicado: fields.checkbox({ label: "Publicado no site", defaultValue: true }),
-        destaque: fields.checkbox({ label: "Mostrar em destaque na home", defaultValue: false }),
-        titulo: fields.text({
-          label: "Título do anúncio",
-          description: "Ex.: Apartamento com 3 quartos e vista para o Parque Barigui",
-          validation: { isRequired: true },
-        }),
-        finalidade: fields.select({
-          label: "Finalidade",
-          options: [
-            { label: "Venda", value: "venda" },
-            { label: "Locação", value: "aluguel" },
-          ],
-          defaultValue: "venda",
-        }),
-        tipo: fields.select({
-          label: "Tipo",
-          options: tiposImovel.map((t) => ({ label: t, value: t })),
-          defaultValue: "Apartamento",
-        }),
-        preco: fields.integer({ label: "Preço (R$)", description: "Só números. Ex.: 980000", validation: { min: 0 } }),
-        condominio: fields.integer({ label: "Condomínio mensal (R$)", validation: { min: 0 } }),
-        iptu: fields.integer({ label: "IPTU anual (R$)", validation: { min: 0 } }),
-        bairro: fields.text({ label: "Bairro", validation: { isRequired: true } }),
-        cidade: fields.text({ label: "Cidade", defaultValue: "Curitiba" }),
-        uf: fields.text({ label: "UF", defaultValue: "PR" }),
-        quartos: fields.integer({ label: "Quartos", validation: { min: 0 } }),
-        suites: fields.integer({ label: "Suítes", validation: { min: 0 } }),
-        banheiros: fields.integer({ label: "Banheiros", validation: { min: 0 } }),
-        vagas: fields.integer({ label: "Vagas", validation: { min: 0 } }),
-        areaUtil: fields.number({ label: "Área útil (m²)", validation: { min: 0 } }),
-        areaTotal: fields.number({ label: "Área total (m²)", validation: { min: 0 } }),
-        andar: fields.text({ label: "Andar", description: "Opcional" }),
-        descricao: fields.text({
-          label: "Descrição",
-          multiline: true,
-          description: "Separe parágrafos com uma linha em branco. Linhas começando com “- ” viram lista.",
-        }),
-        comodidades: fields.multiselect({
-          label: "Comodidades",
-          options: comodidades.map((c) => ({ label: c, value: c })),
-        }),
-        fotos: fields.array(
-          fields.object({
-            imagem: fields.image({
-              label: "Foto",
-              directory: "public/img/imoveis",
-              publicPath: "/img/imoveis/",
-              validation: { isRequired: true },
-            }),
-            legenda: fields.text({
-              label: "Legenda",
-              description: "Descreva o ambiente. Ex.: Sala de estar com vista para o parque.",
-            }),
-          }),
-          {
-            label: "Fotos",
-            description: "A primeira foto é a capa. Arraste para mudar a ordem.",
-            itemLabel: (p) => p.fields.legenda.value || "Foto",
-          },
-        ),
-        latitude: fields.number({
-          label: "Latitude (opcional)",
-          description: "Sem coordenadas, o mapa mostra o bairro. No Google Maps: clique com o botão direito no local e copie os números.",
-        }),
-        longitude: fields.number({ label: "Longitude (opcional)" }),
       },
     }),
   },

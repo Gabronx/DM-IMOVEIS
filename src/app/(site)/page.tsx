@@ -15,7 +15,7 @@ import { getBairros, getDestaques, getImoveis, getOpcoesBusca } from "@/lib/imov
 export default async function Home() {
   const home = await getHome();
   const [destaques, bairros, opcoes, todos] = await Promise.all([
-    getDestaques(home.destaques),
+    getDestaques(),
     getBairros(),
     getOpcoesBusca(),
     getImoveis("venda"),

@@ -1,9 +1,11 @@
 import "server-only";
+import { supabaseAdmin } from "./supabase/admin";
 
 /**
  * Envio de contatos (leads) dos formulários.
  *
- * Configuração por variáveis de ambiente (ver .env.example):
+ * Todo contato é guardado no banco (tabela `leads`) e aparece no painel → Contatos.
+ * Além disso, opcionalmente, por variáveis de ambiente (ver .env.example):
  *  - RESEND_API_KEY + LEADS_EMAIL_PARA (+ LEADS_EMAIL_DE): envia por e-mail via Resend.
  *  - LEADS_WEBHOOK_URL: envia o mesmo conteúdo em JSON para um CRM / automação.
  * Sem nenhuma configuração (ambiente de desenvolvimento), o lead é só registrado no log.
@@ -47,6 +49,25 @@ export async function enviarLead(lead: Lead) {
   const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_EMAIL_DE, LEADS_WEBHOOK_URL } = process.env;
   const tarefas: Promise<unknown>[] = [];
 
+  const banco = supabaseAdmin();
+  if (banco) {
+    tarefas.push(
+      Promise.resolve(
+        banco.from("leads").insert({
+          origem: lead.origem,
+          nome: lead.nome,
+          email: lead.email,
+          telefone: lead.telefone,
+          mensagem: lead.mensagem ?? null,
+          imovel_codigo: lead.imovel?.codigo ?? null,
+          extras: lead.extras ?? {},
+        }),
+      ).then(({ error }) => {
+        if (error) throw new Error(`Banco: ${error.message}`);
+      }),
+    );
+  }
+
   if (RESEND_API_KEY && LEADS_EMAIL_PARA) {
     tarefas.push(
       fetch("https://api.resend.com/emails", {
@@ -78,7 +99,7 @@ export async function enviarLead(lead: Lead) {
   }
 
   if (tarefas.length === 0) {
-    // TODO: configurar e-mail de destino dos leads antes de publicar.
+    // Sem banco nem e-mail configurados (desenvolvimento): só registra no log.
     console.info("[lead] (sem envio configurado)", assunto(lead));
     return;
   }
