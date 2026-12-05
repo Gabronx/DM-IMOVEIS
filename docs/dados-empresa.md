@@ -7,7 +7,7 @@ Itens marcados "provisório" foram definidos "por agora" e podem mudar.
 | Nome | DM Consultoria Patrimonial | ok |
 | Consultora | Deborah Moreira (pessoa física) | ok |
 | CRECI | CRECI/PR 12345-F | ok |
-| WhatsApp / telefone | (41) 98511-5695 | ok |
+| WhatsApp / telefone | (41) 99162-6992 | ok |
 | Endereço | Rua Matheus Leme, 512 — Curitiba/PR | TODO: confirmar bairro, CEP e complemento |
 | Redes | @deborahmoreiraa (Instagram, Facebook, X) | ok |
 | E-mail | — | TODO |

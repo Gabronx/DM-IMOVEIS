@@ -27,7 +27,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
 
   if (lista.length === 0) {
     return (
-      <p className="mt-8 rounded-[12px] border border-dashed border-line bg-white px-6 py-12 text-center text-graphite">
+      <p className="mt-8 rounded-[16px] bg-white px-6 py-12 text-center text-graphite">
         Nenhum contato recebido ainda. Os formulários do site aparecem aqui.
       </p>
     );
@@ -36,7 +36,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
   return (
     <ul className="mt-6 space-y-3">
       {lista.map((l) => (
-        <li key={l.id} className={`rounded-[12px] border bg-white p-5 ${l.lido ? "border-line" : "border-gold"}`}>
+        <li key={l.id} className={`rounded-[16px] p-5 ${l.lido ? "bg-white" : "bg-[linear-gradient(110deg,var(--color-gold-soft),white_55%)]"}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="flex flex-wrap items-center gap-2 text-[0.75rem] text-graphite">
@@ -65,7 +65,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                     await marcarLead(l.id, !l.lido);
                   })
                 }
-                className="rounded-full border border-line px-4 py-2 hover:border-ink"
+                className="rounded-full bg-mist px-4 py-2 transition-colors hover:bg-ink hover:text-white"
               >
                 {l.lido ? "Marcar como novo" : "Marcar como lido"}
               </button>
@@ -85,7 +85,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
             </div>
           </div>
           {(l.mensagem || Object.keys(l.extras ?? {}).length > 0) && (
-            <div className="mt-3 border-t border-line pt-3 text-[0.9375rem] leading-relaxed">
+            <div className="mt-3 rounded-[10px] bg-mist/60 px-4 py-3 text-[0.9375rem] leading-relaxed">
               {Object.entries(l.extras ?? {}).map(([k, v]) => (
                 <p key={k}>
                   <span className="text-graphite">{k}:</span> {v}

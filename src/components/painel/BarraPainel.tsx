@@ -16,7 +16,7 @@ export default function BarraPainel({ atual }: { atual: "imoveis" | "contatos" }
   const link = (ativo: boolean) =>
     `rounded-full px-4 py-2 text-[0.875rem] transition-colors ${ativo ? "bg-ink text-white" : "text-graphite hover:bg-white hover:text-ink"}`;
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+    <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <Link href="/painel" className="flex items-center gap-3" aria-label="Painel — imóveis">
           <Image src="/img/logo-dm-preta.png" alt="" width={48} height={27} className="h-6 w-auto" />
@@ -38,7 +38,7 @@ export default function BarraPainel({ atual }: { atual: "imoveis" | "contatos" }
             Ver site ↗
           </Link>
           <form action={sair}>
-            <button type="submit" className="rounded-full border border-line bg-white px-4 py-2 hover:border-ink">
+            <button type="submit" className="rounded-full bg-mist px-4 py-2 transition-colors hover:bg-ink hover:text-white">
               Sair
             </button>
           </form>

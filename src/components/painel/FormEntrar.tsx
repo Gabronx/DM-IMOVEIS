@@ -6,7 +6,7 @@ import { entrar, type EstadoLogin } from "@/app/painel/acoes";
 export default function FormEntrar({ volta }: { volta: string }) {
   const [estado, acao, enviando] = useActionState<EstadoLogin, FormData>(entrar, {});
   const campo =
-    "mt-1.5 w-full rounded-[8px] border border-line bg-white px-4 py-3 text-[1rem] outline-none transition-colors focus:border-ink";
+    "mt-1.5 w-full rounded-[10px] bg-mist px-4 py-3 text-[1rem] outline-none transition-colors focus:bg-gold-soft/60";
   return (
     <form action={acao} className="space-y-5">
       <input type="hidden" name="volta" value={volta} />
@@ -19,7 +19,7 @@ export default function FormEntrar({ volta }: { volta: string }) {
         <input name="senha" type="password" autoComplete="current-password" required className={campo} />
       </label>
       {estado.erro && (
-        <p role="alert" className="rounded-[8px] bg-red-50 px-4 py-3 text-[0.875rem] text-red-800">
+        <p role="alert" className="rounded-[10px] bg-red-50 px-4 py-3 text-[0.875rem] text-red-800">
           {estado.erro}
         </p>
       )}

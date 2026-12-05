@@ -1,33 +1,57 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import BarraPainel from "@/components/painel/BarraPainel";
-import ListaImoveis from "@/components/painel/ListaImoveis";
-import { listarImoveis } from "@/lib/painel/dados";
+import Dashboard from "@/components/painel/Dashboard";
+import SecaoEquipe from "@/components/painel/SecaoEquipe";
+import { contarLeadsNaoLidos, listarImoveis, listarLeads } from "@/lib/painel/dados";
+import { empresa } from "@/content/site";
 
-async function Imoveis() {
-  const imoveis = await listarImoveis();
-  return <ListaImoveis imoveis={imoveis} />;
+/** Saudação pelo horário de Curitiba e o instante atual (para "parado há X dias"). Fora do componente: lê o relógio. */
+function momento() {
+  return { saudacao: saudacao(), agora: new Date().getTime() };
 }
 
-export default function PainelImoveis() {
+function saudacao() {
+  const hora = Number(
+    new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()),
+  );
+  const periodo = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+  return `${periodo}, ${empresa.consultora.split(" ")[0]}.`;
+}
+
+async function Conteudo() {
+  await connection();
+  const [imoveis, leads, naoLidos] = await Promise.all([listarImoveis(), listarLeads(), contarLeadsNaoLidos()]);
+  const { saudacao: ola, agora } = momento();
+  return (
+    <>
+      <Dashboard imoveis={imoveis} contatos={leads.slice(0, 4)} naoLidos={naoLidos} saudacao={ola} agora={agora} />
+      <SecaoEquipe />
+    </>
+  );
+}
+
+function Esqueleto() {
+  return (
+    <div aria-hidden>
+      <div className="h-24 w-80 animate-pulse rounded-[16px] bg-white" />
+      <div className="mt-12 h-28 animate-pulse rounded-[16px] bg-white" />
+      <div className="mt-14 grid grid-cols-2 gap-6 md:grid-cols-3 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="aspect-[4/5] animate-pulse rounded-[14px] bg-white" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function PainelInicio() {
   return (
     <>
       <BarraPainel atual="imoveis" />
-      <main className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-[2.25rem] leading-tight">Imóveis</h1>
-            <p className="text-[0.9375rem] text-graphite">Só os imóveis &quot;Publicado&quot; aparecem no site.</p>
-          </div>
-          <Link
-            href="/painel/imoveis/novo"
-            className="rounded-full bg-ink px-5 py-3 text-[0.9375rem] font-medium text-white transition-colors hover:bg-gold"
-          >
-            + Novo imóvel
-          </Link>
-        </div>
-        <Suspense fallback={<div className="mt-10 h-64 animate-pulse rounded-[12px] bg-white" />}>
-          <Imoveis />
+      <main className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
+        <Suspense fallback={<Esqueleto />}>
+          <Conteudo />
         </Suspense>
       </main>
     </>

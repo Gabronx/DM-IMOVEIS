@@ -1,0 +1,60 @@
+/* Painel administrativo: tipografia no estilo Apple, sem linhas nem sombras. */
+
+.painel {
+  /* SF Pro nos aparelhos Apple (fonte do sistema, sem licença extra); Inter nos demais, desenho quase idêntico. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+}
+
+/* Títulos: peso semibold e espaçamento justo, como nos títulos da Apple. */
+.painel .font-serif {
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+
+/* Círculo do "+": ao passar o mouse, um degradê dourado entra deslizando; o símbolo fica parado. */
+.circulo-dourado {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.circulo-dourado::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #ecd9a6 0%, #c9a45a 30%, #8b6b2e 62%, #4f3a14 100%);
+  background-size: 240% 240%;
+  background-position: 100% 100%;
+  opacity: 0;
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-position 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.group:focus-visible .circulo-dourado::before {
+  opacity: 1;
+  background-position: 0% 0%;
+}
+@media (hover: hover) {
+  .group:hover .circulo-dourado::before {
+    opacity: 1;
+    background-position: 0% 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .circulo-dourado::before {
+    transition: opacity 0.3s;
+  }
+}
+
+/* Mini textos dourados (eyebrows) e etiquetas: espaçamento entre letras mais contido. */
+.painel .eyebrow {
+  letter-spacing: 0.08em;
+}
+.painel .tracking-\[0\.12em\],
+.painel .tracking-\[0\.14em\] {
+  letter-spacing: 0.06em;
+}

@@ -93,27 +93,12 @@ function lerCampos(d: FormData) {
     ordem_destaque: inteiro(d, "ordem_destaque"),
   };
   if (!campos.tipo) erros.tipo = "Escolha o tipo.";
-  if (campos.titulo.length < 5) erros.titulo = "Escreva um título para o anúncio.";
-  if (!campos.bairro) erros.bairro = "Informe o bairro.";
-  return { campos, erros };
-}
-
-export async function criarImovel(_: EstadoImovel, d: FormData): Promise<EstadoImovel> {
-  const { supabase } = await exigirUsuario();
-  const { campos, erros } = lerCampos(d);
-  if (Object.keys(erros).length) return { erros };
-
-  const codigo = (texto(d, "codigo") || (await proximoCodigo(supabase))).toUpperCase();
-  const { data, error } = await supabase
-    .from("imoveis")
-    .insert({ ...campos, codigo, slug: slugImovel({ ...campos, codigo }) })
-    .select("id")
-    .single();
-  if (error) {
-    return { erro: error.code === "23505" ? `Já existe um imóvel com o código ${codigo}.` : `Não foi possível salvar: ${error.message}` };
+  // Rascunho pode ficar incompleto; para publicar, o anúncio precisa do mínimo.
+  if (campos.status === "publicado") {
+    if (campos.titulo.length < 5) erros.titulo = "Escreva um título para publicar.";
+    if (!campos.bairro) erros.bairro = "Informe o bairro para publicar.";
   }
-  atualizarSite();
-  redirect(`/painel/imoveis/${data.id}?novo=1`);
+  return { campos, erros };
 }
 
 export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData): Promise<EstadoImovel> {
@@ -121,8 +106,12 @@ export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData):
   const { campos, erros } = lerCampos(d);
   if (Object.keys(erros).length) return { erros };
 
-  const { data: atual } = await supabase.from("imoveis").select("codigo").eq("id", id).single();
+  const { data: atual } = await supabase.from("imoveis").select("codigo, fotos(count)").eq("id", id).single();
   if (!atual) return { erro: "Imóvel não encontrado." };
+  const totalFotos = (atual.fotos as unknown as { count: number }[])?.[0]?.count ?? 0;
+  if (campos.status === "publicado" && totalFotos === 0) {
+    return { erro: "Adicione pelo menos uma foto antes de publicar." };
+  }
 
   const { error } = await supabase
     .from("imoveis")
@@ -140,6 +129,43 @@ export async function excluirImovel(id: string) {
   await supabase.from("imoveis").delete().eq("id", id);
   atualizarSite();
   redirect("/painel");
+}
+
+/** Botão "+": cria um rascunho vazio e abre direto no editor (as fotos já podem ser enviadas). */
+export async function novoRascunho() {
+  const { supabase } = await exigirUsuario();
+  const codigo = await proximoCodigo(supabase);
+  const { data, error } = await supabase
+    .from("imoveis")
+    .insert({ codigo, slug: `rascunho-${codigo.toLowerCase()}`, status: "rascunho", tipo: "Apartamento", titulo: "", bairro: "" })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Não foi possível criar o imóvel: ${error.message}`);
+  redirect(`/painel/imoveis/${data.id}`);
+}
+
+/** Ações rápidas do card (painel): publicar, ocultar como vendido/alugado, voltar a rascunho. */
+export async function alterarStatus(id: string, status: StatusImovel) {
+  const { supabase } = await exigirUsuario();
+  if (status === "publicado") {
+    const { data } = await supabase.from("imoveis").select("titulo, bairro, fotos(count)").eq("id", id).single();
+    const fotos = (data?.fotos as unknown as { count: number }[])?.[0]?.count ?? 0;
+    if (!data || !data.titulo || !data.bairro || fotos === 0) {
+      return { erro: "Para publicar, o imóvel precisa de título, bairro e pelo menos uma foto." };
+    }
+  }
+  const { error } = await supabase.from("imoveis").update({ status }).eq("id", id);
+  if (error) return { erro: error.message };
+  atualizarSite();
+  return { ok: true };
+}
+
+export async function alternarDestaque(id: string, destaque: boolean) {
+  const { supabase } = await exigirUsuario();
+  const { error } = await supabase.from("imoveis").update({ destaque }).eq("id", id);
+  if (error) return { erro: error.message };
+  atualizarSite();
+  return { ok: true };
 }
 
 /** Chamado pelo painel depois de enviar, reordenar, legendar ou apagar fotos (feito direto do navegador). */

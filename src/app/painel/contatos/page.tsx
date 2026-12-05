@@ -15,9 +15,9 @@ export default function PainelContatos() {
     <>
       <BarraPainel atual="contatos" />
       <main className="mx-auto max-w-4xl px-4 py-8 md:px-6 md:py-10">
-        <h1 className="font-serif text-[2.25rem] leading-tight">Contatos recebidos</h1>
+        <h1 className="font-serif text-[1.875rem] leading-tight">Contatos recebidos</h1>
         <p className="text-[0.9375rem] text-graphite">Tudo o que chega pelos formulários do site.</p>
-        <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-[12px] bg-white" />}>
+        <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-[16px] bg-white" />}>
           <Contatos />
         </Suspense>
       </main>

@@ -23,7 +23,6 @@ async function comprimir(arquivo: File) {
   canvas.getContext("2d")!.drawImage(bitmap, 0, 0, largura, altura);
   bitmap.close();
   const gerar = (tipo: string) => new Promise<Blob | null>((ok) => canvas.toBlob(ok, tipo, 0.85));
-  // WebP quando o navegador suporta; senão JPEG
   let blob = await gerar("image/webp");
   let extensao = "webp";
   if (!blob || blob.type !== "image/webp") {
@@ -34,14 +33,25 @@ async function comprimir(arquivo: File) {
   return { blob, extensao, largura, altura };
 }
 
-type Envio = { nome: string; estado: "enviando" | "ok" | "erro"; erro?: string };
+const IconeFoto = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <circle cx="9" cy="10" r="1.6" />
+    <path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" />
+  </svg>
+);
 
+/**
+ * Fotos do imóvel no editor: em cima, o mosaico exatamente como aparece no site;
+ * embaixo, as miniaturas para organizar (ordem, capa, legenda, excluir).
+ * As fotos vão direto do navegador para o Storage, já reduzidas.
+ */
 export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId: string; fotosIniciais: FotoPainel[] }) {
   const router = useRouter();
   const [fotos, setFotos] = useState(fotosIniciais);
-  const [envios, setEnvios] = useState<Envio[]>([]);
+  const [progresso, setProgresso] = useState<{ feitas: number; total: number; falhas: string[] } | null>(null);
   const [arrastando, setArrastando] = useState<number | null>(null);
-  const [sobreArea, setSobreArea] = useState(false);
+  const [soltarArquivos, setSoltarArquivos] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [, iniciar] = useTransition();
   const entrada = useRef<HTMLInputElement>(null);
@@ -55,10 +65,8 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
 
   async function salvarOrdem(lista: FotoPainel[]) {
     setFotos(lista.map((f, ordem) => ({ ...f, ordem })));
-    const resultados = await Promise.all(
-      lista.map((f, ordem) => supabase.from("fotos").update({ ordem }).eq("id", f.id)),
-    );
-    if (resultados.some((r) => r.error)) setAviso("Não foi possível salvar a nova ordem. Tente de novo.");
+    const r = await Promise.all(lista.map((f, ordem) => supabase.from("fotos").update({ ordem }).eq("id", f.id)));
+    if (r.some((x) => x.error)) setAviso("Não foi possível salvar a nova ordem. Tente de novo.");
     concluir();
   }
 
@@ -66,36 +74,32 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
     const lista = [...arquivos].filter((a) => a.type.startsWith("image/"));
     if (!lista.length) return;
     setAviso(null);
-    setEnvios(lista.map((a) => ({ nome: a.name, estado: "enviando" })));
-    let proximaOrdem = fotos.length ? Math.max(...fotos.map((f) => f.ordem)) + 1 : 0;
-    const novas: FotoPainel[] = [];
+    setProgresso({ feitas: 0, total: lista.length, falhas: [] });
+    let ordem = fotos.length ? Math.max(...fotos.map((f) => f.ordem)) + 1 : 0;
 
     // Uma de cada vez: não sobrecarrega a conexão do celular e mantém a ordem escolhida
-    for (const [n, arquivo] of lista.entries()) {
+    for (const arquivo of lista) {
       try {
         const { blob, extensao, largura, altura } = await comprimir(arquivo);
         const caminho = `${imovelId}/${crypto.randomUUID()}.${extensao}`;
-        const { error: erroEnvio } = await supabase.storage
+        const { error: e1 } = await supabase.storage
           .from(BUCKET_FOTOS)
           .upload(caminho, blob, { contentType: blob.type, cacheControl: "31536000" });
-        if (erroEnvio) throw erroEnvio;
-        const ordem = proximaOrdem++;
-        const { data, error } = await supabase
+        if (e1) throw e1;
+        const { data, error: e2 } = await supabase
           .from("fotos")
-          .insert({ imovel_id: imovelId, caminho, ordem, largura, altura })
+          .insert({ imovel_id: imovelId, caminho, ordem: ordem++, largura, altura })
           .select("id, caminho, legenda, ordem")
           .single();
-        if (error) throw error;
-        novas.push({ ...data, url: urlFoto(data.caminho) });
-        setEnvios((v) => v.map((e, i) => (i === n ? { ...e, estado: "ok" } : e)));
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : "erro desconhecido";
-        setEnvios((v) => v.map((x, i) => (i === n ? { ...x, estado: "erro", erro: msg } : x)));
+        if (e2) throw e2;
+        setFotos((v) => [...v, { ...data, url: urlFoto(data.caminho) }]);
+        setProgresso((p) => p && { ...p, feitas: p.feitas + 1 });
+      } catch {
+        setProgresso((p) => p && { ...p, feitas: p.feitas + 1, falhas: [...p.falhas, arquivo.name] });
       }
     }
-    setFotos((f) => [...f, ...novas]);
     concluir();
-    setTimeout(() => setEnvios((v) => v.filter((e) => e.estado === "erro")), 2500);
+    setTimeout(() => setProgresso((p) => (p && p.falhas.length ? p : null)), 2500);
   }
 
   async function legendar(id: string, legenda: string) {
@@ -108,7 +112,7 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   }
 
   async function apagar(foto: FotoPainel) {
-    if (!confirm("Apagar esta foto? Não dá para desfazer.")) return;
+    if (!confirm("Excluir esta foto? Não dá para desfazer.")) return;
     setFotos((v) => v.filter((f) => f.id !== foto.id));
     await supabase.storage.from(BUCKET_FOTOS).remove([foto.caminho]);
     await supabase.from("fotos").delete().eq("id", foto.id);
@@ -123,134 +127,227 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
     salvarOrdem(lista);
   }
 
-  const aoSoltarArquivos = (e: DragEvent) => {
-    e.preventDefault();
-    setSobreArea(false);
-    if (arrastando === null && e.dataTransfer.files.length) enviar(e.dataTransfer.files);
+  const escolher = () => entrada.current?.click();
+  const enviando = progresso !== null && progresso.feitas < progresso.total;
+
+  const eventosSoltar = {
+    onDragOver: (e: DragEvent) => {
+      if (arrastando !== null || !e.dataTransfer.types.includes("Files")) return;
+      e.preventDefault();
+      setSoltarArquivos(true);
+    },
+    onDragLeave: (e: DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) setSoltarArquivos(false);
+    },
+    onDrop: (e: DragEvent) => {
+      if (arrastando !== null) return;
+      e.preventDefault();
+      setSoltarArquivos(false);
+      if (e.dataTransfer.files.length) enviar(e.dataTransfer.files);
+    },
   };
 
-  const enviando = envios.some((e) => e.estado === "enviando");
-
   return (
-    <section aria-labelledby="titulo-fotos" className="rounded-[12px] border border-line bg-white p-5 md:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="titulo-fotos" className="font-serif text-[1.375rem]">
-            Fotos ({fotos.length})
-          </h2>
-          <p className="text-[0.8125rem] text-graphite">
-            A primeira é a capa. Arraste para reordenar (ou use as setas). As fotos são reduzidas automaticamente.
-          </p>
-        </div>
+    <section aria-labelledby="titulo-fotos" className="relative" {...eventosSoltar}>
+      <h2 id="titulo-fotos" className="sr-only">
+        Fotos do imóvel
+      </h2>
+      <input
+        ref={entrada}
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(e) => {
+          if (e.target.files) enviar(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {fotos.length === 0 ? (
+        /* ---------- Sem fotos: área grande de envio, no lugar do mosaico ---------- */
         <button
           type="button"
-          onClick={() => entrada.current?.click()}
-          disabled={enviando}
-          className="rounded-full bg-ink px-5 py-2.5 text-[0.875rem] font-medium text-white transition-colors hover:bg-gold disabled:opacity-60"
+          onClick={escolher}
+          className="group flex h-[min(56vh,520px)] w-full flex-col items-center justify-center gap-4 rounded-[16px] bg-white text-center transition-colors duration-500 hover:bg-gold-soft/40"
         >
-          + Adicionar fotos
+          <span className="circulo-dourado flex size-16 items-center justify-center rounded-full bg-ink text-white">
+            <IconeFoto className="size-7" />
+          </span>
+          <span className="font-serif text-[1.375rem] leading-tight md:text-[1.875rem]">Arraste as fotos do imóvel para cá</span>
+          <span className="max-w-[44ch] text-[0.9375rem] text-graphite">
+            ou clique para escolher (pode selecionar várias de uma vez, inclusive pelo celular). A primeira será a capa.
+          </span>
         </button>
-        <input
-          ref={entrada}
-          type="file"
-          accept="image/*"
-          multiple
-          className="sr-only"
-          onChange={(e) => {
-            if (e.target.files) enviar(e.target.files);
-            e.target.value = "";
-          }}
-        />
-      </div>
-
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (arrastando === null) setSobreArea(true);
-        }}
-        onDragLeave={() => setSobreArea(false)}
-        onDrop={aoSoltarArquivos}
-        className={`mt-5 rounded-[10px] border-2 border-dashed p-3 transition-colors ${sobreArea ? "border-gold bg-gold-soft/50" : "border-transparent"}`}
-      >
-        {fotos.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => entrada.current?.click()}
-            className="flex w-full flex-col items-center justify-center gap-1 rounded-[8px] border border-dashed border-line py-14 text-graphite hover:border-ink"
-          >
-            <span className="text-[1rem] text-ink">Arraste as fotos para cá</span>
-            <span className="text-[0.8125rem]">ou clique para escolher (pode selecionar várias de uma vez)</span>
-          </button>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {fotos.map((f, i) => (
-              <li
-                key={f.id}
-                draggable
-                onDragStart={() => setArrastando(i)}
-                onDragEnd={() => setArrastando(null)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (arrastando !== null) mover(arrastando, i);
-                  setArrastando(null);
-                }}
-                className={`group overflow-hidden rounded-[8px] border bg-white transition-opacity ${
-                  arrastando === i ? "opacity-40" : ""
-                } ${i === 0 ? "border-gold" : "border-line"}`}
-              >
-                <div className="relative aspect-[4/3] cursor-grab bg-mist active:cursor-grabbing">
-                  <Image src={f.url} alt={f.legenda || `Foto ${i + 1}`} fill sizes="(min-width: 1024px) 260px, 45vw" className="object-cover" />
-                  {i === 0 && (
-                    <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-[0.6875rem] font-semibold text-white">Capa</span>
-                  )}
+      ) : (
+        <>
+          {/* ---------- Mosaico, igual ao site ---------- */}
+          <div className="grid h-[min(62vh,600px)] grid-cols-2 grid-rows-3 gap-2 overflow-hidden rounded-[16px] md:grid-cols-4 md:grid-rows-2">
+            {Array.from({ length: 5 }, (_, i) => {
+              const f = fotos[i];
+              const classe = `${i === 0 ? "col-span-2 row-span-2" : ""} ${i > 2 ? "hidden md:block" : ""}`;
+              if (!f) {
+                return (
                   <button
+                    key={`vazio-${i}`}
                     type="button"
-                    onClick={() => apagar(f)}
-                    aria-label={`Apagar foto ${i + 1}`}
-                    className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-black/55 text-white hover:bg-red-600"
+                    onClick={escolher}
+                    className={`flex flex-col items-center justify-center gap-2 bg-white text-graphite transition-colors duration-500 hover:bg-gold-soft/50 hover:text-ink ${classe}`}
                   >
-                    ✕
+                    <span className="text-[1.5rem] leading-none">+</span>
+                    <span className="text-[0.8125rem]">Adicionar foto</span>
                   </button>
+                );
+              }
+              return (
+                <div key={f.id} className={`group/foto relative overflow-hidden bg-mist ${classe}`}>
+                  <Image
+                    src={f.url}
+                    alt={f.legenda || ""}
+                    fill
+                    sizes={i === 0 ? "50vw" : "25vw"}
+                    className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover/foto:scale-[1.045]"
+                  />
+                  {i === 0 && (
+                    <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-white">
+                      Capa
+                    </span>
+                  )}
+                  {i === 4 && fotos.length > 5 && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-ink/45 font-serif text-[1.375rem] text-white">
+                      +{fotos.length - 5}
+                    </span>
+                  )}
                 </div>
-                <div className="space-y-2 p-2">
+              );
+            })}
+          </div>
+
+          {/* ---------- Organizar ---------- */}
+          <div className="mt-3 rounded-[16px] bg-white p-4 md:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[0.875rem]">
+                <span className="font-medium">{fotos.length} {fotos.length === 1 ? "foto" : "fotos"}</span>
+                <span className="text-graphite"> · arraste para mudar a ordem · a primeira é a capa</span>
+              </p>
+              <button
+                type="button"
+                onClick={escolher}
+                disabled={enviando}
+                className="rounded-full bg-ink px-5 py-2.5 text-[0.875rem] font-medium text-white transition-colors hover:bg-gold disabled:opacity-60"
+              >
+                + Adicionar fotos
+              </button>
+            </div>
+
+            <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
+              {fotos.map((f, i) => (
+                <li
+                  key={f.id}
+                  draggable
+                  onDragStart={(e) => {
+                    setArrastando(i);
+                    e.dataTransfer.effectAllowed = "move";
+                  }}
+                  onDragEnd={() => setArrastando(null)}
+                  onDragOver={(e) => arrastando !== null && e.preventDefault()}
+                  onDrop={(e) => {
+                    if (arrastando === null) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    mover(arrastando, i);
+                    setArrastando(null);
+                  }}
+                  className={`group transition-opacity ${arrastando === i ? "opacity-30" : ""}`}
+                >
+                  <div
+                    className={`relative aspect-[4/3] cursor-grab overflow-hidden rounded-[10px] bg-mist active:cursor-grabbing`}
+                  >
+                    <Image src={f.url} alt={f.legenda || `Foto ${i + 1}`} fill sizes="140px" className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.06]" draggable={false} />
+                    <span className={`absolute left-1.5 top-1.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums ${i === 0 ? "bg-gold text-white" : "bg-paper/90"}`}>
+                      {i + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => apagar(f)}
+                      aria-label={`Excluir foto ${i + 1}`}
+                      className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-full bg-black/55 text-[0.75rem] text-white transition-colors hover:bg-red-600 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100"
+                    >
+                      ✕
+                    </button>
+                    <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100">
+                      <button
+                        type="button"
+                        onClick={() => mover(i, i - 1)}
+                        disabled={i === 0}
+                        aria-label={`Mover foto ${i + 1} para antes`}
+                        className="flex size-7 items-center justify-center rounded-full bg-paper/90 text-[0.8125rem] disabled:invisible"
+                      >
+                        ←
+                      </button>
+                      {i !== 0 && (
+                        <button
+                          type="button"
+                          onClick={() => mover(i, 0)}
+                          className="rounded-full bg-gold px-2 text-[0.6875rem] font-medium text-white"
+                        >
+                          Capa
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => mover(i, i + 1)}
+                        disabled={i === fotos.length - 1}
+                        aria-label={`Mover foto ${i + 1} para depois`}
+                        className="flex size-7 items-center justify-center rounded-full bg-paper/90 text-[0.8125rem] disabled:invisible"
+                      >
+                        →
+                      </button>
+                    </div>
+                  </div>
                   <input
                     defaultValue={f.legenda ?? ""}
                     onBlur={(e) => legendar(f.id, e.target.value.trim())}
-                    placeholder="Legenda (ex.: Sala de estar)"
+                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
+                    placeholder="Legenda"
                     aria-label={`Legenda da foto ${i + 1}`}
-                    className="w-full rounded-[6px] border border-line px-2 py-1.5 text-[0.8125rem] outline-none focus:border-ink"
+                    className="mt-1.5 w-full rounded-[6px] bg-transparent px-1.5 py-1 text-[0.75rem] text-graphite outline-none transition-colors placeholder:text-graphite/50 hover:bg-mist focus:bg-gold-soft/50 focus:text-ink"
                   />
-                  <div className="flex items-center justify-between gap-1 text-[0.8125rem]">
-                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label="Mover para a esquerda" className="rounded-full px-2 py-1 hover:bg-mist disabled:opacity-30">
-                      ←
-                    </button>
-                    {i !== 0 && (
-                      <button type="button" onClick={() => mover(i, 0)} className="rounded-full px-2 py-1 text-gold-deep hover:bg-gold-soft">
-                        Tornar capa
-                      </button>
-                    )}
-                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === fotos.length - 1} aria-label="Mover para a direita" className="rounded-full px-2 py-1 hover:bg-mist disabled:opacity-30">
-                      →
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
 
-      {(envios.length > 0 || aviso) && (
-        <div role="status" aria-live="polite" className="mt-4 space-y-1 text-[0.8125rem]">
-          {aviso && <p className="text-red-700">{aviso}</p>}
-          {envios.map((e, i) => (
-            <p key={`${e.nome}-${i}`} className={e.estado === "erro" ? "text-red-700" : e.estado === "ok" ? "text-emerald-700" : "text-graphite"}>
-              {e.estado === "enviando" ? "Enviando" : e.estado === "ok" ? "Enviada" : "Falhou"}: {e.nome}
-              {e.erro ? ` (${e.erro})` : ""}
-            </p>
-          ))}
+      {/* Arrastando arquivos sobre a área */}
+      {soltarArquivos && (
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[16px] bg-gold-soft/90 backdrop-blur-sm font-serif text-[1.625rem] text-ink">
+          Solte para enviar as fotos
+        </div>
+      )}
+
+      {/* Progresso do envio */}
+      {(progresso || aviso) && (
+        <div role="status" aria-live="polite" className="mt-3 text-[0.875rem]">
+          {progresso && (
+            <div className="flex items-center gap-3">
+              <div className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full rounded-full bg-gold transition-[width] duration-500"
+                  style={{ width: `${(progresso.feitas / progresso.total) * 100}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-graphite">
+                {enviando ? `Enviando ${progresso.feitas + 1} de ${progresso.total}…` : `${progresso.total - progresso.falhas.length} enviada(s)`}
+              </span>
+            </div>
+          )}
+          {progresso && progresso.falhas.length > 0 && (
+            <p className="mt-1 text-red-700">Não foi possível enviar: {progresso.falhas.join(", ")}.</p>
+          )}
+          {aviso && <p className="mt-1 text-red-700">{aviso}</p>}
         </div>
       )}
     </section>

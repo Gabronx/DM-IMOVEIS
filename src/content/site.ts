@@ -12,8 +12,8 @@ export const empresa = {
   consultora: "Deborah Moreira",
   avatarConsultora: "/img/consultora-avatar.jpg",
   creci: "CRECI/PR 12345-F",
-  whatsapp: "5541985115695",
-  telefoneExibicao: "(41) 98511-5695",
+  whatsapp: "5541991626992",
+  telefoneExibicao: "(41) 99162-6992",
   email: null as string | null, // TODO: e-mail de contato
   endereco: {
     logradouro: "Rua Matheus Leme, 512",
