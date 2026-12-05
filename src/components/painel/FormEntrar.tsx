@@ -1,10 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { entrar, type EstadoLogin } from "@/app/painel/acoes";
 
 export default function FormEntrar({ volta }: { volta: string }) {
   const [estado, acao, enviando] = useActionState<EstadoLogin, FormData>(entrar, {});
+  // Login aceito: carrega o painel do zero, já com o cookie da sessão.
+  useEffect(() => {
+    if (estado.destino) window.location.assign(estado.destino);
+  }, [estado.destino]);
+  const entrando = enviando || !!estado.destino;
   const campo =
     "mt-1.5 w-full rounded-[10px] bg-mist px-4 py-3 text-[1rem] outline-none transition-colors focus:bg-gold-soft/60";
   return (
@@ -25,10 +30,10 @@ export default function FormEntrar({ volta }: { volta: string }) {
       )}
       <button
         type="submit"
-        disabled={enviando}
+        disabled={entrando}
         className="w-full rounded-full bg-ink py-3.5 text-[0.9375rem] font-medium text-white transition-colors hover:bg-gold disabled:opacity-60"
       >
-        {enviando ? "Entrando…" : "Entrar"}
+        {entrando ? "Entrando…" : "Entrar"}
       </button>
     </form>
   );

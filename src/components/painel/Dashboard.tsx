@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { alterarStatus, alternarDestaque, novoRascunho } from "@/app/painel/acoes";
@@ -93,6 +94,7 @@ export default function Dashboard({
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void; erro?: boolean } | null>(null);
   const [, iniciar] = useTransition();
+  const router = useRouter();
 
   const contagem = (f: Filtro) => lista.filter(filtros.find((x) => x.id === f)!.teste).length;
 
@@ -189,7 +191,13 @@ export default function Dashboard({
       </section>
 
       {/* ---------- Novo imóvel ---------- */}
-      <form action={novoRascunho} className="mt-10 md:mt-12">
+      <form
+        action={async () => {
+          const { destino } = await novoRascunho();
+          router.push(destino);
+        }}
+        className="mt-10 md:mt-12"
+      >
         <BotaoNovo />
       </form>
 

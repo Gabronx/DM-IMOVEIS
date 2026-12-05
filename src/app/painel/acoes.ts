@@ -15,7 +15,8 @@ function atualizarSite() {
 
 /* ------------------------------------------------------------ Login ---- */
 
-export type EstadoLogin = { erro?: string };
+/** `destino`: login aceito; o navegador abre o painel numa navegação normal (ver FormEntrar). */
+export type EstadoLogin = { erro?: string; destino?: string };
 
 export async function entrar(_: EstadoLogin, dados: FormData): Promise<EstadoLogin> {
   const email = String(dados.get("email") ?? "").trim();
@@ -32,7 +33,8 @@ export async function entrar(_: EstadoLogin, dados: FormData): Promise<EstadoLog
         : "Não foi possível entrar agora. Tente de novo em instantes.",
     };
   }
-  redirect(volta.startsWith("/painel") ? volta : "/painel");
+  // Sem redirect() aqui: no Netlify, renderizar o painel inteiro na mesma resposta do login dava erro 500.
+  return { destino: volta.startsWith("/painel") && !volta.startsWith("/painel/entrar") ? volta : "/painel" };
 }
 
 export async function sair() {
@@ -128,7 +130,7 @@ export async function excluirImovel(id: string) {
   if (fotos?.length) await supabase.storage.from(BUCKET_FOTOS).remove(fotos.map((f) => f.caminho));
   await supabase.from("imoveis").delete().eq("id", id);
   atualizarSite();
-  redirect("/painel");
+  return { destino: "/painel" };
 }
 
 /** Botão "+": cria um rascunho vazio e abre direto no editor (as fotos já podem ser enviadas). */
@@ -141,7 +143,8 @@ export async function novoRascunho() {
     .select("id")
     .single();
   if (error) throw new Error(`Não foi possível criar o imóvel: ${error.message}`);
-  redirect(`/painel/imoveis/${data.id}`);
+  // O cliente abre o editor (redirect() aqui renderizava a página na resposta da ação: erro 500 no Netlify).
+  return { destino: `/painel/imoveis/${data.id}` };
 }
 
 /** Ações rápidas do card (painel): publicar, ocultar como vendido/alugado, voltar a rascunho. */
