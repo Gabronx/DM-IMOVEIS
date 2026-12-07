@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { urlFoto } from "@/lib/supabase/config";
@@ -60,15 +61,19 @@ export type Lead = {
 
 const n = (v: unknown) => (v == null ? null : Number(v));
 
-/** Garante que há alguém logado (o proxy já protege, isto é a segunda barreira). */
-export async function exigirUsuario() {
+/**
+ * Garante que há alguém logado (o proxy já protege, isto é a segunda barreira).
+ * cache(): uma conferência por pedido. Sem isso cada consulta do painel (lista, contatos,
+ * contador da barra, a própria ação) ia de novo ao Supabase Auth, e uma ação do card levava 3–4 s.
+ */
+export const exigirUsuario = cache(async () => {
   const supabase = await supabaseServidor();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/painel/entrar");
   return { supabase, user };
-}
+});
 
 function normalizar(e: Record<string, unknown>): ImovelPainel {
   const fotos = ((e.fotos as Omit<FotoPainel, "url">[]) ?? [])

@@ -73,7 +73,7 @@ export default function CardPainel({
 
         {/* Ações rápidas */}
         <div
-          className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-[linear-gradient(to_top,rgba(10,9,7,0.78),rgba(10,9,7,0.35)_70%,transparent)] p-3 pt-12 transition-[opacity,transform] duration-500 ease-[var(--ease-soft)] pointer-fine:translate-y-3 pointer-fine:opacity-0 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:translate-y-0 pointer-fine:group-focus-within:opacity-100"
+          className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-[linear-gradient(to_top,rgba(10,9,7,0.78),rgba(10,9,7,0.35)_70%,transparent)] p-3 pt-12 transition-[opacity,transform] duration-500 ease-[var(--ease-soft)] pointer-fine:translate-y-3 pointer-fine:opacity-0 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:translate-y-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-aria-busy:translate-y-0 pointer-fine:group-aria-busy:opacity-100"
         >
           <Link
             href={editar}
@@ -81,6 +81,14 @@ export default function CardPainel({
           >
             Editar imóvel
           </Link>
+          {/* Enquanto salva, um aviso no lugar dos botões: um clique a mais não some em silêncio
+              (antes o botão só ficava meio apagado e o clique era ignorado). */}
+          {ocupado ? (
+            <p role="status" className="flex items-center justify-center gap-2 rounded-full bg-white/15 py-2 text-[0.8125rem] text-white backdrop-blur-md">
+              <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              Salvando…
+            </p>
+          ) : (
           <div className="grid grid-cols-2 gap-2 text-[0.8125rem]">
             {encerrado || i.status === "rascunho" ? (
               <button
@@ -113,6 +121,7 @@ export default function CardPainel({
               {i.destaque ? "★ Destaque" : "☆ Destacar"}
             </button>
           </div>
+          )}
         </div>
       </div>
 
