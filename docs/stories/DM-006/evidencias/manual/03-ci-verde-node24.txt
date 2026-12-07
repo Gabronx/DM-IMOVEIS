@@ -1,0 +1,16 @@
+run 47845308413: success  https://github.com/Gabronx/DM-IMOVEIS/actions/runs/47845308413
+  success    Set up job
+  success    Baixar o cÃ³digo
+  success    Node 22 (o mesmo do Netlify)
+  success    Instalar dependÃªncias
+  success    Cache do build do Next.js
+  success    Lint
+  success    Tipos
+  success    Build
+  success    Post Cache do build do Next.js
+  success    Post Node 22 (o mesmo do Netlify)
+  success    Post Baixar o cÃ³digo
+  success    Complete job
+  duração do job: 33s
+avisos do GitHub:
+  nenhum

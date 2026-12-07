@@ -166,7 +166,7 @@ Evidências em `docs/stories/DM-006/evidencias/manual/`.
 | Envios seguidos na mesma branch | ✅ run 47845036168 (envio 1) **cancelado** em 3 s pelo envio 2 | `02-ci-vermelho-e-cancelado.txt` |
 | Sem segredos, só leitura | ✅ leitura do `ci.yml` | `.github/workflows/ci.yml` |
 | Deploy só com CI verde | ✅ pré-condição no step Deploy e no WORKFLOW | `downstream-deploy.md`, `WORKFLOW.md` |
-| Ações em Node 24 | ver run do commit final abaixo | `03-ci-verde-node24.txt` |
+| Ações em Node 24 | ✅ run 47845308413: tudo ✅ em 33 s (com cache), **nenhum aviso** do GitHub | `03-ci-verde-node24.txt` |
 
 A branch de teste foi apagada do GitHub depois do teste.
 
