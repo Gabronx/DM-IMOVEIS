@@ -1,0 +1,23 @@
+== envio 1 (deve ser cancelado pelo envio 2)
+run 47845036168: cancelled  https://github.com/Gabronx/DM-IMOVEIS/actions/runs/47845036168
+  cancelled  Set up job
+  duração do job: 3s
+
+== envio 2 (deve falhar no passo Tipos)
+run 47845044777: failure  https://github.com/Gabronx/DM-IMOVEIS/actions/runs/47845044777
+  success    Set up job
+  success    Baixar o cÃ³digo
+  success    Node 22 (o mesmo do Netlify)
+  success    Instalar dependÃªncias
+  success    Cache do build do Next.js
+  success    Lint
+  failure    Tipos
+  skipped    Build
+  skipped    Post Cache do build do Next.js
+  skipped    Post Node 22 (o mesmo do Netlify)
+  success    Post Baixar o cÃ³digo
+  success    Complete job
+  duração do job: 26s
+  warning: .github:2 — Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setu
+  failure: .github:14 — Process completed with exit code 2.
+  failure: src/lib/teste-ci.ts:2 — Type 'string' is not assignable to type 'number'.

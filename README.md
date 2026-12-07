@@ -1,5 +1,7 @@
 # DM Consultoria Patrimonial — site
 
+[![CI](https://github.com/Gabronx/DM-IMOVEIS/actions/workflows/ci.yml/badge.svg?branch=deborah-moreira)](https://github.com/Gabronx/DM-IMOVEIS/actions/workflows/ci.yml)
+
 Site da DM Consultoria Patrimonial (Curitiba/PR).
 Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + Supabase (banco, fotos e login do painel), publicado no Netlify.
 Textos das páginas em Keystatic (arquivos em `content/`).

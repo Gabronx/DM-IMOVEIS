@@ -28,7 +28,7 @@ Fluxo principal da consultora: `/painel/entrar` → `/painel` (resumo, "+", card
 | Dados | **Supabase** (Postgres + Auth + Storage), plano gratuito |
 | Textos fixos | Keystatic (só em desenvolvimento local) — `content/` |
 | Hospedagem | **Netlify** (adaptador OpenNext; Image CDN via `/_next/image`) |
-| Qualidade hoje | `npm run lint` (ESLint), `npm run typecheck` (tsc), `npm run build`. `npm run check` roda os três. **Ainda não existe suíte de testes automatizados** (unitário ou E2E) |
+| Qualidade hoje | `npm run lint` (ESLint), `npm run typecheck` (tsc), `npm run build`. `npm run check` roda os três, localmente e no **CI do GitHub Actions** (`.github/workflows/ci.yml`, todo push). **Ainda não existe suíte de testes automatizados** (unitário ou E2E) |
 
 ## 3. Organização do código
 
@@ -126,6 +126,7 @@ S1–S4 bloqueiam qualquer deploy.
 | `npm run lint` | 0 erros |
 | `npm run typecheck` | 0 erros |
 | `npm run build` | passa |
+| CI do GitHub Actions (último commit da branch) | verde antes de juntar à `deborah-moreira` |
 | Validação manual/E2E dos fluxos críticos (§10) | todos passando, com evidência em `docs/stories/<ID>/evidencias/` |
 | Lighthouse da home (mobile) | sem regressão em relação a `docs/auditoria-lighthouse.md` |
 

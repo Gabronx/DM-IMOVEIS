@@ -5,6 +5,7 @@ Você está atuando no step **Deploy** da esteira **Downstream** do site da DM C
 **Pré-condições:**
 - [ ] QA aprovado
 - [ ] PR revisada e `npm run check` verde
+- [ ] **CI ✅ no último commit da branch** (GitHub → Actions → workflow "CI"). Com CI ❌ ou ainda rodando, não juntar: o Netlify publica tudo que entra na `deborah-moreira`, mesmo com erro
 - [ ] S1–S4 de `docs/ARQUITETURA.md` §8 sem pendência
 - [ ] Migrations da história já aplicadas no Supabase de produção (antes do merge, se o código depender delas)
 

@@ -42,7 +42,10 @@ Auditoria completa do site, passando por todos os papéis: `/validar-site`.
 
 - Produção: `deborah-moreira` (Netlify publica cada push). `main` é o modelo para clonar.
 - Trabalho novo parte de `deborah-moreira`: `feature/dm-XXX-…`, `fix/dm-XXX-…`, `docs/…`.
-- PR sempre contra `deborah-moreira`. Merge só com `npm run check` verde e QA aprovado.
+- PR sempre contra `deborah-moreira`. Merge só com `npm run check` verde, **CI verde no GitHub** e QA aprovado.
+- CI: `.github/workflows/ci.yml` roda lint, tipos e build em todo push, em qualquer branch
+  (GitHub → Actions). Não usa segredos. O Netlify não espera o CI: a regra acima é o que protege a
+  produção.
 
 ## Regra de ouro (herdada do Ordin, achado ORD-194)
 

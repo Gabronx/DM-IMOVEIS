@@ -1,6 +1,6 @@
 # DM-006 — Verificação automática (CI) a cada envio para o GitHub
 
-Status: **In Progress** · Branch: `feature/dm-006-ci` · Origem: validação de 2026-12-07 (achado #7)
+Status: **QA aprovado — aguardando deploy** · Branch: `feature/dm-006-ci` · Origem: validação de 2026-12-07 (achado #7)
 
 ---
 
@@ -45,13 +45,13 @@ uma branch está boa **antes** de juntá-la à `deborah-moreira`, que publica o 
 - Conteúdo da cliente: nenhum
 
 ### Critérios de aceite funcionais
-- [ ] CA1 — Todo push, em qualquer branch, dispara o CI (passos 1–2)
-- [ ] CA2 — O CI roda lint, tipos e build em passos separados, com Node 22 (o mesmo do Netlify) (passo 2)
-- [ ] CA3 — O CI fica ✅ quando o código está bom (passo 3)
-- [ ] CA4 — O CI fica ❌ e aponta o passo quando há um erro (alt. A)
-- [ ] CA5 — O CI não usa nenhum segredo e só tem permissão de leitura no repositório
-- [ ] CA6 — A esteira só permite o merge na `deborah-moreira` com CI ✅ (passo 4)
-- [ ] CA7 — Envio novo na mesma branch cancela o CI anterior (alt. B)
+- [x] CA1 — Todo push, em qualquer branch, dispara o CI (passos 1–2)
+- [x] CA2 — O CI roda lint, tipos e build em passos separados, com Node 22 (o mesmo do Netlify) (passo 2)
+- [x] CA3 — O CI fica ✅ quando o código está bom (passo 3)
+- [x] CA4 — O CI fica ❌ e aponta o passo quando há um erro (alt. A)
+- [x] CA5 — O CI não usa nenhum segredo e só tem permissão de leitura no repositório
+- [x] CA6 — A esteira só permite o merge na `deborah-moreira` com CI ✅ (passo 4)
+- [x] CA7 — Envio novo na mesma branch cancela o CI anterior (alt. B)
 
 ---
 
@@ -109,7 +109,7 @@ Funcionalidade: CI no GitHub Actions
   - gatilhos: `push` em qualquer branch e `workflow_dispatch` (rodar à mão);
   - `concurrency` por branch com `cancel-in-progress`;
   - `permissions: contents: read`;
-  - `ubuntu-latest`, Node 22 (`actions/setup-node` com cache do npm), `npm ci`, cache de
+  - `ubuntu-latest`, Node 22 (`actions/setup-node@v7` com cache do npm; ações em versões que rodam em Node 24), `npm ci`, cache de
     `.next/cache` para acelerar o build;
   - passos separados: `npm run lint`, `npm run typecheck`, `npm run build`; `timeout-minutes: 15`.
 - Por que não rodar com as chaves do Supabase: o objetivo é pegar erro de código. Sem as chaves o
@@ -140,3 +140,33 @@ Funcionalidade: CI no GitHub Actions
 - [x] Nenhuma célula vazia
 - [x] Sem dependência de conteúdo da cliente
 - [x] Pronta para desenvolvimento
+
+---
+
+## Code Review
+
+- Novo: `.github/workflows/ci.yml`. Alterados: `.claude/commands/downstream-deploy.md` (pré-condição
+  CI ✅), `docs/WORKFLOW.md`, `docs/ARQUITETURA.md` (stack e gates), `README.md` (selo do CI).
+- Ajuste feito no QA: o GitHub avisou que `checkout@v4`, `setup-node@v4` e `cache@v4` usam Node 20
+  (descontinuado). Atualizadas para `checkout@v7`, `setup-node@v7` e `cache@v6`, que usam Node 24
+  (conferido no `action.yml` de cada uma).
+- Segurança: nenhum `secrets.` no workflow; `permissions: contents: read`; gatilho só `push` e
+  `workflow_dispatch` (sem `pull_request_target`).
+- Simulação local antes do primeiro envio: checkout limpo, sem `.env.local`, `npm ci` +
+  `npm run check` passam em ~1 min.
+
+## QA — 2026-12-07 (GitHub Actions real)
+
+Evidências em `docs/stories/DM-006/evidencias/manual/`.
+
+| Cenário | Resultado | Evidência |
+|---|---|---|
+| Branch com código bom | ✅ run 47844978161: lint, tipos e build ✅ em 47 s | `01-ci-verde.txt` |
+| Branch com erro de tipo (branch descartável `test/dm-006-ci-falha`) | ✅ run 47845044777: falha no passo **Tipos**, build pulado; o GitHub aponta `src/lib/teste-ci.ts:2 — Type 'string' is not assignable to type 'number'` | `02-ci-vermelho-e-cancelado.txt` |
+| Envios seguidos na mesma branch | ✅ run 47845036168 (envio 1) **cancelado** em 3 s pelo envio 2 | `02-ci-vermelho-e-cancelado.txt` |
+| Sem segredos, só leitura | ✅ leitura do `ci.yml` | `.github/workflows/ci.yml` |
+| Deploy só com CI verde | ✅ pré-condição no step Deploy e no WORKFLOW | `downstream-deploy.md`, `WORKFLOW.md` |
+| Ações em Node 24 | ver run do commit final abaixo | `03-ci-verde-node24.txt` |
+
+A branch de teste foi apagada do GitHub depois do teste.
+
