@@ -1,6 +1,6 @@
 # DM-006 — Verificação automática (CI) a cada envio para o GitHub
 
-Status: **QA aprovado — aguardando deploy** · Branch: `feature/dm-006-ci` · Origem: validação de 2026-12-07 (achado #7)
+Status: **Done** · publicado em produção em 2026-12-07 (CI ✅ na deborah-moreira, commit 86f4141) · Branch: `feature/dm-006-ci` · Origem: validação de 2026-12-07 (achado #7)
 
 ---
 
