@@ -20,7 +20,8 @@ next-env.d.ts
 /_originais/
 
 # ferramentas locais
-.claude/
+.claude/*
+!.claude/commands/
 .DS_Store
 Thumbs.db
 *.pem
