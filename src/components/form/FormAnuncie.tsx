@@ -60,7 +60,7 @@ export default function FormAnuncie() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo id={`${id}-tipo`} rotulo="Tipo de imóvel" erro={e.tipo}>
-          <select name="tipo" defaultValue={v.tipo ?? ""} className={selectCls} {...a11y(`${id}-tipo`, e.tipo)}>
+          <select key={v.tipo} name="tipo" defaultValue={v.tipo ?? ""} className={selectCls} {...a11y(`${id}-tipo`, e.tipo)}>
             <option value="" disabled>
               Selecione
             </option>
@@ -133,6 +133,7 @@ export default function FormAnuncie() {
       <Consentimento
         id={`${id}-lgpd`}
         erro={e.consentimento}
+        marcado={v.consentimento === "on"}
         texto="Concordo em ser contatado(a) pela DM Consultoria sobre o meu imóvel"
       />
       <AlertaErro texto={estado.mensagem} />

@@ -1,6 +1,6 @@
 "use server";
 
-import { enviarLead, pareceSpam, validarContato } from "@/lib/leads";
+import { enviarLead, validarContato, verificarSpam } from "@/lib/leads";
 import { getImovelPorCodigo, urlImovel } from "@/lib/imoveis";
 import { empresa } from "@/content/site";
 
@@ -13,14 +13,16 @@ export type EstadoForm = {
 
 const texto = (dados: FormData, campo: string, max = 300) => String(dados.get(campo) ?? "").trim().slice(0, max);
 const FALHA = "Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.";
+const REENVIAR = "Confira seus dados e toque em Enviar novamente.";
 
 /** "Anuncie seu imóvel" */
 export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
-  const { nome, email, telefone, erros } = validarContato(dados);
+  const { nome, email, telefone, consentimento, erros } = validarContato(dados);
   const valores = {
     nome,
     email,
     telefone,
+    consentimento,
     tipo: texto(dados, "tipo"),
     finalidade: texto(dados, "finalidade"),
     bairro: texto(dados, "bairro"),
@@ -28,11 +30,13 @@ export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<Est
     endereco: texto(dados, "endereco"),
     observacoes: texto(dados, "observacoes", 2000),
   };
-  if (pareceSpam(dados)) return { status: "ok" };
   if (!valores.tipo) erros.tipo = "Escolha o tipo de imóvel.";
   if (!valores.finalidade) erros.finalidade = "Escolha a finalidade.";
   if (!valores.bairro) erros.bairro = "Informe o bairro.";
   if (Object.keys(erros).length) return { status: "erro", erros, valores };
+  const spam = verificarSpam(dados);
+  if (spam === "robo") return { status: "ok" };
+  if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
 
   try {
     await enviarLead({
@@ -58,13 +62,15 @@ export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<Est
 
 /** Página de contato */
 export async function enviarContato(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
-  const { nome, email, telefone, erros } = validarContato(dados);
+  const { nome, email, telefone, consentimento, erros } = validarContato(dados);
   const mensagem = texto(dados, "mensagem", 2000);
   const assunto = texto(dados, "assunto");
-  const valores = { nome, email, telefone, mensagem, assunto };
-  if (pareceSpam(dados)) return { status: "ok" };
+  const valores = { nome, email, telefone, consentimento, mensagem, assunto };
   if (mensagem.length < 5) erros.mensagem = "Escreva sua mensagem.";
   if (Object.keys(erros).length) return { status: "erro", erros, valores };
+  const spam = verificarSpam(dados);
+  if (spam === "robo") return { status: "ok" };
+  if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
 
   try {
     await enviarLead({ origem: "contato", nome, email, telefone, mensagem, extras: assunto ? { Assunto: assunto } : {} });
@@ -77,11 +83,14 @@ export async function enviarContato(_: EstadoForm, dados: FormData): Promise<Est
 
 /** Formulário de interesse na página do imóvel */
 export async function enviarInteresse(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
-  const { nome, email, telefone, erros } = validarContato(dados);
+  const { nome, email, telefone, consentimento, erros } = validarContato(dados);
   const mensagem = texto(dados, "mensagem", 2000);
-  const valores = { nome, email, telefone, mensagem };
-  if (pareceSpam(dados)) return { status: "ok" };
+  const assunto = texto(dados, "assunto");
+  const valores = { nome, email, telefone, consentimento, mensagem, assunto };
   if (Object.keys(erros).length) return { status: "erro", erros, valores };
+  const spam = verificarSpam(dados);
+  if (spam === "robo") return { status: "ok" };
+  if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
 
   const imovel = await getImovelPorCodigo(texto(dados, "codigo"));
   if (!imovel) return { status: "erro", mensagem: "Imóvel não encontrado.", valores };
@@ -94,7 +103,7 @@ export async function enviarInteresse(_: EstadoForm, dados: FormData): Promise<E
       telefone,
       mensagem,
       imovel: { codigo: imovel.codigo, titulo: imovel.titulo, url: `${empresa.siteUrl}${urlImovel(imovel)}` },
-      extras: { Interesse: texto(dados, "assunto") || "Mais informações" },
+      extras: { Interesse: assunto || "Mais informações" },
     });
     return { status: "ok" };
   } catch (e) {

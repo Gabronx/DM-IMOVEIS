@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /** Peças reutilizáveis dos formulários (rótulos, erros, LGPD, antispam). */
 
@@ -47,13 +47,24 @@ export const a11y = (id: string, erro?: string) => ({
   "aria-describedby": erro ? `${id}-erro` : undefined,
 });
 
-export function Consentimento({ id, erro, texto }: { id: string; erro?: string; texto: string }) {
+export function Consentimento({
+  id,
+  erro,
+  texto,
+  marcado,
+}: {
+  id: string;
+  erro?: string;
+  texto: string;
+  marcado?: boolean;
+}) {
   return (
     <div>
       <label className="flex items-start gap-3 text-[0.8125rem] leading-relaxed text-graphite">
         <input
           type="checkbox"
           name="consentimento"
+          defaultChecked={marcado}
           {...a11y(id, erro)}
           className="mt-0.5 size-4 shrink-0 accent-[var(--color-gold)]"
         />
@@ -86,16 +97,13 @@ export function Honeypot() {
 }
 
 /**
- * Envolve a ação do formulário anexando o horário em que ele apareceu
- * (antispam por tempo mínimo, conferido no servidor).
+ * Envolve a ação do formulário anexando quanto tempo passou desde que a página abriu
+ * (antispam por tempo mínimo, conferido no servidor). Conta da abertura da página, não da
+ * hidratação: o formulário só fica interativo no primeiro toque.
  */
 export function useAntispam(acao: (dados: FormData) => void) {
-  const inicio = useRef(0);
-  useEffect(() => {
-    inicio.current = Date.now();
-  }, []);
   return (dados: FormData) => {
-    dados.set("inicio", String(inicio.current));
+    dados.set("decorrido", String(Math.round(performance.now())));
     acao(dados);
   };
 }

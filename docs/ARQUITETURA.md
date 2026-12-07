@@ -104,7 +104,7 @@ S1–S4 bloqueiam qualquer deploy.
 | S3 | Toda server action do painel chama `exigirUsuario()`; `/painel/*` protegido pelo `proxy.ts` |
 | S4 | RLS ativo em `imoveis`, `fotos`, `leads` e no bucket; anônimo não lê rascunhos nem leads |
 | S5 | **Cadastro público desligado no Supabase Auth** (as políticas liberam qualquer usuário autenticado; se o signup estiver aberto, qualquer pessoa cria conta e ganha acesso total) |
-| S6 | Formulários públicos com validação no servidor, limite de tamanho e anti-spam (`pareceSpam`) |
+| S6 | Formulários públicos com validação no servidor, limite de tamanho e anti-spam (`verificarSpam`: honeypot finge sucesso; envio rápido pede reenvio, nunca descarta) |
 | S7 | Cabeçalhos de segurança (`next.config.ts`: nosniff, Referrer-Policy, X-Frame-Options, Permissions-Policy) |
 | S8 | `/painel` com `noindex` e bloqueado no `robots.ts` |
 | S9 | Upload restrito a imagens e a 10 MB (bucket) |

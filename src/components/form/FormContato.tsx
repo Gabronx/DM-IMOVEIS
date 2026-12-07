@@ -33,7 +33,13 @@ export default function FormContato() {
     <form action={enviar} noValidate className="space-y-5">
       <Honeypot />
       <Campo id={`${id}-assunto`} rotulo="Assunto">
-        <select id={`${id}-assunto`} name="assunto" defaultValue={v.assunto ?? assuntos[0]} className={selectCls}>
+        <select
+          key={v.assunto}
+          id={`${id}-assunto`}
+          name="assunto"
+          defaultValue={v.assunto ?? assuntos[0]}
+          className={selectCls}
+        >
           {assuntos.map((a) => (
             <option key={a}>{a}</option>
           ))}
@@ -75,7 +81,11 @@ export default function FormContato() {
           {...a11y(`${id}-msg`, e.mensagem)}
         />
       </Campo>
-      <Consentimento id={`${id}-lgpd`} erro={e.consentimento} texto="Concordo em ser contatado(a) pela DM Consultoria" />
+      <Consentimento
+        id={`${id}-lgpd`}
+        erro={e.consentimento}
+        marcado={v.consentimento === "on"}
+        texto="Concordo em ser contatado(a) pela DM Consultoria" />
       <AlertaErro texto={estado.mensagem} />
       <BotaoEnviar enviando={enviando} texto="Enviar mensagem" />
     </form>

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useId, useRef } from "react";
+import { useActionState, useId } from "react";
 import { enviarInteresse, type EstadoForm } from "@/app/acoes";
+import { Honeypot, useAntispam } from "@/components/form/Campos";
 
 const inicial: EstadoForm = { status: "inicial" };
 
@@ -20,19 +21,10 @@ function Erro({ id, texto }: { id: string; texto?: string }) {
 
 export default function FormInteresse({ codigo }: { codigo: string }) {
   const [estado, acao, enviando] = useActionState(enviarInteresse, inicial);
-  const inicio = useRef(0);
+  const enviar = useAntispam(acao);
   const id = useId();
   const v = estado.valores ?? {};
   const e = estado.erros ?? {};
-
-  // Marca a hora em que o formulário ficou visível (antispam por tempo mínimo).
-  useEffect(() => {
-    inicio.current = Date.now();
-  }, []);
-  const enviar = (dados: FormData) => {
-    dados.set("inicio", String(inicio.current));
-    return acao(dados);
-  };
 
   if (estado.status === "ok") {
     return (
@@ -46,12 +38,7 @@ export default function FormInteresse({ codigo }: { codigo: string }) {
   return (
     <form action={enviar} noValidate className="space-y-4">
       <input type="hidden" name="codigo" value={codigo} />
-      {/* Campo invisível para pegar robôs (honeypot) */}
-      <div className="absolute -left-[9999px]" aria-hidden>
-        <label>
-          Site <input type="text" name="site" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      <Honeypot />
 
       <fieldset>
         <legend className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-graphite">Quero</legend>
@@ -61,7 +48,7 @@ export default function FormInteresse({ codigo }: { codigo: string }) {
               key={op}
               className="cursor-pointer rounded-full border border-line bg-white px-3.5 py-1.5 text-[0.8125rem] transition-colors has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold"
             >
-              <input type="radio" name="assunto" value={op} defaultChecked={i === 0} className="sr-only" />
+              <input type="radio" name="assunto" value={op} defaultChecked={v.assunto ? v.assunto === op : i === 0} className="sr-only" />
               {op}
             </label>
           ))}
@@ -140,6 +127,7 @@ export default function FormInteresse({ codigo }: { codigo: string }) {
           <input
             type="checkbox"
             name="consentimento"
+            defaultChecked={v.consentimento === "on"}
             aria-invalid={!!e.consentimento}
             aria-describedby={e.consentimento ? `${id}-lgpd-erro` : undefined}
             className="mt-0.5 size-4 shrink-0 accent-[var(--color-gold)]"

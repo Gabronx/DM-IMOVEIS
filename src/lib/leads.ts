@@ -118,15 +118,23 @@ export function validarContato(dados: FormData) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = "Informe um e-mail válido.";
   if (telefone.replace(/\D/g, "").length < 10) erros.telefone = "Informe um telefone com DDD.";
   if (dados.get("consentimento") !== "on") erros.consentimento = "É preciso concordar para enviarmos o contato.";
-  return { nome, email, telefone, erros };
+  const consentimento = dados.get("consentimento") === "on" ? "on" : "";
+  return { nome, email, telefone, consentimento, erros };
 }
 
+/** Tempo mínimo (ms) entre a abertura da página e o envio. */
+const TEMPO_MINIMO = 3000;
+
 /**
- * Antispam sem captcha: campo invisível (honeypot) e tempo mínimo de preenchimento.
- * Robôs costumam preencher todos os campos e enviar em menos de 3 segundos.
+ * Antispam sem captcha:
+ * - `"robo"`: o campo invisível (honeypot) veio preenchido. Só robô preenche; finge sucesso.
+ * - `"rapido"`: enviado menos de 3 s depois de a página abrir (ou sem a medição). Pode ser
+ *   gente com preenchimento automático, então nunca finge sucesso: pede para reenviar.
+ * `decorrido` é medido no navegador (`performance.now()`), sem depender do relógio do aparelho.
  */
-export function pareceSpam(dados: FormData) {
-  if (String(dados.get("site") ?? "") !== "") return true;
-  const inicio = Number(dados.get("inicio"));
-  return !Number.isFinite(inicio) || inicio <= 0 || Date.now() - inicio < 3000;
+export function verificarSpam(dados: FormData): "robo" | "rapido" | null {
+  if (String(dados.get("site") ?? "") !== "") return "robo";
+  const decorrido = Number(dados.get("decorrido"));
+  if (!Number.isFinite(decorrido) || decorrido < TEMPO_MINIMO) return "rapido";
+  return null;
 }
