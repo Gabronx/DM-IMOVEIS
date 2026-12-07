@@ -1,0 +1,2 @@
+[manter-ativo] Supabase ativo
+status 200 ok

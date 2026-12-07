@@ -1,0 +1,2 @@
+Defina NEXT_PUBLIC_SUPABASE_URL e SUPABASE_SECRET_KEY no .env.local antes de rodar o backup.
+exit=1

@@ -1,0 +1,10 @@
+
+> dm-imoveis@0.1.0 backup:conferir
+> node scripts/conferir-backup.mjs
+
+Backup 2026-12-07_1100 (2026-12-07T14:00:23.397Z)
+  13 imóveis · 305 linhas de fotos · 1 contatos · 305 arquivos conferidos
+
+BACKUP COM PROBLEMAS (2):
+  foto diferente da original (corrompida ou alterada): 007e3369-3062-4bae-b15a-c72482642067/00-00.jpg
+  foto ausente: 007e3369-3062-4bae-b15a-c72482642067/01-01.jpg

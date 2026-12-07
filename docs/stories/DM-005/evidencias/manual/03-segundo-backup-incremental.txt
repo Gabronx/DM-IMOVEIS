@@ -1,0 +1,18 @@
+
+> dm-imoveis@0.1.0 backup
+> node --env-file=.env.local scripts/backup.mjs
+
+Backup 2026-12-07_1100
+  imoveis: 13 linhas
+  fotos: 305 linhas
+  leads: 1 linhas
+  bucket imoveis: 305 arquivos
+  … 50/305
+  … 100/305
+  … 150/305
+  … 200/305
+  … 250/305
+  … 300/305
+
+Fotos baixadas agora: 0 · já existiam: 305
+Backup salvo em backups/2026-12-07_1100/. Confira com: npm run backup:conferir

@@ -43,6 +43,8 @@ src/
   lib/supabase/      config, publico (anônimo), servidor (sessão via cookies), navegador, admin (chave secreta)
   proxy.ts           protege /painel/*
 supabase/migrations/ SQL (tabelas, RLS, grants, bucket)
+netlify/functions/   manter-ativo.mts (agendada, diária)
+scripts/             backup.mjs, conferir-backup.mjs, migrar-carteira-antiga.mjs
 ```
 
 Regras:
@@ -92,6 +94,13 @@ deploy sem cache.
 | `feature/<id>-…`, `fix/<id>-…` | trabalho novo, partindo de `deborah-moreira` |
 
 Netlify publica automaticamente cada push na branch de produção.
+
+### Backup e pausa do Supabase
+
+- `netlify/functions/manter-ativo.mts`: função agendada diária que consulta o Supabase, para o
+  plano gratuito não pausar o projeto depois de 7 dias sem uso.
+- `npm run backup` / `npm run backup:conferir`: cópia das tabelas e das fotos em `backups/` (fora do
+  git, tem dados pessoais). Detalhes e restauração em `docs/BACKUP.md`.
 
 ## 8. Checklist de segurança (S1–S10)
 

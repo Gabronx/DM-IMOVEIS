@@ -11,7 +11,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "backup": "node --env-file=.env.local scripts/backup.mjs",
+    "backup:conferir": "node scripts/conferir-backup.mjs"
   },
   "dependencies": {
     "@keystar/ui": "^0.10.1",

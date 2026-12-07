@@ -1,0 +1,10 @@
+--- git status (backups/ não pode aparecer):
+ M .gitignore
+ M package.json
+ M tsconfig.json
+?? docs/stories/DM-005-backup-e-pausa-supabase.md
+?? docs/stories/DM-005/
+?? netlify/
+?? scripts/backup.mjs
+?? scripts/conferir-backup.mjs
+.gitignore:23:/backups/	backups/fotos

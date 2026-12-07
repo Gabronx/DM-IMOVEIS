@@ -19,6 +19,9 @@ next-env.d.ts
 # arquivos originais pesados (fotos em alta, fontes de terceiros) — não vão para o repositório
 /_originais/
 
+# backups do Supabase (têm dados pessoais dos contatos) — guardar fora do git, em local privado
+/backups/
+
 # ferramentas locais
 .claude/*
 !.claude/commands/
