@@ -1,6 +1,6 @@
 # DM-005 — Backup dos dados e proteção contra pausa do Supabase
 
-Status: **QA aprovado — aguardando deploy** · Branch: `feature/dm-005-backup` · Origem: validação de 2026-12-07 (achado #6)
+Status: **Done** · publicado em produção em 2026-12-07 · Branch: `feature/dm-005-backup` · Origem: validação de 2026-12-07 (achado #6)
 
 ---
 
@@ -55,7 +55,7 @@ com o site parado.
 - Conteúdo da cliente: nenhum
 
 ### Critérios de aceite funcionais
-- [ ] CA1 — Existe uma função agendada diária no Netlify que consulta o Supabase (passos 1–2)
+- [x] CA1 — Existe uma função agendada diária no Netlify que consulta o Supabase (passos 1–2)
 - [x] CA2 — A função responde OK quando o Supabase está no ar e registra erro quando não está (passo 1, alt. A)
 - [x] CA3 — `npm run backup` grava as 3 tabelas completas em JSON e as fotos do bucket (passos 3–4)
 - [x] CA4 — Um segundo backup não baixa de novo as fotos que já existem (passo 4)
@@ -228,6 +228,6 @@ Evidências em `docs/stories/DM-005/evidencias/manual/`.
 | Função diária com Supabase no ar | ✅ "Supabase ativo", 200 (rodada localmente) | `09-manter-ativo-ok.txt` |
 | Função diária sem rede (a internet caiu durante o teste) | ✅ registra o erro, 500 | `10-manter-ativo-sem-rede.txt` |
 | Função diária sem variáveis | ✅ registra o erro, 500 | `11-manter-ativo-sem-variaveis.txt` |
-| Função aparece agendada no Netlify (CA1) | ⏳ conferir depois do deploy: Netlify → Logs → Functions → manter-ativo | — |
+| Função aparece agendada no Netlify (CA1) | ✅ Netlify → Cloud compute → Functions: `manter-ativo` com selo "Scheduled", criada às 11:13 do deploy `e2829b3`, próxima execução às 21:00 | print do painel do Netlify (conferido pelo dono do projeto) |
 | Restauração completa | ⏳ fora do escopo (precisa de um 2º projeto Supabase); passos em `docs/BACKUP.md` | — |
 
