@@ -1,6 +1,6 @@
 # DM-009 — CSP ativa (bloqueando) com relatório de violações
 
-Status: **QA aprovado — aguardando deploy** · Branch: `feature/dm-009-csp-ativa` · Origem: DM-007
+Status: **Done** · Publicado em 2026-12-07 (`deborah-moreira`, commit `efa104e`) · Origem: DM-007
 
 ---
 
@@ -73,3 +73,12 @@ bloqueio, para ter a proteção sem correr o risco de algo quebrar sem ninguém 
 | Painel: "+", envio de 2 fotos (compressão + upload ao Storage), excluir, contatos | ✅ sem bloqueio; rascunho de teste apagado (0 fotos, 0 arquivos; 13 imóveis) |
 | `/api/csp`: texto inválido, 200 KB, relatório válido, GET | ✅ 204, 204, 204 (registrado), 405 |
 | Log depois de tudo | ✅ só as duas violações provocadas de propósito |
+
+## Deploy — 2026-12-07
+
+- CI verde (run 47882069544); merge fast-forward em `deborah-moreira`; Netlify publicou em ~60 s.
+- No ar: cabeçalho `Content-Security-Policy` com `report-uri /api/csp`; home, comprar, login do
+  painel 200; `/keystatic` 404; `GET /api/csp` 405.
+- Home e imóvel (galeria aberta, mapa do Google carregado) sem bloqueio no console e sem imagem
+  quebrada.
+- Acompanhamento: Netlify → Logs → Functions, procurar "Violação de CSP".
