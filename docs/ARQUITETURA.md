@@ -62,6 +62,9 @@ Regras:
 | `leads` | origem, nome, e-mail, telefone, mensagem, `imovel_codigo`, extras, lido |
 
 Storage: bucket público `imoveis` (imagens até 10 MB), caminho `<imovel_id>/<uuid>.webp`.
+O envio de fotos sai direto do navegador (sessão da consultora). Apagar arquivos é feito no servidor
+(`apagarArquivos` em `src/app/painel/acoes.ts`, chave secreta, depois de conferir o login): o Storage
+exige permissão de leitura para apagar e a sessão da consultora não a tem.
 Fotos são comprimidas no navegador (máx. 2400 px, WebP 0,85) antes do envio.
 
 ## 5. Autenticação e autorização

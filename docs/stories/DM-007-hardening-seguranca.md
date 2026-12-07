@@ -18,6 +18,9 @@ Quatro pontos de baixo risco que a validação encontrou:
 3. `/keystatic` abre em produção com um texto desatualizado ("ligar o painel ao GitHub…").
 4. Dois cliques rápidos em "+" no painel podem tentar criar dois imóveis com o mesmo código
    `DMxxx`. O segundo falha por código repetido e a consultora vê uma tela de erro.
+5. (Achado no QA do painel) Excluir um imóvel ou uma foto apagava a linha do banco, mas o arquivo
+   ficava no Storage: a sessão da consultora não tem a permissão de leitura que o Storage exige para
+   apagar, e o `remove()` não acusava erro. Os arquivos órfãos ocupavam a cota do plano gratuito.
 
 ### Persona
 Visitante (protegido pela CSP), consultora (painel sem erro), desenvolvedor.
@@ -51,6 +54,8 @@ superfície de ataque sem mudar nada do que o visitante e a consultora veem.
 - [x] CA6 — Em desenvolvimento o Keystatic continua abrindo (alt. A)
 - [x] CA7 — Código repetido no "+" é resolvido com o próximo código (passo 5, alt. B)
 - [x] CA8 — Nada muda visualmente no site
+- [x] CA9 — Painel logado (início, editor, fotos, ações do card, contatos, excluir) sem violação da CSP
+- [x] CA10 — Excluir foto ou imóvel apaga também o arquivo do Storage
 
 ---
 
@@ -166,8 +171,13 @@ Funcionalidade: Ajustes de segurança
   `src/app/(site)/page.tsx` e `src/app/(site)/imovel/[slug]/page.tsx` (JSON-LD via `jsonLd()`),
   `src/app/keystatic/layout.tsx` (`notFound()` sem painel ativo; texto antigo removido),
   `src/app/painel/acoes.ts` (`novoRascunho` com até 3 tentativas em `23505`),
-  `docs/ARQUITETURA.md` (S7). Novo: `src/lib/jsonld.ts`. `.claude/launch.json` ganhou
-  `site-producao` (`npm run start` na porta 3001) para testar o build de produção localmente.
+  `docs/ARQUITETURA.md` (S7). Novo: `src/lib/jsonld.ts`. Para testar o build de produção
+  localmente: `npm run build` e `npm run start -- --port 3001` (configuração local `site-producao`
+  em `.claude/launch.json`, que não vai para o Git).
+- Achado no QA do painel: `apagarArquivos()` em `src/app/painel/acoes.ts` apaga do Storage com a
+  chave secreta, só depois de `exigirUsuario()`. Usado por `excluirImovel` e pela ação nova
+  `apagarFoto` (o "✕" da miniatura, que antes apagava direto do navegador). Se falhar, registra no
+  log e segue: um arquivo que sobrar só ocupa espaço. Nenhuma mudança no banco/regras.
 - A CSP não bloqueia nada (só-relatório). Para ativar: trocar o nome do cabeçalho para
   `Content-Security-Policy` depois de um tempo sem avisos.
 - `npm run check` verde.
@@ -188,6 +198,25 @@ Evidências em `docs/stories/DM-007/evidencias/manual/`.
 | Supabase devolve `23505` para código repetido (o valor que o "+" testa) | ✅ inserir outro `DM001` foi recusado com `23505`; 13 imóveis antes e depois | `05-codigo-repetido.txt` |
 | Nada muda visualmente | ✅ páginas iguais às de antes nos prints | prints acima |
 
-Não testado nesta história: clique duplo real no "+" (precisa do login da consultora; entra na
-DM-008) e GA/Meta Pixel (IDs não configurados; origens pela documentação oficial).
+### Painel logado — 2026-12-07 (mesmo build local, login feito pelo usuário)
+
+| Cenário | Resultado |
+|---|---|
+| Início do painel, editor, contatos: console sem violação da CSP | ✅ |
+| Clique duplo no "+" (dois cliques no mesmo instante) | ✅ dois rascunhos, DM014 e DM015, sem tela de erro |
+| Envio de fotos geradas no navegador (compressão + upload direto ao Storage) | ✅ sem violação (`blob:`, `*.supabase.co`) |
+| Campos do editor salvos (título, bairro, quartos, preço) | ✅ conferido no banco |
+| Trocar capa e escrever legenda | ✅ conferido no banco após recarregar |
+| Destacar / tirar destaque pelo card | ✅ |
+| Excluir imóvel com 2 fotos (antes da correção) | ❌ linhas apagadas, 2 arquivos ficaram no Storage → corrigido (item 5) |
+| Depois da correção: "✕" em 1 de 3 fotos | ✅ 2 fotos no banco e 2 arquivos no Storage |
+| Depois da correção: excluir o imóvel | ✅ 0 fotos, 0 arquivos; bucket inteiro sem órfãos; 13 imóveis como antes |
+
+"Publicar" pelo card não foi clicado: o build local usa o banco de produção e o imóvel de teste
+apareceria no site. O caminho é o mesmo de "Destacar" (ação do servidor + `atualizarSite`).
+
+Pendência fora do escopo (já existia antes): o log do servidor mostra o aviso do Next "encountered
+the unstable value `Date.now()` while prerendering" nas rotas do painel. As páginas funcionam.
+
+Não testado: GA/Meta Pixel (IDs não configurados; origens pela documentação oficial).
 

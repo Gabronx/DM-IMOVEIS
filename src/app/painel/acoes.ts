@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { supabaseServidor } from "@/lib/supabase/servidor";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { exigirUsuario, type StatusImovel } from "@/lib/painel/dados";
 import { slugImovel } from "@/lib/slug";
 import { BUCKET_FOTOS } from "@/lib/supabase/config";
@@ -124,10 +125,25 @@ export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData):
   return { salvo: true };
 }
 
+/**
+ * Apaga arquivos do Storage com a chave secreta (só depois de exigirUsuario()). A sessão da
+ * consultora não consegue: o Storage exige permissão de leitura para apagar e o bucket não a dá
+ * para ela. O remove() não acusava erro e apagava zero arquivos, deixando fotos órfãs.
+ */
+async function apagarArquivos(caminhos: string[]) {
+  if (!caminhos.length) return;
+  const admin = supabaseAdmin();
+  const { error } = admin
+    ? await admin.storage.from(BUCKET_FOTOS).remove(caminhos)
+    : { error: new Error("SUPABASE_SECRET_KEY não configurada") };
+  // Não impede a exclusão: um arquivo que sobrar só ocupa espaço (o backup mostra os órfãos).
+  if (error) console.error("Fotos não apagadas do Storage:", error.message, caminhos);
+}
+
 export async function excluirImovel(id: string) {
   const { supabase } = await exigirUsuario();
   const { data: fotos } = await supabase.from("fotos").select("caminho").eq("imovel_id", id);
-  if (fotos?.length) await supabase.storage.from(BUCKET_FOTOS).remove(fotos.map((f) => f.caminho));
+  await apagarArquivos((fotos ?? []).map((f) => f.caminho));
   await supabase.from("imoveis").delete().eq("id", id);
   atualizarSite();
   return { destino: "/painel" };
@@ -171,6 +187,18 @@ export async function alternarDestaque(id: string, destaque: boolean) {
   const { supabase } = await exigirUsuario();
   const { error } = await supabase.from("imoveis").update({ destaque }).eq("id", id);
   if (error) return { erro: error.message };
+  atualizarSite();
+  return { ok: true };
+}
+
+/** "✕" na miniatura: apaga o arquivo do Storage e a linha da foto. */
+export async function apagarFoto(id: string) {
+  const { supabase } = await exigirUsuario();
+  const { data } = await supabase.from("fotos").select("caminho").eq("id", id).single();
+  if (!data) return { erro: "Foto não encontrada." };
+  await apagarArquivos([data.caminho]);
+  const { error } = await supabase.from("fotos").delete().eq("id", id);
+  if (error) return { erro: "Não foi possível excluir a foto." };
   atualizarSite();
   return { ok: true };
 }

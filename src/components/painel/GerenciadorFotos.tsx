@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type DragEvent } from "react";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { BUCKET_FOTOS, urlFoto } from "@/lib/supabase/config";
-import { fotosAlteradas } from "@/app/painel/acoes";
+import { apagarFoto, fotosAlteradas } from "@/app/painel/acoes";
 import type { FotoPainel } from "@/lib/painel/dados";
 
 /** Lado maior das fotos guardadas: nítido em tela cheia e leve (foto de celular de 6 MB vira ~400 KB). */
@@ -114,9 +114,10 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   async function apagar(foto: FotoPainel) {
     if (!confirm("Excluir esta foto? Não dá para desfazer.")) return;
     setFotos((v) => v.filter((f) => f.id !== foto.id));
-    await supabase.storage.from(BUCKET_FOTOS).remove([foto.caminho]);
-    await supabase.from("fotos").delete().eq("id", foto.id);
-    concluir();
+    // No servidor: a sessão do navegador não consegue apagar o arquivo do Storage (ver apagarFoto)
+    const r = await apagarFoto(foto.id);
+    if (r.erro) setAviso(r.erro);
+    router.refresh();
   }
 
   function mover(de: number, para: number) {
