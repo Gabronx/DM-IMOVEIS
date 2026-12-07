@@ -1,6 +1,6 @@
 # DM-007 — Ajustes de segurança (hardening)
 
-Status: **QA aprovado — aguardando deploy** · Branch: `feature/dm-007-hardening` · Origem: validação de 2026-12-07
+Status: **Done** · Publicado em 2026-12-07 (`deborah-moreira`, commit `19ba418`) · Origem: validação de 2026-12-07
 (achados #9, #10, #11 e #12)
 
 ---
@@ -220,3 +220,12 @@ the unstable value `Date.now()` while prerendering" nas rotas do painel. As pág
 
 Não testado: GA/Meta Pixel (IDs não configurados; origens pela documentação oficial).
 
+
+## Deploy — 2026-12-07
+
+- CI verde no último commit da branch (run 47872897782); merge fast-forward em `deborah-moreira`.
+- Netlify publicou o build novo em ~45 s.
+- Conferido no ar: `Content-Security-Policy-Report-Only` presente e sem `X-Powered-By`; `/keystatic`
+  e `/api/keystatic/*` → 404; JSON-LD da home e de um imóvel sem `<` interno; página de imóvel
+  (galeria + mapa do Google) e login do painel sem aviso da CSP no console.
+- Próximo passo da CSP: depois de alguns dias sem avisos, trocar para `Content-Security-Policy`.
