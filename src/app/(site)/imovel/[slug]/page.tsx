@@ -22,6 +22,14 @@ import {
 } from "@/lib/imoveis";
 import { jsonLd as serializarJsonLd } from "@/lib/jsonld";
 
+/**
+ * A página inteira tem de sair estática (os dados vêm de `use cache`). Para um endereço que não
+ * estava no build, o Next espera a página ficar pronta antes de responder: assim um imóvel que não
+ * existe (vendido, excluído, link errado) devolve 404 de verdade. Sem isso o 404 saía depois do
+ * início do streaming, e no Netlify virava erro 500.
+ */
+export const ensureStatic = "navigation";
+
 export async function generateStaticParams() {
   return (await getImoveis()).map((i) => ({ slug: i.slug }));
 }
@@ -302,7 +310,8 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
               </section>
 
               <section id="interesse" aria-labelledby="form-titulo" className="mt-14 scroll-mt-28 rounded-[6px] bg-mist p-6 md:p-10">
-                <p className="eyebrow text-gold">Tenho interesse</p>
+                {/* gold-deep: sobre o fundo cinza do bloco o dourado normal fica abaixo do contraste mínimo */}
+                <p className="eyebrow text-gold-deep">Tenho interesse</p>
                 <h2 id="form-titulo" className="mt-3 font-serif text-[2rem] leading-tight">
                   Fale com a consultora sobre este imóvel
                 </h2>

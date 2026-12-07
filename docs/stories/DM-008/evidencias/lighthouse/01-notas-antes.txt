@@ -1,0 +1,20 @@
+Lighthouse 13 — site publicado (https://dm-imoveis.netlify.app), 2026-12-07, antes das correções da DM-008
+
+página | desempenho | acessibilidade | boas práticas | SEO | LCP | CLS | TBT
+celular-anuncie | 89 | 100 | 100 | 69 | 3.7 s | 0 | 80 ms
+celular-comprar | 97 | 100 | 100 | 69 | 2.4 s | 0 | 10 ms
+celular-contato | 95 | 100 | 100 | 69 | 2.7 s | 0 | 120 ms
+celular-entrar | 100 | 100 | 100 | 66 | 1.0 s | 0 | 80 ms
+celular-home | 87 | 100 | 100 | 66 | 3.7 s | 0 | 80 ms
+celular-imovel | 98 | 97 | 100 | 69 | 2.0 s | 0 | 130 ms
+celular-sobre | 97 | 100 | 100 | 69 | 2.6 s | 0 | 50 ms
+computador-anuncie | 100 | 100 | 100 | 69 | 0.6 s | 0 | 0 ms
+computador-comprar | 100 | 100 | 100 | 69 | 0.6 s | 0 | 0 ms
+computador-contato | 99 | 100 | 100 | 69 | 0.7 s | 0 | 0 ms
+computador-entrar | 100 | 100 | 100 | 66 | 0.3 s | 0.013 | 0 ms
+computador-home | 99 | 97 | 100 | 66 | 1.0 s | 0 | 0 ms
+computador-imovel | 99 | 97 | 100 | 69 | 0.9 s | 0 | 0 ms
+computador-sobre | 100 | 100 | 100 | 69 | 0.5 s | 0 | 0 ms
+
+SEO: única falha em todas é is-crawlable (meta robots noindex proposital até o lançamento, NEXT_PUBLIC_INDEXAR).
+Acessibilidade: color-contrast em "Tenho interesse" (4,37:1, corrigido) e no telefone do cabeçalho sobre a foto do banner (falso positivo: o Lighthouse não enxerga a foto).
