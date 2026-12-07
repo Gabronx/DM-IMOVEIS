@@ -1,6 +1,6 @@
 # DM-001 — Antispam não pode descartar contato real
 
-Status: **QA aprovado — aguardando deploy** · Branch: `fix/dm-001-antispam` · Origem: validação de 2026-12-07 (achado #3)
+Status: **Done** · publicado em produção em 2026-12-07 · Branch: `fix/dm-001-antispam` · Origem: validação de 2026-12-07 (achado #3)
 
 ---
 
@@ -54,7 +54,7 @@ dar falso "sucesso" a uma pessoa.
 ### Critérios de aceite funcionais
 - [x] CA1 — O tempo mínimo é contado a partir da abertura da página, não do primeiro toque no formulário (passos 1–2)
 - [x] CA2 — Envio válido depois de 3 s da abertura grava o lead e mostra sucesso (passo 3)
-- [ ] CA3 — O lead gravado aparece em `/painel/contatos` (passo 4)
+- [x] CA3 — O lead gravado aparece em `/painel/contatos` (passo 4)
 - [x] CA4 — Envio antes de 3 s mostra a mensagem de reenvio, mantém os valores e não grava (alt. A)
 - [x] CA5 — Reenvio após a mensagem grava o lead (alt. A)
 - [x] CA6 — Honeypot preenchido continua com sucesso falso sem gravar (alt. B)
@@ -224,8 +224,8 @@ envios são reais.
 | Robô preenche o campo invisível | contato | ✅ "sucesso" falso, nada gravado | banco (sem `TESTE DM-001 robo`) |
 | Dados inválidos | contato | ✅ "Informe um e-mail válido.", assunto "Quero alugar" e consentimento mantidos, nada gravado | banco (sem `TESTE DM-001 invalido`) |
 | Envio sem a medição de tempo | — | ✅ por leitura de código: `Number(null)` = 0 → `"rapido"` (aviso, nada gravado) | — |
-| Contato aparece em `/painel/contatos` (CA3) | — | ⏳ pendente: precisa do login da consultora | — |
+| Contato aparece em `/painel/contatos` (CA3) | — | ✅ conferido pelo dono do projeto no painel em produção (4 contatos de teste visíveis) | — |
 
 Leads de teste no banco: `TESTE DM-001 contato`, `TESTE DM-001 autofill`, `TESTE DM-001 interesse`,
-`TESTE DM-001 anuncie` (e-mail `teste.dm001@example.com`). Apagar depois de conferir o CA3.
+`TESTE DM-001 anuncie` (e-mail `teste.dm001@example.com`). Apagados em 2026-12-07, depois de conferido o CA3.
 
