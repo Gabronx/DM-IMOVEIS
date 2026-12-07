@@ -1,0 +1,7 @@
+http://localhost:3001/: JSON válido, tipo=RealEstateAgent, '<' literal no bloco: False
+http://localhost:3001/imovel/apartamento-3-quartos-fanny-curitiba-dm012: JSON válido, tipo=['RealEstateListing', 'BreadcrumbList'], '<' literal no bloco: False
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+texto de teste: </script><script>alert(1)</script>
+serializado: {"name":"\u003c/script>\u003cscript>alert(1)\u003c/script>"}
+contém </script>? false
+JSON.parse devolve o original? true

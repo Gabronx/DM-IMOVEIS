@@ -11,6 +11,7 @@ import RetratoConsultora from "@/components/ui/RetratoConsultora";
 import { empresa, linkWhatsApp } from "@/content/site";
 import { getHome } from "@/lib/conteudo";
 import { getBairros, getDestaques, getImoveis, getOpcoesBusca } from "@/lib/imoveis";
+import { jsonLd as serializarJsonLd } from "@/lib/jsonld";
 
 export default async function Home() {
   const home = await getHome();
@@ -197,7 +198,7 @@ export default async function Home() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLd) }}
       />
     </>
   );

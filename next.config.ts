@@ -1,6 +1,33 @@
 import type { NextConfig } from "next";
 
+/**
+ * Content-Security-Policy: de onde as páginas podem carregar scripts, estilos, imagens, mapas e
+ * conexões. Por enquanto em modo SÓ-RELATÓRIO (Content-Security-Policy-Report-Only): o navegador
+ * avisa no console o que sairia da lista, sem bloquear nada. Para ativar de verdade, trocar o nome
+ * do cabeçalho para "Content-Security-Policy" depois de observar o site sem avisos.
+ * - 'unsafe-inline' em script/style: o Next injeta scripts inline; usar nonce deixaria todas as
+ *   páginas dinâmicas (sem cache).
+ * - Google Analytics / Tag Manager e Meta Pixel só carregam após o aceite de cookies (Analytics.tsx).
+ */
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
+  "font-src 'self'",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com",
+  "frame-src https://www.google.com https://maps.google.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+const producao = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
+  // Não anuncia "X-Powered-By: Next.js" nas respostas
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   images: {
@@ -33,6 +60,8 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Só no build de produção: em dev o React usa eval e o Keystatic carrega recursos próprios.
+          ...(producao ? [{ key: "Content-Security-Policy-Report-Only", value: csp }] : []),
         ],
       },
     ];

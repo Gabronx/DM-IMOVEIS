@@ -20,6 +20,7 @@ import {
   urlImovel,
   type Imovel,
 } from "@/lib/imoveis";
+import { jsonLd as serializarJsonLd } from "@/lib/jsonld";
 
 export async function generateStaticParams() {
   return (await getImoveis()).map((i) => ({ slug: i.slug }));
@@ -396,7 +397,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
         </a>
       </div>
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLd) }} />
     </>
   );
 }

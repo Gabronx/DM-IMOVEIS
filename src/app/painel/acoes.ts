@@ -136,15 +136,19 @@ export async function excluirImovel(id: string) {
 /** Botão "+": cria um rascunho vazio e abre direto no editor (as fotos já podem ser enviadas). */
 export async function novoRascunho() {
   const { supabase } = await exigirUsuario();
-  const codigo = await proximoCodigo(supabase);
-  const { data, error } = await supabase
-    .from("imoveis")
-    .insert({ codigo, slug: `rascunho-${codigo.toLowerCase()}`, status: "rascunho", tipo: "Apartamento", titulo: "", bairro: "" })
-    .select("id")
-    .single();
-  if (error) throw new Error(`Não foi possível criar o imóvel: ${error.message}`);
-  // O cliente abre o editor (redirect() aqui renderizava a página na resposta da ação: erro 500 no Netlify).
-  return { destino: `/painel/imoveis/${data.id}` };
+  // Dois cliques seguidos podem calcular o mesmo código: se der "valor repetido" (23505), tenta o próximo.
+  for (let tentativa = 1; ; tentativa++) {
+    const codigo = await proximoCodigo(supabase);
+    const { data, error } = await supabase
+      .from("imoveis")
+      .insert({ codigo, slug: `rascunho-${codigo.toLowerCase()}`, status: "rascunho", tipo: "Apartamento", titulo: "", bairro: "" })
+      .select("id")
+      .single();
+    if (error?.code === "23505" && tentativa < 3) continue;
+    if (error) throw new Error(`Não foi possível criar o imóvel: ${error.message}`);
+    // O cliente abre o editor (redirect() aqui renderizava a página na resposta da ação: erro 500 no Netlify).
+    return { destino: `/painel/imoveis/${data.id}` };
+  }
 }
 
 /** Ações rápidas do card (painel): publicar, ocultar como vendido/alugado, voltar a rascunho. */
