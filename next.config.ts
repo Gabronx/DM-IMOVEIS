@@ -1,26 +1,28 @@
 import type { NextConfig } from "next";
 
 /**
- * Content-Security-Policy: de onde as páginas podem carregar scripts, estilos, imagens, mapas e
- * conexões. Por enquanto em modo SÓ-RELATÓRIO (Content-Security-Policy-Report-Only): o navegador
- * avisa no console o que sairia da lista, sem bloquear nada. Para ativar de verdade, trocar o nome
- * do cabeçalho para "Content-Security-Policy" depois de observar o site sem avisos.
+ * Content-Security-Policy (ATIVA): de onde as páginas podem carregar scripts, estilos, imagens,
+ * mapas e conexões. O que sair da lista é BLOQUEADO pelo navegador e relatado em /api/csp, que
+ * registra no log das funções do Netlify ("Violação de CSP").
+ * Origem nova (vídeo do YouTube, outro mapa, outra ferramenta) precisa entrar aqui ANTES de ir ao ar.
  * - 'unsafe-inline' em script/style: o Next injeta scripts inline; usar nonce deixaria todas as
  *   páginas dinâmicas (sem cache).
- * - Google Analytics / Tag Manager e Meta Pixel só carregam após o aceite de cookies (Analytics.tsx).
+ * - Google Analytics / Tag Manager e Meta Pixel só carregam após o aceite de cookies (Analytics.tsx);
+ *   origens conforme a documentação do Google (GA4, inclusive Google Signals) e da Meta.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.facebook.com",
   "font-src 'self'",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://connect.facebook.net https://www.facebook.com",
   "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "report-uri /api/csp",
 ].join("; ");
 
 const producao = process.env.NODE_ENV === "production";
@@ -61,7 +63,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           // Só no build de produção: em dev o React usa eval e o Keystatic carrega recursos próprios.
-          ...(producao ? [{ key: "Content-Security-Policy-Report-Only", value: csp }] : []),
+          ...(producao ? [{ key: "Content-Security-Policy", value: csp }] : []),
         ],
       },
     ];
