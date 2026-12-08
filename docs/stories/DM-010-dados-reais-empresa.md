@@ -25,12 +25,23 @@ Visitante (confia no que vê), consultora (dados certos), dono do site (Google e
 - [x] CA4 — Termos e privacidade com razão social e CNPJ; e-mail para pedidos de LGPD
 - [x] CA5 — CNPJ no rodapé
 - [x] CA6 — Equipe do painel: Deborah e Nicole, com os WhatsApps de cada uma
-- [ ] CA7 — Decisão sobre o WhatsApp do site (manter (41) 99162-6992 ou trocar)
-- [ ] CA8 — CRECI: confirmar se 50705 é da Deborah (F) ou da empresa (J); CEP do escritório
-- [ ] CA9 — Cargo, sobrenome e foto da Nicole
+- [x] CA7 — WhatsApp do site: (41) 99996-0040, da Deborah (o antigo 99162-6992 não é da equipe)
+- [x] CA8 — CRECI/PR 50705 (único informado); CEP 81150-313
+- [x] CA9 — Nicole: "Consultora Imobiliária", sem foto (inicial "N")
+- [x] CA10 — Privacidade, item 6: prazos de retenção definidos
 
-Fora desta história: logo, domínio e e-mail profissional (não chegaram); avisos por WhatsApp e e-mail (DM-002);
-prazos de retenção da privacidade.
+Fora desta história: logo e domínio (não chegaram; não há e-mail profissional, fica o Gmail); avisos por
+WhatsApp e e-mail (DM-002).
+
+### Prazos de retenção (decisão 2026-12-08)
+Pedido: um prazo que não dê problema e funcione no longo prazo.
+- Contatos que não viraram negócio: até 2 anos depois do último contato.
+- Dados de negociações: no mínimo 5 anos depois do fim (Lei 9.613/1998, prevenção à lavagem de dinheiro no setor
+  imobiliário, e prazos legais de guarda).
+- Dados de navegação: no máximo 14 meses (prazo configurado no GA4).
+
+Para cumprir o que a política promete: configurar a retenção do GA4 em 14 meses quando a conta for criada, e apagar
+(ou anonimizar) os contatos antigos do painel. Isso vira uma tarefa futura (limpeza automática de leads com mais de 2 anos).
 
 ### Cuidados
 - O contrato social veio com CPF, CNH e endereço residencial da sócia. Nada disso vai para o site nem para o repositório.
@@ -50,3 +61,5 @@ prazos de retenção da privacidade.
 | Rodapé (celular) | ✅ CNPJ no fim; e-mail quebra em vez de vazar a coluna |
 | Home (dados estruturados) | ✅ endereço com bairro, e-mail e redes novas em `sameAs` |
 | `tsc` e `eslint` | ✅ sem erros |
+| Contato, 2ª rodada | ✅ (41) 99996-0040 no telefone e no botão do WhatsApp; CEP 81150-313 |
+| Privacidade, 2ª rodada | ✅ item 6 com os prazos; nenhum "pendente"; atualização 8 de dezembro de 2026 |

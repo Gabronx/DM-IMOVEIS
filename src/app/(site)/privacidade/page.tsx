@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PaginaTexto, { Pendente } from "@/components/layout/PaginaTexto";
+import PaginaTexto from "@/components/layout/PaginaTexto";
 import { empresa } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -11,11 +11,11 @@ export const metadata: Metadata = {
 
 /**
  * TODO: MODELO — revisar com assessoria jurídica antes de publicar.
- * Falta definir os prazos de retenção.
+ * Prazos de retenção (item 6) definidos em 2026-12-08.
  */
 export default function Privacidade() {
   return (
-    <PaginaTexto eyebrow="LGPD" titulo="Política de privacidade" atualizacao="24 de novembro de 2026">
+    <PaginaTexto eyebrow="LGPD" titulo="Política de privacidade" atualizacao="8 de dezembro de 2026">
       <p>
         Esta política explica como a <strong>{empresa.nome}</strong> ({empresa.razaoSocial}, CNPJ {empresa.cnpj},{" "}
         {empresa.creci}), com endereço na {empresa.endereco.logradouro}, {empresa.endereco.bairro},{" "}
@@ -65,8 +65,25 @@ export default function Privacidade() {
 
       <h2>6. Por quanto tempo guardamos</h2>
       <p>
-        Mantemos os dados pelo tempo necessário para o atendimento e para cumprir obrigações legais. Depois disso, eles são
-        excluídos ou anonimizados. <Pendente>Definir prazos de retenção</Pendente>
+        Guardamos os dados só pelo tempo necessário para a finalidade de cada um ou para cumprir obrigações legais:
+      </p>
+      <ul>
+        <li>
+          <strong>Contatos que não viraram negócio</strong> (formulários e mensagens): até 2 anos depois do último
+          contato.
+        </li>
+        <li>
+          <strong>Dados de negociações</strong> (compra, venda, locação e avaliação): pelo prazo que a lei exige, no
+          mínimo 5 anos depois do fim da negociação, conforme as regras de prevenção à lavagem de dinheiro do setor
+          imobiliário (Lei nº 9.613/1998) e os prazos legais de guarda de documentos.
+        </li>
+        <li>
+          <strong>Dados de navegação</strong>: pelo prazo configurado nas ferramentas de análise, de no máximo 14 meses.
+        </li>
+      </ul>
+      <p>
+        Depois disso, os dados são excluídos ou anonimizados. Se você pedir a exclusão antes, atendemos o pedido, exceto
+        o que a lei nos obriga a manter.
       </p>
 
       <h2>7. Seus direitos</h2>

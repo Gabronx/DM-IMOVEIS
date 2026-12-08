@@ -55,6 +55,7 @@ export default function Contato() {
                     {endereco.logradouro}
                     <br />
                     {endereco.bairro} · {endereco.cidade}/{endereco.uf}
+                    {endereco.cep && ` · CEP ${endereco.cep}`}
                   </dd>
                 </div>
                 <div className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr]">
