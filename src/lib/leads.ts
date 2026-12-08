@@ -13,6 +13,8 @@ import { supabaseAdmin } from "./supabase/admin";
  *    - LEADS_WEBHOOK_URL: o mesmo conteúdo em JSON para um CRM / automação.
  *    Um aviso que falha só vai para o log: o contato já está salvo, e mostrar erro ao visitante
  *    faria ele reenviar e duplicar o contato.
+ * 3. Cada contato deixa uma linha "[lead] contato recebido id=… origem=…" no log, com o resultado de
+ *    cada aviso (ex.: Message-ID do Gmail). Serve de comprovante de recebimento e de envio.
  * Sem banco nem avisos (desenvolvimento), o lead é só registrado no log.
  */
 
@@ -74,7 +76,7 @@ export function corpoHtml(l: Lead, siteUrl: string) {
 </div>`;
 }
 
-async function enviarEmail(lead: Lead, siteUrl: string) {
+async function enviarEmail(lead: Lead, siteUrl: string): Promise<string> {
   const usuario = process.env.LEADS_GMAIL_USUARIO!;
   const transporte = nodemailer.createTransport({
     service: "gmail",
@@ -84,22 +86,25 @@ async function enviarEmail(lead: Lead, siteUrl: string) {
     greetingTimeout: 10_000,
     socketTimeout: 15_000,
   });
-  await transporte.sendMail({
+  const info = await transporte.sendMail({
     from: { name: "Site DM Consultoria", address: usuario },
     to: (process.env.LEADS_EMAIL_PARA || usuario).split(",").map((e) => e.trim()),
     replyTo: lead.email,
     subject: assunto(lead),
     html: corpoHtml(lead, siteUrl),
   });
+  // Identificador do e-mail no Gmail (cabeçalho Message-ID): prova de envio, sem dado pessoal.
+  return `e-mail aceito pelo Gmail (${info.accepted.length} destinatário(s), ${info.messageId})`;
 }
 
-async function enviarWebhook(lead: Lead) {
+async function enviarWebhook(lead: Lead): Promise<string> {
   const r = await fetch(process.env.LEADS_WEBHOOK_URL!, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ...lead, recebidoEm: new Date().toISOString() }),
   });
   if (!r.ok) throw new Error(`Webhook respondeu ${r.status}`);
+  return `webhook respondeu ${r.status}`;
 }
 
 export async function enviarLead(lead: Lead) {
@@ -107,20 +112,26 @@ export async function enviarLead(lead: Lead) {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/+$/, "");
 
   const banco = supabaseAdmin();
+  let id: string | null = null;
   if (banco) {
-    const { error } = await banco.from("leads").insert({
-      origem: lead.origem,
-      nome: lead.nome,
-      email: lead.email,
-      telefone: lead.telefone,
-      mensagem: lead.mensagem ?? null,
-      imovel_codigo: lead.imovel?.codigo ?? null,
-      extras: lead.extras ?? {},
-    });
+    const { data, error } = await banco
+      .from("leads")
+      .insert({
+        origem: lead.origem,
+        nome: lead.nome,
+        email: lead.email,
+        telefone: lead.telefone,
+        mensagem: lead.mensagem ?? null,
+        imovel_codigo: lead.imovel?.codigo ?? null,
+        extras: lead.extras ?? {},
+      })
+      .select("id")
+      .single();
     if (error) throw new Error(`Banco: ${error.message}`);
+    id = data.id;
   }
 
-  const avisos: [string, Promise<void>][] = [];
+  const avisos: [string, Promise<string>][] = [];
   if (LEADS_GMAIL_USUARIO && LEADS_GMAIL_SENHA_APP) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
   if (LEADS_WEBHOOK_URL) avisos.push(["webhook", enviarWebhook(lead)]);
 
@@ -132,7 +143,13 @@ export async function enviarLead(lead: Lead) {
 
   const resultados = await Promise.allSettled(avisos.map(([, p]) => p));
   const falhas = resultados.flatMap((r, i) => (r.status === "rejected" ? [`${avisos[i][0]}: ${String(r.reason)}`] : []));
-  if (falhas.length) console.error("[lead] aviso não enviado (o contato está salvo no painel)", falhas);
+  const enviados = resultados.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+  // Registro de cada contato no log do Netlify (Functions → Next.js Server Handler, buscar "[lead]"),
+  // para comprovar quando chegou e se o aviso saiu. Só o id do banco e a origem: nada de nome,
+  // e-mail ou telefone do visitante no log (LGPD).
+  const ref = `id=${id ?? "sem banco"} origem=${lead.origem}`;
+  console.info(`[lead] contato recebido ${ref}`, enviados.length ? enviados : avisos.length ? "" : "(nenhum aviso configurado)");
+  if (falhas.length) console.error(`[lead] aviso não enviado ${ref} (o contato está salvo no painel)`, falhas);
   // Sem banco, o aviso é o único registro: se todos falharam, o visitante precisa saber.
   if (!banco && falhas.length === avisos.length) throw new Error(falhas.join("; "));
 }
