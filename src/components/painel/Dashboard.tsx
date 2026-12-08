@@ -263,7 +263,7 @@ export default function Dashboard({
       </section>
 
       {/* ---------- Atenção + contatos ---------- */}
-      <div className="mt-16 grid gap-4 md:mt-20 lg:grid-cols-2">
+      <div className="mt-16 grid grid-cols-1 gap-4 md:mt-20 lg:grid-cols-2">
         <section aria-labelledby="titulo-atencao" className="rounded-[20px] bg-white p-6 md:p-8">
           <p className="eyebrow text-gold">Para deixar redondo</p>
           <h2 id="titulo-atencao" className="mt-2 font-serif text-[1.375rem] leading-tight">
@@ -288,13 +288,13 @@ export default function Dashboard({
                       )}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[0.9375rem] font-medium">
+                      <span className="line-clamp-2 text-[0.9375rem] font-medium leading-snug sm:line-clamp-1">
                         {p.imovel.codigo} · {p.imovel.titulo || "Sem título"}
                       </span>
                       <span className="block text-[0.8125rem] text-graphite">{p.texto}</span>
                     </span>
                     <span className="shrink-0 text-[0.8125rem] text-gold-deep transition-transform duration-500 group-hover:translate-x-1">
-                      Resolver →
+                      <span className="hidden sm:inline">Resolver </span>→
                     </span>
                   </Link>
                 </li>
@@ -330,9 +330,9 @@ export default function Dashboard({
                     {c.nome.trim().charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.9375rem] font-medium">
-                      {c.nome}
-                      {!c.lido && <span className="ml-2 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-gold">Novo</span>}
+                    <span className="flex items-baseline gap-2 text-[0.9375rem] font-medium">
+                      <span className="truncate">{c.nome}</span>
+                      {!c.lido && <span className="shrink-0 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-gold">Novo</span>}
                     </span>
                     <span className="block truncate text-[0.8125rem] text-graphite">
                       {c.imovel_codigo ? `Interesse no ${c.imovel_codigo}` : c.origem === "anuncie" ? "Quer anunciar um imóvel" : "Contato pelo site"}

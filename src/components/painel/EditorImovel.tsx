@@ -109,7 +109,7 @@ export default function EditorImovel({
           ev.currentTarget.requestSubmit();
         }
       }}
-      className="mt-8 grid gap-12 md:mt-12 lg:grid-cols-[1fr_22rem] lg:gap-16 xl:grid-cols-[1fr_24rem]"
+      className="mt-8 grid grid-cols-1 gap-12 md:mt-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_24rem]"
     >
       {/* ================= Conteúdo (igual à página do imóvel) ================= */}
       <div className="min-w-0">
@@ -160,7 +160,7 @@ export default function EditorImovel({
         <section aria-label="Características" className="mt-10 rounded-[16px] bg-white px-6 py-7 md:px-8">
           <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3">
             {caracteristicas.map(({ nome, rotulo, Icone, valor }) => (
-              <label key={nome} className="grid cursor-text grid-cols-[auto_1fr] items-center gap-x-4">
+              <label key={nome} className="grid cursor-text grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
                 <Icone className="row-span-2 size-7 text-gold" aria-hidden />
                 <input
                   name={nome}

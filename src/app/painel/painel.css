@@ -6,6 +6,9 @@
   --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Segoe UI", system-ui, sans-serif;
   font-family: var(--font-sans);
   letter-spacing: -0.005em;
+  /* Rede de segurança: nada do painel alarga a página no celular (o que vazar é cortado, sem rolagem
+     lateral nem "tirar o zoom"). `clip` e não `hidden`, para não quebrar a barra fixa (sticky). */
+  overflow-x: clip;
 }
 
 /* Títulos: peso semibold e espaçamento justo, como nos títulos da Apple. */

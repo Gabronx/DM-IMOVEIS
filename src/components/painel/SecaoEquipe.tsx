@@ -85,7 +85,7 @@ export default function SecaoEquipe() {
       </h2>
       <p className="mt-1 text-[0.9375rem] text-graphite">As pessoas que cuidam de cada imóvel e de cada cliente da DM.</p>
 
-      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
         {equipe.map((m, n) => (
           <Membro key={m.nome ?? `vaga-${n}`} m={m} />
         ))}
