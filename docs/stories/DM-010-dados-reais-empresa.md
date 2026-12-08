@@ -1,6 +1,6 @@
 # DM-010 — Dados reais da empresa
 
-Status: **In Progress** · Branch: `feature/dm-010-dados-empresa` · Origem: resposta da equipe da DM em 2026-12-08
+Status: **Done** · Publicado em 2026-12-08 (`deborah-moreira`, commits `fd00b01` e `b6a0aad`) · Branch: `feature/dm-010-dados-empresa` · Origem: resposta da equipe da DM em 2026-12-08
 
 ---
 
@@ -56,10 +56,15 @@ Para cumprir o que a política promete: configurar a retenção do GA4 em 14 mes
 | Página | Resultado |
 |---|---|
 | Contato | ✅ telefone, e-mail, endereço com bairro, "Sempre com hora marcada", @dmimoveiscuritiba, CRECI/PR 50705, mapa no endereço novo |
-| Privacidade | ✅ razão social, CNPJ, CRECI e endereço; e-mail de LGPD no item 8; resta só "prazos de retenção" pendente |
+| Privacidade | ✅ razão social, CNPJ, CRECI e endereço; e-mail de LGPD no item 8 |
 | Termos | ✅ razão social, CNPJ e CRECI; nenhum "a preencher" |
 | Rodapé (celular) | ✅ CNPJ no fim; e-mail quebra em vez de vazar a coluna |
 | Home (dados estruturados) | ✅ endereço com bairro, e-mail e redes novas em `sameAs` |
 | `tsc` e `eslint` | ✅ sem erros |
 | Contato, 2ª rodada | ✅ (41) 99996-0040 no telefone e no botão do WhatsApp; CEP 81150-313 |
 | Privacidade, 2ª rodada | ✅ item 6 com os prazos; nenhum "pendente"; atualização 8 de dezembro de 2026 |
+
+## Deploy — 2026-12-08
+CI verde (run 48065705380). Merge `--ff-only` em `deborah-moreira` e deploy no Netlify.
+No ar: contato, privacidade, termos, home, sobre e página de imóvel com (41) 99996-0040, CRECI/PR 50705, CNPJ,
+CEP e @dmimoveiscuritiba; nenhuma ocorrência de 99162-6992, 12345-F, Matheus Leme, deborahmoreiraa ou "a preencher".
