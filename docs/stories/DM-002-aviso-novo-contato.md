@@ -18,8 +18,10 @@ Consultora (responder rápido), visitante (ser atendido logo).
 ## Explorer (PM)
 
 ### Decisão de escopo
-- **Etapa 1 (esta entrega): e-mail.** O envio via Resend já existia no código, mas sem configuração.
-- **Etapa 2: WhatsApp.** Depende de escolher o caminho (API oficial da Meta ou serviço não oficial); decisão com o usuário.
+- **E-mail pelo próprio Gmail da DM** (decisão do usuário, 2026-12-08): ela já usa o Gmail e não vamos usar o
+  Resend. O site envia por SMTP do Google com uma senha de app; o aviso sai de e chega em `dmconsultimobiliaria@gmail.com`.
+- **WhatsApp automático: fora** (decisão do usuário): o volume é pequeno e não justifica a API oficial; a DM vai usar o
+  WhatsApp Business no celular. O e-mail traz o botão "Responder no WhatsApp" com a conversa pronta.
 
 ### Critérios de aceite
 - [x] CA1 — Cada contato (interesse no imóvel, contato, anuncie) gera um e-mail para `dmconsultimobiliaria@gmail.com`
@@ -27,15 +29,18 @@ Consultora (responder rápido), visitante (ser atendido logo).
 - [x] CA3 — Falha no aviso **não** mostra erro ao visitante (o contato já está salvo no painel; antes o erro fazia o visitante reenviar e duplicar). Falha vai para o log
 - [x] CA4 — Falha ao gravar no banco continua mostrando erro ao visitante (ele pode tentar de novo)
 - [x] CA5 — Conteúdo enviado pelo visitante é escapado no HTML do e-mail
-- [ ] CA6 — Conta do Resend criada e chave cadastrada no Netlify (manual, usuário)
+- [ ] CA6 — Senha de app do Gmail criada e cadastrada no Netlify (manual, usuário)
 - [ ] CA7 — Teste no ar: contato TESTE chega no Gmail da DM
-- [ ] CA8 — Aviso por WhatsApp (etapa 2)
+- ~~CA8 — Aviso por WhatsApp~~ fora do escopo (decisão do usuário)
 
 ### Tech
 - `src/lib/leads.ts`: grava no banco primeiro (`await`); depois avisos com `Promise.allSettled`.
-- Sem domínio, o Resend só envia de `onboarding@resend.dev` para o e-mail dono da conta: a conta precisa ser criada
-  com `dmconsultimobiliaria@gmail.com`. Com domínio, verificar o domínio no Resend e preencher `LEADS_EMAIL_DE`.
-- Plano gratuito do Resend: 3.000 e-mails/mês, 100/dia — sobra para o volume de contatos.
+- E-mail: `nodemailer` 10.6 (versões ≤ 10.1.3 têm alerta de segurança no `npm audit`) com `service: "gmail"`
+  (smtp.gmail.com:465), limites de tempo de 10–15 s para o formulário não ficar preso.
+- Variáveis: `LEADS_GMAIL_USUARIO`, `LEADS_GMAIL_SENHA_APP` (segredo) e, opcional, `LEADS_EMAIL_PARA`.
+- A senha de app exige a verificação em duas etapas ligada na conta Google. Limite do Gmail: 500 envios por dia.
+- Domínio `dmconsultimoveis.com.br`: registrado no registro.br (vence em 26/02/2028), hoje aponta para um site na
+  Vercel e não tem e-mail (sem MX). A troca para o site novo é a história de lançamento, separada desta.
 
 ---
 
@@ -44,4 +49,6 @@ Consultora (responder rápido), visitante (ser atendido logo).
 |---|---|
 | `tsc` e `eslint` | ✅ |
 | E-mail gerado (contato de interesse com `<b>` no nome e quebra de linha) | ✅ nome escapado, quebra vira `<br>`, botões com `wa.me/5541988887777` e `/painel/contatos` |
+| SMTP do Gmail com senha falsa | ✅ Google recusa em 1,7 s (`535 Username and Password not accepted`); sem banco, o erro chega ao formulário |
+| `npm run build` | ✅ |
 | Telefone → WhatsApp | ✅ `(41) 98888-7777` e `+55 41 98888-7777` → `5541988887777`; número inválido → sem botão |

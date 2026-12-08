@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer from "nodemailer";
 import { supabaseAdmin } from "./supabase/admin";
 
 /**
@@ -7,7 +8,8 @@ import { supabaseAdmin } from "./supabase/admin";
  * 1. Todo contato é gravado no banco (tabela `leads`) e aparece no painel → Contatos.
  *    É a fonte da verdade: se a gravação falha, o visitante vê o erro e pode tentar de novo.
  * 2. Depois, os avisos para a consultora (opcionais, por variáveis de ambiente; ver .env.example):
- *    - RESEND_API_KEY + LEADS_EMAIL_PARA (+ LEADS_EMAIL_DE): e-mail via Resend;
+ *    - LEADS_GMAIL_USUARIO + LEADS_GMAIL_SENHA_APP (+ LEADS_EMAIL_PARA): e-mail enviado pelo próprio
+ *      Gmail da DM (senha de app do Google), por SMTP;
  *    - LEADS_WEBHOOK_URL: o mesmo conteúdo em JSON para um CRM / automação.
  *    Um aviso que falha só vai para o log: o contato já está salvo, e mostrar erro ao visitante
  *    faria ele reenviar e duplicar o contato.
@@ -73,20 +75,22 @@ export function corpoHtml(l: Lead, siteUrl: string) {
 }
 
 async function enviarEmail(lead: Lead, siteUrl: string) {
-  const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_EMAIL_DE } = process.env;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      // Sem domínio próprio, o Resend só envia de onboarding@resend.dev para o e-mail dono da conta.
-      from: LEADS_EMAIL_DE || "Site DM <onboarding@resend.dev>",
-      to: LEADS_EMAIL_PARA!.split(",").map((s) => s.trim()),
-      reply_to: lead.email,
-      subject: assunto(lead),
-      html: corpoHtml(lead, siteUrl),
-    }),
+  const usuario = process.env.LEADS_GMAIL_USUARIO!;
+  const transporte = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: usuario, pass: process.env.LEADS_GMAIL_SENHA_APP!.replace(/\s+/g, "") },
+    // Sem limite, um Gmail fora do ar deixaria o visitante esperando o formulário.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
   });
-  if (!r.ok) throw new Error(`Resend respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  await transporte.sendMail({
+    from: { name: "Site DM Consultoria", address: usuario },
+    to: (process.env.LEADS_EMAIL_PARA || usuario).split(",").map((e) => e.trim()),
+    replyTo: lead.email,
+    subject: assunto(lead),
+    html: corpoHtml(lead, siteUrl),
+  });
 }
 
 async function enviarWebhook(lead: Lead) {
@@ -99,7 +103,7 @@ async function enviarWebhook(lead: Lead) {
 }
 
 export async function enviarLead(lead: Lead) {
-  const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_WEBHOOK_URL } = process.env;
+  const { LEADS_GMAIL_USUARIO, LEADS_GMAIL_SENHA_APP, LEADS_WEBHOOK_URL } = process.env;
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/+$/, "");
 
   const banco = supabaseAdmin();
@@ -117,7 +121,7 @@ export async function enviarLead(lead: Lead) {
   }
 
   const avisos: [string, Promise<void>][] = [];
-  if (RESEND_API_KEY && LEADS_EMAIL_PARA) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
+  if (LEADS_GMAIL_USUARIO && LEADS_GMAIL_SENHA_APP) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
   if (LEADS_WEBHOOK_URL) avisos.push(["webhook", enviarWebhook(lead)]);
 
   if (!banco && avisos.length === 0) {
