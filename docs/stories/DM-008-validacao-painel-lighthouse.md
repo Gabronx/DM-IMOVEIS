@@ -1,7 +1,7 @@
 # DM-008 — Validação do painel (fluxos 3–8) + Lighthouse
 
-Status: **QA aprovado — aguardando deploy** (fluxos 4–6 depois do deploy) · Branch:
-`feature/dm-008-validacao-painel-lighthouse` · Origem: validação de 2026-12-07 (achado 11)
+Status: **Done** · Publicado em 2026-12-07/08 (`deborah-moreira`, commits `b78c928` e `983a94e`) · Branch:
+`feature/dm-008-validacao-painel-lighthouse` e `fix/dm-008-painel-acoes` · Origem: validação de 2026-12-07 (achado 11)
 
 ---
 
@@ -28,7 +28,8 @@ Visitante (site rápido e acessível), consultora (painel confiável), dono do s
 - [x] CA1 — Lighthouse executado e registrado; desempenho ≥ 85 e acessibilidade e boas práticas ≥ 95 em todas
 - [x] CA2 — SEO: nenhuma falha além do `noindex` proposital antes do lançamento
 - [x] CA3 — Fluxo 3: login errado mostra mensagem; login certo abre o painel
-- [ ] CA4 — Fluxos 4–6: publicar, vendido/voltar ao site e destaque refletem no site (depois do deploy, com imóvel de teste)
+- [x] CA4 — Fluxos 4–6: publicar, vendido/voltar ao site e destaque refletem no site (no ar, com imóvel de teste)
+- [x] CA8 — Ação do card nunca é ignorada em silêncio ("Salvando…" até terminar)
 - [x] CA5 — Fluxo 7: rascunho não aparece em listas, sitemap, API pública nem na URL direta (404)
 - [x] CA6 — Fluxo 8: excluir imóvel remove as fotos do Storage (DM-007)
 - [x] CA7 — Endereço de imóvel inexistente responde 404; endereço antigo redireciona (308)
@@ -46,7 +47,12 @@ Visitante (site rápido e acessível), consultora (painel confiável), dono do s
    pronta antes de responder, então o 404 sai de verdade. O build aceitou sem mudar mais nada.
 2. **Link antigo de imóvel dava 500 no Netlify** (mesma causa, com `permanentRedirect`): quando o
    título muda, o endereço muda. Com a correção, responde 308 para o endereço atual.
-3. **Contraste:** "Tenho interesse" (dourado `#8b6b2e` sobre o cinza do bloco, 4,37:1) passa para
+3. **Clique ignorado no card do painel (achado no teste no ar).** Cada ação do card leva 2–4 s
+   (várias idas ao Supabase). Nesse tempo os botões só ficavam meio apagados e o clique seguinte era
+   ignorado sem aviso: "Voltar ao site" parecia funcionar e o imóvel continuava vendido.
+   **Correção:** o card troca os botões por "Salvando…" (visível mesmo sem o mouse em cima) até
+   terminar; `exigirUsuario()` com `cache()` do React confere o login uma vez por pedido.
+4. **Contraste:** "Tenho interesse" (dourado `#8b6b2e` sobre o cinza do bloco, 4,37:1) passa para
    `text-gold-deep` (6,8:1). O outro aviso (telefone do cabeçalho sobre a foto do banner) é falso
    positivo: o Lighthouse compara com a cor de fundo da página e não enxerga a foto.
 
@@ -73,4 +79,9 @@ CLS 0 em todas (0,013 no login, computador).
 | 8 — excluir imóvel | ✅ DM-007: 0 fotos e 0 arquivos no Storage depois de excluir |
 | Imóvel inexistente / link antigo (build local) | ✅ 404 com a página "Esta página não foi encontrada" / 308 para o endereço atual |
 | Imóvel real depois da correção | ✅ 200; navegação vinda de /comprar, galeria e formulário funcionam |
-| 4, 5, 6 | ⏳ depois do deploy: o build local usa o banco de produção, e publicar um imóvel de teste o mostra no site por alguns minutos |
+| 4 — publicar (no ar, feito pelo usuário) | ✅ imóvel criado depois do deploy apareceu em /comprar e no sitemap; página nova respondeu 200 (endereço fora do build) |
+| 5 — vendido (no ar) | ✅ sumiu de /comprar e da home; link direto 404 |
+| 5 — voltar ao site, 1ª rodada | ❌ cliques durante o salvamento ignorados; banco seguiu "vendido" (`atualizado_em` sem nova gravação) → corrigido (achado 3) |
+| 5 — vendido e voltar ao site, depois da correção (no ar, usuário) | ✅ "Salvando…" aparece, avisos certos embaixo, as duas gravações conferidas no banco |
+| 6 — destaque (no ar, usuário) | ✅ "Destacar" com ordem 3; apareceu na 3ª posição dos destaques da home |
+| 8 — excluir no ar (DM014, 5 fotos) | ✅ 0 fotos no banco, 0 arquivos no Storage, nenhum órfão no bucket |
