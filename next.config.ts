@@ -9,14 +9,15 @@ import type { NextConfig } from "next";
  *   páginas dinâmicas (sem cache).
  * - Google Analytics / Tag Manager e Meta Pixel só carregam após o aceite de cookies (Analytics.tsx);
  *   origens conforme a documentação do Google (GA4, inclusive Google Signals) e da Meta.
+ *   www.google.com(.br) em img/connect: o GA4 manda um envio extra para /g/collect nesses domínios.
  */
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.facebook.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://www.facebook.com",
   "font-src 'self'",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://connect.facebook.net https://www.facebook.com",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://connect.facebook.net https://www.facebook.com",
   "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'self'",
   "object-src 'none'",
