@@ -1,6 +1,7 @@
 "use server";
 
 import { enviarLead, validarContato, verificarSpam } from "@/lib/leads";
+import { dentroDoLimite } from "@/lib/limite";
 import { getImovelPorCodigo, urlImovel } from "@/lib/imoveis";
 import { empresa } from "@/content/site";
 
@@ -14,6 +15,7 @@ export type EstadoForm = {
 const texto = (dados: FormData, campo: string, max = 300) => String(dados.get(campo) ?? "").trim().slice(0, max);
 const FALHA = "Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.";
 const REENVIAR = "Confira seus dados e toque em Enviar novamente.";
+const LIMITE = "Recebemos vários envios seus em pouco tempo. Aguarde alguns minutos ou fale pelo WhatsApp.";
 
 /** "Anuncie seu imóvel" */
 export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<EstadoForm> {
@@ -37,6 +39,7 @@ export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<Est
   const spam = verificarSpam(dados);
   if (spam === "robo") return { status: "ok" };
   if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
+  if (!(await dentroDoLimite())) return { status: "erro", mensagem: LIMITE, valores };
 
   try {
     await enviarLead({
@@ -71,6 +74,7 @@ export async function enviarContato(_: EstadoForm, dados: FormData): Promise<Est
   const spam = verificarSpam(dados);
   if (spam === "robo") return { status: "ok" };
   if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
+  if (!(await dentroDoLimite())) return { status: "erro", mensagem: LIMITE, valores };
 
   try {
     await enviarLead({ origem: "contato", nome, email, telefone, mensagem, extras: assunto ? { Assunto: assunto } : {} });
@@ -91,6 +95,7 @@ export async function enviarInteresse(_: EstadoForm, dados: FormData): Promise<E
   const spam = verificarSpam(dados);
   if (spam === "robo") return { status: "ok" };
   if (spam === "rapido") return { status: "erro", mensagem: REENVIAR, valores };
+  if (!(await dentroDoLimite())) return { status: "erro", mensagem: LIMITE, valores };
 
   const imovel = await getImovelPorCodigo(texto(dados, "codigo"));
   if (!imovel) return { status: "erro", mensagem: "Imóvel não encontrado.", valores };

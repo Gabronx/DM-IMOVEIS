@@ -97,6 +97,25 @@ async function enviarEmail(lead: Lead, siteUrl: string): Promise<string> {
   return `e-mail aceito pelo Gmail (${info.accepted.length} destinatário(s), ${info.messageId})`;
 }
 
+/**
+ * Teto de avisos por e-mail, contado pelos contatos gravados: protege a conta Gmail da DM (limite do
+ * Google: 500/dia; estourar bloqueia o envio da conta). Acima do teto o contato continua gravado no
+ * painel; só o e-mail deixa de sair até a contagem baixar.
+ */
+const EMAILS_POR_HORA = 30;
+const EMAILS_POR_DIA = 300;
+
+async function emailLiberado(banco: NonNullable<ReturnType<typeof supabaseAdmin>>) {
+  const desde = (ms: number) => new Date(Date.now() - ms).toISOString();
+  const contar = (ms: number) =>
+    banco.from("leads").select("id", { count: "exact", head: true }).gte("criado_em", desde(ms));
+  const [hora, dia] = await Promise.all([contar(3_600_000), contar(86_400_000)]);
+  // Erro na contagem não segura o aviso: melhor avisar a mais do que deixar de avisar.
+  if ((hora.count ?? 0) > EMAILS_POR_HORA) return `${hora.count} contatos na última hora`;
+  if ((dia.count ?? 0) > EMAILS_POR_DIA) return `${dia.count} contatos nas últimas 24 h`;
+  return null;
+}
+
 async function enviarWebhook(lead: Lead): Promise<string> {
   const r = await fetch(process.env.LEADS_WEBHOOK_URL!, {
     method: "POST",
@@ -132,7 +151,9 @@ export async function enviarLead(lead: Lead) {
   }
 
   const avisos: [string, Promise<string>][] = [];
-  if (LEADS_GMAIL_USUARIO && LEADS_GMAIL_SENHA_APP) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
+  const emailPausado = banco && LEADS_GMAIL_USUARIO && LEADS_GMAIL_SENHA_APP ? await emailLiberado(banco) : null;
+  if (emailPausado) console.warn(`[lead] aviso por e-mail pausado (${emailPausado}); o contato está no painel`);
+  else if (LEADS_GMAIL_USUARIO && LEADS_GMAIL_SENHA_APP) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
   if (LEADS_WEBHOOK_URL) avisos.push(["webhook", enviarWebhook(lead)]);
 
   if (!banco && avisos.length === 0) {
@@ -161,9 +182,12 @@ export function validarContato(dados: FormData) {
   const email = String(dados.get("email") ?? "").trim();
   const telefone = String(dados.get("telefone") ?? "").trim();
   const erros: Record<string, string> = {};
+  // Limites de tamanho: sem eles, um envio podia gravar ~1 MB em cada campo (e repetir no e-mail).
   if (nome.length < 2) erros.nome = "Informe seu nome.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = "Informe um e-mail válido.";
-  if (telefone.replace(/\D/g, "").length < 10) erros.telefone = "Informe um telefone com DDD.";
+  else if (nome.length > 120) erros.nome = "Nome muito longo.";
+  if (email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) erros.email = "Informe um e-mail válido.";
+  const digitos = telefone.replace(/\D/g, "").length;
+  if (digitos < 10 || digitos > 15 || telefone.length > 30) erros.telefone = "Informe um telefone com DDD.";
   if (dados.get("consentimento") !== "on") erros.consentimento = "É preciso concordar para enviarmos o contato.";
   const consentimento = dados.get("consentimento") === "on" ? "on" : "";
   return { nome, email, telefone, consentimento, erros };
