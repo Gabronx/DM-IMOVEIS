@@ -8,3 +8,9 @@
   # Next.js 16 exige Node 20.9 ou superior
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
+
+# Google Analytics 4 (propriedade "DM Consultoria", fluxo "Métricas DM"). Não é segredo: o ID aparece
+# no código de qualquer site que usa Analytics. Só na produção, para as prévias de deploy não sujarem os
+# números. O script só carrega depois que o visitante aceita os cookies (src/components/layout/Analytics.tsx).
+[context.production.environment]
+  NEXT_PUBLIC_GA_ID = "G-VL6G2X83MX"
