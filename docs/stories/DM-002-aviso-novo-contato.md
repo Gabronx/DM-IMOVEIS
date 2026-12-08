@@ -1,6 +1,6 @@
 # DM-002 — Aviso de novo contato para a consultora
 
-Status: **In Progress** · Branch: `feature/dm-002-aviso-contato` · Origem: validação de 2026-12-07 (prioridade alta)
+Status: **In Progress** (código no ar desde 2026-12-08; o e-mail liga quando a senha de app for cadastrada) · Branch: `feature/dm-002-aviso-contato` · Origem: validação de 2026-12-07 (prioridade alta)
 
 ---
 

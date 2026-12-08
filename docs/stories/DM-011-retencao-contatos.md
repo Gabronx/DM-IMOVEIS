@@ -1,6 +1,6 @@
 # DM-011 — Limpeza automática de contatos antigos (e ajuste do Analytics)
 
-Status: **In Progress** · Branch: `feature/dm-011-retencao-lancamento` · Origem: prazos de retenção da DM-010 e pendência do GA4 (2026-12-08)
+Status: **Done** (falta só conferir a função no painel do Netlify) · Publicado em 2026-12-08 (`39b9954`) · Branch: `feature/dm-011-retencao-lancamento` · Origem: prazos de retenção da DM-010 e pendência do GA4 (2026-12-08)
 
 ---
 
@@ -42,3 +42,7 @@ Visitante (dados apagados como prometido), consultora (cumpre a LGPD sem fazer n
 | Seleção: e-mail igual com maiúscula/espaço; telefone igual com +55; pessoa sem contato recente | ✅ só a última é apagada |
 | Data limite | ✅ 08/12/2026 → 08/12/2024; 29/02/2028 → 01/03/2026 |
 | Função contra o Supabase real (com a chave nova) | ✅ 200, "nenhum contato com mais de 2 anos" (nada apagado) |
+
+## Deploy — 2026-12-08
+CI verde (run 48117284032). Merge `--ff-only` em `deborah-moreira`; no ar, o cabeçalho CSP já traz `www.google.com` e
+`www.google.com.br`. Conferir em Netlify → Logs → Functions que `limpar-contatos` aparece como agendada.
