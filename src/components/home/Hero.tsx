@@ -1,10 +1,17 @@
 import { getImageProps } from "next/image";
+import { preload } from "react-dom";
 import Parallax from "@/components/motion/Parallax";
 import BuscaHome from "@/components/busca/BuscaHome";
 import type { ConteudoHome } from "@/lib/conteudo";
 import type { OpcoesBusca } from "@/lib/imoveis";
 
 const PADRAO = "/img/site/hero/imagem.jpg";
+
+/** Tira do srcSet as versões mais largas que `max` (o navegador escolhe entre as que sobram). */
+function ateLargura(srcSet: string | undefined, max: number) {
+  const itens = (srcSet ?? "").split(", ").filter((item) => Number(item.match(/ (\d+)w$/)?.[1] ?? 0) <= max);
+  return itens.length ? itens.join(", ") : srcSet;
+}
 
 export default function Hero({ opcoes, hero }: { opcoes: OpcoesBusca; hero: ConteudoHome["hero"] }) {
   const { tituloLinha1: l1, tituloLinha2: l2, tituloLinha3: l3 } = hero;
@@ -16,13 +23,18 @@ export default function Hero({ opcoes, hero }: { opcoes: OpcoesBusca; hero: Cont
   const comumAlta = { ...comum, quality: 85 } as const;
   const desktop = getImageProps({ ...comumAlta, src: hero.imagem ?? PADRAO, sizes: "(min-aspect-ratio: 2/1) 100vw, 200vh" }).props;
   // Sem foto vertical, usa a horizontal maior (ela é cortada pelas laterais em telas em pé).
+  // No celular, qualidade 75 e no máximo 1080 px: a foto fica sob degradês escuros e a diferença
+  // não aparece, mas o arquivo cai de ~290 KB para ~180 KB (é o que mais pesava no LCP da home).
   const temCelular = Boolean(hero.imagemCelular);
   const { srcSet, sizes, ...rest } = getImageProps({
-    ...comumAlta,
+    ...comum,
+    quality: 75,
     src: hero.imagemCelular ?? hero.imagem ?? PADRAO,
     sizes: temCelular ? "(max-aspect-ratio: 7/10) 72vh, 100vw" : "200vh",
   }).props;
-  const celular = { srcSet, sizes, rest };
+  const celular = { srcSet: ateLargura(srcSet, 1080), sizes, rest };
+  // Avisa o navegador da foto do celular já no <head>, antes de ele chegar ao <picture>.
+  preload(rest.src, { as: "image", imageSrcSet: celular.srcSet, imageSizes: sizes, media: "(max-aspect-ratio: 1/1)", fetchPriority: "high" });
 
   return (
     <>
