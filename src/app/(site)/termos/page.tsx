@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PaginaTexto, { Pendente } from "@/components/layout/PaginaTexto";
+import PaginaTexto from "@/components/layout/PaginaTexto";
 import { empresa } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -14,8 +14,8 @@ export default function Termos() {
   return (
     <PaginaTexto eyebrow="Institucional" titulo="Termos de uso" atualizacao="24 de novembro de 2026">
       <p>
-        Ao usar este site, mantido pela <strong>{empresa.nome}</strong> ({empresa.creci},{" "}
-        <Pendente>CNPJ a preencher</Pendente>), você concorda com as condições abaixo.
+        Ao usar este site, mantido pela <strong>{empresa.nome}</strong> ({empresa.razaoSocial}, CNPJ {empresa.cnpj},{" "}
+        {empresa.creci}), você concorda com as condições abaixo.
       </p>
 
       <h2>1. Sobre as informações dos imóveis</h2>

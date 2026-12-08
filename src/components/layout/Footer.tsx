@@ -66,7 +66,7 @@ export default async function Footer() {
               <p>
                 {endereco.logradouro}
                 <br />
-                {endereco.cidade}/{endereco.uf}
+                {endereco.bairro} · {endereco.cidade}/{endereco.uf}
               </p>
               <p>
                 <a href={`tel:+${empresa.whatsapp}`} className="hover:text-white">
@@ -75,7 +75,8 @@ export default async function Footer() {
               </p>
               {empresa.email && (
                 <p>
-                  <a href={`mailto:${empresa.email}`} className="hover:text-white">
+                  {/* Quebra o e-mail em qualquer ponto: no celular a coluna é mais estreita que ele. */}
+                  <a href={`mailto:${empresa.email}`} className="[overflow-wrap:anywhere] hover:text-white">
                     {empresa.email}
                   </a>
                 </p>
@@ -95,7 +96,7 @@ export default async function Footer() {
                       href={r.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${r.nome} da ${empresa.consultora}`}
+                      aria-label={`${r.nome} da ${empresa.nome}`}
                       className="flex size-10 items-center justify-center text-white/85 transition-colors hover:text-white"
                     >
                       {Icone ? <Icone className="size-5" /> : r.nome}
@@ -112,7 +113,7 @@ export default async function Footer() {
             <Logo claro />
           </div>
           <p>
-            © {ano} {empresa.nome} · {empresa.creci}
+            © {ano} {empresa.nome} · {empresa.creci} · <span className="whitespace-nowrap">CNPJ {empresa.cnpj}</span>
           </p>
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li>

@@ -25,14 +25,14 @@ export const equipe: MembroEquipe[] = [
     foto: empresa.avatarConsultora,
     redes: {
       linkedin: "https://www.linkedin.com/in/deborah-moreira-66857932",
-      whatsapp: empresa.whatsapp,
+      whatsapp: "5541999960040",
     },
   },
   {
-    // TODO: dados da parceira da equipe (nome, cargo, foto e redes).
-    nome: null,
-    cargo: "Parceira",
+    // TODO: sobrenome, cargo e foto da Nicole.
+    nome: "Nicole",
+    cargo: "Equipe DM",
     foto: null,
-    redes: {},
+    redes: { whatsapp: "5541991948661" },
   },
 ];

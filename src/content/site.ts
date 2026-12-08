@@ -9,24 +9,29 @@
 export const empresa = {
   nome: "DM Consultoria Patrimonial",
   nomeCurto: "DM Consultoria",
+  /** Dados do cartão CNPJ, usados nos termos, na privacidade e no rodapé. */
+  razaoSocial: "DM Consultoria Imobiliária e de Investimentos Ltda.",
+  cnpj: "59.055.538/0001-46",
   consultora: "Deborah Moreira",
   avatarConsultora: "/img/consultora-avatar.jpg",
-  creci: "CRECI/PR 12345-F",
+  creci: "CRECI/PR 50705", // TODO: confirmar se é o CRECI da Deborah (F) ou da empresa (J)
+  // TODO: a consultora perguntou se mantém este número no site; aguardando a decisão.
   whatsapp: "5541991626992",
   telefoneExibicao: "(41) 99162-6992",
-  email: null as string | null, // TODO: e-mail de contato
+  email: "dmconsultimobiliaria@gmail.com",
+  atendimento: "Sempre com hora marcada",
   endereco: {
-    logradouro: "Rua Matheus Leme, 512",
-    bairro: null as string | null, // TODO: confirmar bairro e CEP
+    logradouro: "Rua Mario Gomes Cesar, 739",
+    bairro: "Pinheirinho",
+    cep: null as string | null, // TODO: CEP do escritório
     cidade: "Curitiba",
     uf: "PR",
   },
   redes: [
-    { nome: "Instagram", url: "https://www.instagram.com/deborahmoreiraa" },
-    { nome: "Facebook", url: "https://www.facebook.com/deborahmoreiraa" },
-    { nome: "X", url: "https://x.com/deborahmoreiraa" },
+    { nome: "Instagram", url: "https://www.instagram.com/dmimoveiscuritiba" },
+    { nome: "Facebook", url: "https://www.facebook.com/profile.php?id=61575084123868" },
   ],
-  usuarioRedes: "@deborahmoreiraa",
+  usuarioRedes: "@dmimoveiscuritiba",
   siteUrl: urlDoSite(),
 };
 

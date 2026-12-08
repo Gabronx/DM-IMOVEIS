@@ -28,10 +28,12 @@ export default async function Home() {
     name: empresa.nome,
     url: empresa.siteUrl,
     telephone: `+${empresa.whatsapp}`,
+    email: empresa.email,
     image: `${empresa.siteUrl}/img/site/hero/imagem.jpg`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: empresa.endereco.logradouro,
+      streetAddress: `${empresa.endereco.logradouro} - ${empresa.endereco.bairro}`,
+      ...(empresa.endereco.cep && { postalCode: empresa.endereco.cep }),
       addressLocality: empresa.endereco.cidade,
       addressRegion: empresa.endereco.uf,
       addressCountry: "BR",

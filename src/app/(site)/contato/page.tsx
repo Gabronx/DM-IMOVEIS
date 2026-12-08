@@ -9,13 +9,13 @@ import { empresa } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Contato",
-  description: `Fale com a ${empresa.nome}: WhatsApp ${empresa.telefoneExibicao}, ${empresa.endereco.logradouro}, ${empresa.endereco.cidade}/${empresa.endereco.uf}.`,
+  description: `Fale com a ${empresa.nome}: WhatsApp ${empresa.telefoneExibicao}, ${empresa.endereco.logradouro}, ${empresa.endereco.bairro}, ${empresa.endereco.cidade}/${empresa.endereco.uf}.`,
   alternates: { canonical: "/contato" },
 };
 
 export default function Contato() {
   const { endereco } = empresa;
-  const enderecoCompleto = `${endereco.logradouro}, ${endereco.cidade} - ${endereco.uf}`;
+  const enderecoCompleto = `${endereco.logradouro}, ${endereco.bairro}, ${endereco.cidade} - ${endereco.uf}`;
   const mapa = `https://maps.google.com/maps?q=${encodeURIComponent(enderecoCompleto)}&z=16&hl=pt-BR&output=embed`;
 
   return (
@@ -54,8 +54,12 @@ export default function Contato() {
                   <dd>
                     {endereco.logradouro}
                     <br />
-                    {endereco.cidade}/{endereco.uf}
+                    {endereco.bairro} · {endereco.cidade}/{endereco.uf}
                   </dd>
+                </div>
+                <div className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr]">
+                  <dt className="text-[0.8125rem] uppercase tracking-[0.12em] text-graphite">Atendimento</dt>
+                  <dd>{empresa.atendimento}</dd>
                 </div>
                 <div className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr]">
                   <dt className="text-[0.8125rem] uppercase tracking-[0.12em] text-graphite">Redes</dt>

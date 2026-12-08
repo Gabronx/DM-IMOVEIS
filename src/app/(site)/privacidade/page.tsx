@@ -11,16 +11,15 @@ export const metadata: Metadata = {
 
 /**
  * TODO: MODELO — revisar com assessoria jurídica antes de publicar.
- * Preencher CNPJ / razão social, e-mail do encarregado (DPO) e prazos de retenção.
+ * Falta definir os prazos de retenção.
  */
 export default function Privacidade() {
   return (
     <PaginaTexto eyebrow="LGPD" titulo="Política de privacidade" atualizacao="24 de novembro de 2026">
       <p>
-        Esta política explica como a <strong>{empresa.nome}</strong> ({empresa.creci}
-        {", "}
-        <Pendente>CNPJ a preencher</Pendente>), com endereço na {empresa.endereco.logradouro}, {empresa.endereco.cidade}/
-        {empresa.endereco.uf}, trata os dados pessoais de quem usa este site, em conformidade com a Lei Geral de Proteção
+        Esta política explica como a <strong>{empresa.nome}</strong> ({empresa.razaoSocial}, CNPJ {empresa.cnpj},{" "}
+        {empresa.creci}), com endereço na {empresa.endereco.logradouro}, {empresa.endereco.bairro},{" "}
+        {empresa.endereco.cidade}/{empresa.endereco.uf}, trata os dados pessoais de quem usa este site, em conformidade com a Lei Geral de Proteção
         de Dados Pessoais (Lei nº 13.709/2018 — LGPD).
       </p>
 
@@ -83,7 +82,7 @@ export default function Privacidade() {
       <h2>8. Como falar conosco</h2>
       <p>
         Para exercer seus direitos ou tirar dúvidas sobre esta política, entre em contato pelo e-mail{" "}
-        <Pendente>e-mail do encarregado (DPO) a preencher</Pendente>, pelo WhatsApp {empresa.telefoneExibicao} ou pela
+        <a href={`mailto:${empresa.email}`}>{empresa.email}</a>, pelo WhatsApp {empresa.telefoneExibicao} ou pela
         página de <Link href="/contato">contato</Link>.
       </p>
 
