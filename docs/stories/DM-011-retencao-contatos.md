@@ -1,6 +1,6 @@
 # DM-011 — Limpeza automática de contatos antigos (e ajuste do Analytics)
 
-Status: **Done** (falta só conferir a função no painel do Netlify) · Publicado em 2026-12-08 (`39b9954`) · Branch: `feature/dm-011-retencao-lancamento` · Origem: prazos de retenção da DM-010 e pendência do GA4 (2026-12-08)
+Status: **Done** · Publicado em 2026-12-08 (`39b9954`) · Branch: `feature/dm-011-retencao-lancamento` · Origem: prazos de retenção da DM-010 e pendência do GA4 (2026-12-08)
 
 ---
 
@@ -23,7 +23,7 @@ Visitante (dados apagados como prometido), consultora (cumpre a LGPD sem fazer n
 - [x] CA2 — "Último contato" é por pessoa: mesmo e-mail (sem diferenciar maiúsculas) ou mesmo telefone (com ou sem +55) com contato recente mantém os antigos
 - [x] CA3 — O resultado vai para o log (Netlify → Logs → Functions → limpar-contatos); erro não apaga nada pela metade sem registro
 - [x] CA4 — CSP libera `www.google.com` e `www.google.com.br` em `img-src` e `connect-src` (envio extra do GA4)
-- [ ] CA5 — No ar: a função aparece em Netlify → Functions como agendada; o GA4 sem violação de CSP no console
+- [x] CA5 — No ar: a função aparece em Netlify → Functions como agendada; o GA4 sem violação de CSP no console
 
 ### Fora
 - Dados de negócios fechados (contratos, documentos) não ficam no painel; guardar por 5 anos é com a DM.
@@ -45,4 +45,4 @@ Visitante (dados apagados como prometido), consultora (cumpre a LGPD sem fazer n
 
 ## Deploy — 2026-12-08
 CI verde (run 48117284032). Merge `--ff-only` em `deborah-moreira`; no ar, o cabeçalho CSP já traz `www.google.com` e
-`www.google.com.br`. Conferir em Netlify → Logs → Functions que `limpar-contatos` aparece como agendada.
+`www.google.com.br`. Netlify → Cloud compute → Functions: `limpar-contatos` com selo Scheduled, próxima execução segunda 14/12 às 3h (conferido pelo usuário).
