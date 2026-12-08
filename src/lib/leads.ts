@@ -4,11 +4,14 @@ import { supabaseAdmin } from "./supabase/admin";
 /**
  * Envio de contatos (leads) dos formulários.
  *
- * Todo contato é guardado no banco (tabela `leads`) e aparece no painel → Contatos.
- * Além disso, opcionalmente, por variáveis de ambiente (ver .env.example):
- *  - RESEND_API_KEY + LEADS_EMAIL_PARA (+ LEADS_EMAIL_DE): envia por e-mail via Resend.
- *  - LEADS_WEBHOOK_URL: envia o mesmo conteúdo em JSON para um CRM / automação.
- * Sem nenhuma configuração (ambiente de desenvolvimento), o lead é só registrado no log.
+ * 1. Todo contato é gravado no banco (tabela `leads`) e aparece no painel → Contatos.
+ *    É a fonte da verdade: se a gravação falha, o visitante vê o erro e pode tentar de novo.
+ * 2. Depois, os avisos para a consultora (opcionais, por variáveis de ambiente; ver .env.example):
+ *    - RESEND_API_KEY + LEADS_EMAIL_PARA (+ LEADS_EMAIL_DE): e-mail via Resend;
+ *    - LEADS_WEBHOOK_URL: o mesmo conteúdo em JSON para um CRM / automação.
+ *    Um aviso que falha só vai para o log: o contato já está salvo, e mostrar erro ao visitante
+ *    faria ele reenviar e duplicar o contato.
+ * Sem banco nem avisos (desenvolvimento), o lead é só registrado no log.
  */
 
 export type Lead = {
@@ -25,13 +28,24 @@ function escapar(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-function assunto(l: Lead) {
+export function assunto(l: Lead) {
   if (l.origem === "interesse-imovel" && l.imovel) return `Interesse no imóvel ${l.imovel.codigo} — ${l.nome}`;
   if (l.origem === "anuncie") return `Novo imóvel para anunciar — ${l.nome}`;
   return `Contato pelo site — ${l.nome}`;
 }
 
-function corpoHtml(l: Lead) {
+/** Telefone do visitante no formato do wa.me (55 + DDD + número), ou null se não der para montar. */
+export function whatsappDoVisitante(telefone: string) {
+  const d = telefone.replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) return `55${d}`;
+  if ((d.length === 12 || d.length === 13) && d.startsWith("55")) return d;
+  return null;
+}
+
+const botao = (href: string, rotulo: string, cor: string) =>
+  `<a href="${escapar(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:10px 18px;border-radius:999px;background:${cor};color:#fff;text-decoration:none;font-weight:600">${escapar(rotulo)}</a>`;
+
+export function corpoHtml(l: Lead, siteUrl: string) {
   const linhas: [string, string][] = [
     ["Nome", l.nome],
     ["E-mail", l.email],
@@ -40,71 +54,83 @@ function corpoHtml(l: Lead) {
     ...Object.entries(l.extras ?? {}),
     ...(l.mensagem ? ([["Mensagem", l.mensagem]] as [string, string][]) : []),
   ];
-  return `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${linhas
+  const wa = whatsappDoVisitante(l.telefone);
+  const saudacao = `Olá, ${l.nome.split(/\s+/)[0]}! Aqui é da DM Consultoria, recebi seu contato pelo site.`;
+  const botoes = [
+    wa && botao(`https://wa.me/${wa}?text=${encodeURIComponent(saudacao)}`, "Responder no WhatsApp", "#1f8f4e"),
+    botao(`${siteUrl}/painel/contatos`, "Ver no painel", "#0a0907"),
+  ]
+    .filter(Boolean)
+    .join("");
+  return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0a0907">
+<p style="font-size:16px;margin:0 0 12px">${escapar(assunto(l))}</p>
+<table cellpadding="6" style="border-collapse:collapse">${linhas
     .map(([k, v]) => `<tr><td style="color:#5d5e6b;vertical-align:top">${escapar(k)}</td><td>${escapar(v).replace(/\n/g, "<br>")}</td></tr>`)
-    .join("")}</table>`;
+    .join("")}</table>
+<p style="margin:16px 0 0">${botoes}</p>
+<p style="margin:12px 0 0;color:#5d5e6b;font-size:12px">Para responder por e-mail, é só usar "Responder": vai direto para ${escapar(l.email)}.</p>
+</div>`;
+}
+
+async function enviarEmail(lead: Lead, siteUrl: string) {
+  const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_EMAIL_DE } = process.env;
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      // Sem domínio próprio, o Resend só envia de onboarding@resend.dev para o e-mail dono da conta.
+      from: LEADS_EMAIL_DE || "Site DM <onboarding@resend.dev>",
+      to: LEADS_EMAIL_PARA!.split(",").map((s) => s.trim()),
+      reply_to: lead.email,
+      subject: assunto(lead),
+      html: corpoHtml(lead, siteUrl),
+    }),
+  });
+  if (!r.ok) throw new Error(`Resend respondeu ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
+
+async function enviarWebhook(lead: Lead) {
+  const r = await fetch(process.env.LEADS_WEBHOOK_URL!, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...lead, recebidoEm: new Date().toISOString() }),
+  });
+  if (!r.ok) throw new Error(`Webhook respondeu ${r.status}`);
 }
 
 export async function enviarLead(lead: Lead) {
-  const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_EMAIL_DE, LEADS_WEBHOOK_URL } = process.env;
-  const tarefas: Promise<unknown>[] = [];
+  const { RESEND_API_KEY, LEADS_EMAIL_PARA, LEADS_WEBHOOK_URL } = process.env;
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.URL || "http://localhost:3000").replace(/\/+$/, "");
 
   const banco = supabaseAdmin();
   if (banco) {
-    tarefas.push(
-      Promise.resolve(
-        banco.from("leads").insert({
-          origem: lead.origem,
-          nome: lead.nome,
-          email: lead.email,
-          telefone: lead.telefone,
-          mensagem: lead.mensagem ?? null,
-          imovel_codigo: lead.imovel?.codigo ?? null,
-          extras: lead.extras ?? {},
-        }),
-      ).then(({ error }) => {
-        if (error) throw new Error(`Banco: ${error.message}`);
-      }),
-    );
+    const { error } = await banco.from("leads").insert({
+      origem: lead.origem,
+      nome: lead.nome,
+      email: lead.email,
+      telefone: lead.telefone,
+      mensagem: lead.mensagem ?? null,
+      imovel_codigo: lead.imovel?.codigo ?? null,
+      extras: lead.extras ?? {},
+    });
+    if (error) throw new Error(`Banco: ${error.message}`);
   }
 
-  if (RESEND_API_KEY && LEADS_EMAIL_PARA) {
-    tarefas.push(
-      fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          from: LEADS_EMAIL_DE ?? "Site DM <site@dmconsultimoveis.com.br>",
-          to: LEADS_EMAIL_PARA.split(",").map((s) => s.trim()),
-          reply_to: lead.email,
-          subject: assunto(lead),
-          html: corpoHtml(lead),
-        }),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`Resend respondeu ${r.status}`);
-      }),
-    );
-  }
+  const avisos: [string, Promise<void>][] = [];
+  if (RESEND_API_KEY && LEADS_EMAIL_PARA) avisos.push(["e-mail", enviarEmail(lead, siteUrl)]);
+  if (LEADS_WEBHOOK_URL) avisos.push(["webhook", enviarWebhook(lead)]);
 
-  if (LEADS_WEBHOOK_URL) {
-    tarefas.push(
-      fetch(LEADS_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...lead, recebidoEm: new Date().toISOString() }),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`Webhook respondeu ${r.status}`);
-      }),
-    );
-  }
-
-  if (tarefas.length === 0) {
-    // Sem banco nem e-mail configurados (desenvolvimento): só registra no log.
+  if (!banco && avisos.length === 0) {
+    // Sem banco nem avisos configurados (desenvolvimento): só registra no log.
     console.info("[lead] (sem envio configurado)", assunto(lead));
     return;
   }
 
-  await Promise.all(tarefas);
+  const resultados = await Promise.allSettled(avisos.map(([, p]) => p));
+  const falhas = resultados.flatMap((r, i) => (r.status === "rejected" ? [`${avisos[i][0]}: ${String(r.reason)}`] : []));
+  if (falhas.length) console.error("[lead] aviso não enviado (o contato está salvo no painel)", falhas);
+  // Sem banco, o aviso é o único registro: se todos falharam, o visitante precisa saber.
+  if (!banco && falhas.length === avisos.length) throw new Error(falhas.join("; "));
 }
 
 /* ---------- Validação e antispam ---------- */
