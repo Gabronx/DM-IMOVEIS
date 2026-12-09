@@ -18,6 +18,8 @@ const csp = [
   "img-src 'self' data: blob: https://*.supabase.co https://brokers.eemovel.com.br https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://www.facebook.com",
   "font-src 'self'",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://www.google.com.br https://connect.facebook.net https://www.facebook.com",
+  // Conversor de HEIC do painel (heic-to) roda em um worker criado por ele mesmo
+  "worker-src 'self' blob:",
   "frame-src https://www.google.com https://maps.google.com",
   "frame-ancestors 'self'",
   "object-src 'none'",

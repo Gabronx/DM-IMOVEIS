@@ -82,7 +82,7 @@ Variáveis: veja `.env.example` e cadastre em **Site configuration → Environme
 
 Login com e-mail e senha (Supabase Auth; novos cadastros desligados no Supabase).
 - **Imóveis:** lista com busca e situação (rascunho, publicado, reservado, vendido); endereço por CEP; cadastro completo; destaque na home com ordem.
-- **Fotos:** envio múltiplo (arrastar ou escolher, inclusive no celular); o navegador reduz cada foto a até 2400 px e aplica a marca d'água antes de enviar;
+- **Fotos:** envio múltiplo (arrastar ou escolher, inclusive no celular); o navegador reduz cada foto a até 2400 px e aplica a marca d'água antes de enviar; aceita HEIC e ProRAW do iPhone;
   reordenar arrastando ou pelas setas, "Tornar capa", legenda e excluir.
 - **Contatos:** tudo o que chega pelos formulários, com "Responder no WhatsApp", marcar como lido e apagar.
 - Ao salvar, o site é atualizado na hora (cache por tag `imoveis`). Só imóveis "Publicado" e com foto aparecem no site.

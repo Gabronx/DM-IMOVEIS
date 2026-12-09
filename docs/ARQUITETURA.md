@@ -66,6 +66,7 @@ O envio de fotos sai direto do navegador (sessão da consultora). Apagar arquivo
 (`apagarArquivos` em `src/app/painel/acoes.ts`, chave secreta, depois de conferir o login): o Storage
 exige permissão de leitura para apagar e a sessão da consultora não a tem.
 Fotos são comprimidas no navegador (máx. 2400 px, WebP 0,85) e recebem a marca d'água (`src/lib/painel/foto.ts`) antes do envio.
+HEIC e Apple ProRAW são convertidos antes, também no navegador (`src/lib/painel/formatosApple.ts`).
 O bucket guarda só a versão com marca; as originais ficam com a consultora.
 
 ## 5. Autenticação e autorização

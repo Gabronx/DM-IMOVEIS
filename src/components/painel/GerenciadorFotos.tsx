@@ -8,6 +8,7 @@ import { BUCKET_FOTOS, urlFoto } from "@/lib/supabase/config";
 import { apagarFoto, fotosAlteradas } from "@/app/painel/acoes";
 import type { FotoPainel } from "@/lib/painel/dados";
 import { prepararFoto } from "@/lib/painel/foto";
+import { ErroFoto, pareceFoto } from "@/lib/painel/formatosApple";
 
 const IconeFoto = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
@@ -47,9 +48,10 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   }
 
   async function enviar(arquivos: FileList | File[]) {
-    const lista = [...arquivos].filter((a) => a.type.startsWith("image/"));
+    const lista = [...arquivos].filter(pareceFoto);
+    const ignorados = [...arquivos].filter((a) => !pareceFoto(a)).map((a) => a.name);
+    setAviso(ignorados.length ? `Não são fotos e ficaram de fora: ${ignorados.join(", ")}.` : null);
     if (!lista.length) return;
-    setAviso(null);
     setProgresso({ feitas: 0, total: lista.length, falhas: [] });
     let ordem = fotos.length ? Math.max(...fotos.map((f) => f.ordem)) + 1 : 0;
 
@@ -70,8 +72,9 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
         if (e2) throw e2;
         setFotos((v) => [...v, { ...data, url: urlFoto(data.caminho) }]);
         setProgresso((p) => p && { ...p, feitas: p.feitas + 1 });
-      } catch {
-        setProgresso((p) => p && { ...p, feitas: p.feitas + 1, falhas: [...p.falhas, arquivo.name] });
+      } catch (e) {
+        const falha = e instanceof ErroFoto ? `${arquivo.name} (${e.message})` : arquivo.name;
+        setProgresso((p) => p && { ...p, feitas: p.feitas + 1, falhas: [...p.falhas, falha] });
       }
     }
     concluir();
@@ -104,7 +107,14 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
     salvarOrdem(lista);
   }
 
-  const escolher = () => entrada.current?.click();
+  function escolher() {
+    if (!entrada.current) return;
+    // No iPhone/iPad, só "image/*": o próprio sistema entrega a foto pronta. No computador, a janela de
+    // arquivos esconderia HEIC e ProRAW sem as extensões.
+    const ios = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    entrada.current.accept = ios ? "image/*" : "image/*,.heic,.heif,.dng";
+    entrada.current.click();
+  }
   const enviando = progresso !== null && progresso.feitas < progresso.total;
 
   const eventosSoltar = {

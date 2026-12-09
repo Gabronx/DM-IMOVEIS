@@ -1,5 +1,7 @@
 /** Preparo das fotos no navegador da consultora, antes do envio: reduz, aplica a marca d'água e comprime. */
 
+import { abrirHeic, ehDisplayP3, ehHeic, ErroFoto, jpegDoDng } from "./formatosApple";
+
 /** Lado maior das fotos guardadas: nítido em tela cheia e leve (foto de celular de 6 MB vira ~400 KB). */
 const LADO_MAXIMO = 2400;
 
@@ -25,10 +27,25 @@ function carregarMarca() {
   return marca;
 }
 
+/** Abre a foto já em pé. Tenta o navegador primeiro (o Safari abre HEIC sozinho) e só depois o conversor. */
+async function abrir(arquivo: Blob) {
+  const foto = (await jpegDoDng(arquivo)) ?? arquivo;
+  try {
+    return { imagem: await createImageBitmap(foto, { imageOrientation: "from-image" }), p3: false };
+  } catch {
+    try {
+      if (await ehHeic(foto)) return { imagem: await abrirHeic(foto), p3: await ehDisplayP3(foto) };
+    } catch (e) {
+      console.error("HEIC não convertido:", e);
+    }
+    throw new ErroFoto("formato não aceito ou arquivo com defeito");
+  }
+}
+
 /** Sem a marca, dá erro e a foto não é enviada: nenhuma foto vai ao site sem marca por acidente. */
 export async function prepararFoto(arquivo: Blob) {
   const logo = await carregarMarca();
-  const bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
+  const { imagem: bitmap, p3 } = await abrir(arquivo);
   const escala = Math.min(1, LADO_MAXIMO / Math.max(bitmap.width, bitmap.height));
   const largura = Math.round(bitmap.width * escala);
   const altura = Math.round(bitmap.height * escala);
@@ -39,6 +56,10 @@ export async function prepararFoto(arquivo: Blob) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, largura, altura);
   bitmap.close();
+  if (p3) {
+    const pixels = ctx.getImageData(0, 0, largura, altura).data;
+    ctx.putImageData(new ImageData(pixels, largura, altura, { colorSpace: "display-p3" }), 0, 0);
+  }
 
   // No centro: continua visível nos cards, que cortam as bordas da foto
   const l = Math.min(largura, (altura * 4) / 3) * LARGURA_MARCA;
