@@ -168,15 +168,19 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* ---------- Busca da home: lista de opções dos campos ----------
+/* ---------- Lista de opções: busca da home (.busca-select) e listas do painel (.painel-select) ----------
+   O painel usa a mesma lista da busca; o campo fechado continua com o estilo do editor.
    Chrome/Edge 135+: lista própria (appearance: base-select), com respiro, cantos arredondados e sombra.
    Demais navegadores: lista nativa do sistema, só com mais espaçamento nas opções. */
-.busca-select option {
+.busca-select option,
+.painel-select option {
   padding: 0.55rem 0.9rem;
 }
 @supports (appearance: base-select) {
   .busca-select,
-  .busca-select::picker(select) {
+  .busca-select::picker(select),
+  .painel-select,
+  .painel-select::picker(select) {
     appearance: base-select;
   }
   .busca-select {
@@ -187,7 +191,22 @@ html.lenis body {
   .busca-select::picker-icon {
     display: none;
   }
-  .busca-select::picker(select) {
+  /* Seta fina dourada (a padrão do navegador é um triângulo cheio) */
+  .painel-select::picker-icon {
+    content: "";
+    width: 0.32rem;
+    height: 0.32rem;
+    margin: 0 0.25rem 0.2rem 0.55rem;
+    border-right: 1.5px solid var(--color-gold);
+    border-bottom: 1.5px solid var(--color-gold);
+    transform: rotate(45deg);
+  }
+  .painel-select:open::picker-icon {
+    margin-bottom: -0.15rem;
+    transform: rotate(-135deg);
+  }
+  .busca-select::picker(select),
+  .painel-select::picker(select) {
     min-width: max(anchor-size(width), 13rem);
     max-height: min(22rem, 60vh);
     margin-top: 0.9rem;
@@ -197,7 +216,8 @@ html.lenis body {
     background: #fff;
     box-shadow: 0 24px 48px -20px rgba(3, 3, 26, 0.35);
   }
-  .busca-select option {
+  .busca-select option,
+  .painel-select option {
     padding: 0.7rem 0.85rem;
     border-radius: 6px;
     font-family: var(--font-display);
@@ -206,18 +226,23 @@ html.lenis body {
     letter-spacing: 0.01em;
     cursor: pointer;
   }
-  .busca-select option::checkmark {
+  .busca-select option::checkmark,
+  .painel-select option::checkmark {
     display: none;
   }
   .busca-select option:hover,
-  .busca-select option:focus-visible {
+  .busca-select option:focus-visible,
+  .painel-select option:hover,
+  .painel-select option:focus-visible {
     background: #f4f4f2;
     outline: none;
   }
-  .busca-select option:checked {
+  .busca-select option:checked,
+  .painel-select option:checked {
     color: var(--color-gold);
   }
-  .busca-select optgroup {
+  .busca-select optgroup,
+  .painel-select optgroup {
     margin-top: 0.35rem;
     padding-top: 0.35rem;
     border-top: 1px solid var(--color-line);
@@ -226,10 +251,12 @@ html.lenis body {
     font-weight: 300;
     color: #767676;
   }
-  .busca-select optgroup:first-of-type {
+  .busca-select optgroup:first-of-type,
+  .painel-select optgroup:first-of-type {
     border-top: 0;
   }
-  .busca-select optgroup legend {
+  .busca-select optgroup legend,
+  .painel-select optgroup legend {
     padding: 0.5rem 0.85rem 0.25rem;
   }
 }

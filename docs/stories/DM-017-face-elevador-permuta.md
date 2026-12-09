@@ -29,12 +29,27 @@ Regra do usuário: seguir o layout atual do site, sem mudar o design.
   que apaga o rascunho vazio e volta ao painel. Isso também evita rascunhos esquecidos.
 
 ### Critérios de aceite
-- [ ] CA1 — Face solar (—, Norte, Sul, Leste, Oeste) no editor e na página do imóvel
-- [ ] CA2 — Elevador (— ou Sim) no editor e na página do imóvel
+- [x] CA1 — Face solar (—, Norte, Sul, Leste, Oeste) no editor e na página do imóvel
+- [x] CA2 — Elevador (— ou Sim) no editor e na página do imóvel
 - [ ] CA3 — Interruptor "Selo Estuda permuta" no editor; selo no card do site e na página
-- [ ] CA4 — Botão "+" abre o editor com o aviso escuro no pé da tela; "Desfazer" apaga o rascunho e volta ao painel; recarregar não repete o aviso
-- [ ] CA5 — Migração `0004_face_elevador_permuta.sql` aplicada antes do deploy (manual, usuário)
+- [x] CA4 — Botão "+" abre o editor com o aviso escuro no pé da tela; "Desfazer" apaga o rascunho e volta ao painel; recarregar não repete o aviso
+- [x] CA5 — Migração `0004_face_elevador_permuta.sql` aplicada antes do deploy (manual, usuário, 2026-12-09)
 
 ### Tech
 - Colunas `face_solar` (check), `elevador` e `aceita_permuta` (boolean, padrão falso).
 - Ícones `IconSol` e `IconElevador` em `src/components/ui/Icons.tsx`, no mesmo traço dos demais.
+
+### Ajuste pedido pelo usuário
+- As listas do painel (tipo, face solar e elevador) usam a mesma lista da busca da home (`.painel-select` divide as
+  regras de `.busca-select` em `globals.css`): caixa branca com sombra, fonte de título em maiúsculas, item escolhido
+  dourado. O campo fechado mantém o estilo do editor, com seta fina dourada; o "—" vazio fica claro como nos outros campos.
+
+## QA — 2026-12-09 (local)
+| Item | Resultado |
+|---|---|
+| "+" no painel | ✅ abre o editor com o aviso escuro no pé da tela ("DM014 criado como rascunho…"); `?novo=1` sai do endereço |
+| Recarregar o editor | ✅ o aviso não volta |
+| "Desfazer" | ✅ apagou o rascunho e voltou ao painel (Rascunhos: 0) |
+| Lista de face solar e de elevador | ✅ mesmo visual da busca da home; seta fina; "—" claro |
+| Selo "Estuda permuta" no site | ⏳ conferir no ar (nenhum imóvel publicado tem o selo ligado) |
+| `tsc` e `eslint` | ✅ |

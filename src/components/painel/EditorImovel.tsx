@@ -167,7 +167,7 @@ export default function EditorImovel({
       {/* ================= Conteúdo (igual à página do imóvel) ================= */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <select name="tipo" defaultValue={i.tipo} aria-label="Tipo do imóvel" className={`eyebrow w-auto cursor-pointer px-1 py-0.5 text-gold ${editavel}`}>
+          <select name="tipo" defaultValue={i.tipo} aria-label="Tipo do imóvel" className={`painel-select eyebrow w-auto cursor-pointer px-1 py-0.5 text-gold ${editavel}`}>
             {tipos.map((t) => (
               <option key={t}>{t}</option>
             ))}
@@ -247,7 +247,7 @@ export default function EditorImovel({
             ))}
             <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
               <IconSol className="row-span-2 size-7 text-gold" aria-hidden />
-              <select name="face_solar" defaultValue={i.face_solar ?? ""} className={`w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none ${editavel}`}>
+              <select name="face_solar" defaultValue={i.face_solar ?? ""} className={`painel-select w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none [&:has(option[value='']:checked)]:text-ink/25 ${editavel}`}>
                 <option value="">—</option>
                 <option value="norte">Norte</option>
                 <option value="sul">Sul</option>
@@ -258,7 +258,7 @@ export default function EditorImovel({
             </label>
             <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
               <IconElevador className="row-span-2 size-7 text-gold" aria-hidden />
-              <select name="elevador" defaultValue={i.elevador ? "sim" : ""} className={`w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none ${editavel}`}>
+              <select name="elevador" defaultValue={i.elevador ? "sim" : ""} className={`painel-select w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none [&:has(option[value='']:checked)]:text-ink/25 ${editavel}`}>
                 <option value="">—</option>
                 <option value="sim">Sim</option>
               </select>
