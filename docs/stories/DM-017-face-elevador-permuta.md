@@ -11,7 +11,7 @@ A DM pediu:
 1. **Face solar** (norte, sul, leste, oeste) junto das características (área útil, vagas…).
 2. **Elevador:** "Sim" quando tem; "—" quando não tem.
 3. **Selo "Estuda permuta"** no card do imóvel, ligado e desligado pelo painel.
-4. **Aviso de imóvel novo** no mesmo padrão do aviso escuro do pé da tela, o mesmo de "Voltar ao site" no card do painel.
+4. **Avisos do editor** (imóvel novo e "Salvo!") no mesmo padrão do aviso escuro do pé da tela, o mesmo de "Voltar ao site" no card do painel.
 
 Regra do usuário: seguir o layout atual do site, sem mudar o design.
 
@@ -52,4 +52,5 @@ Regra do usuário: seguir o layout atual do site, sem mudar o design.
 | "Desfazer" | ✅ apagou o rascunho e voltou ao painel (Rascunhos: 0) |
 | Lista de face solar | ✅ mesmo visual da busca da home; seta fina; "—" claro |
 | Selo "Estuda permuta" no site | ⏳ conferir no ar (nenhum imóvel publicado tem o selo ligado) |
+| Salvar no editor | ✅ a confirmação verde virou o aviso escuro do pé da tela ("DM013 salvo. O site já foi atualizado."); no celular fica acima da barra de salvar |
 | `tsc` e `eslint` | ✅ |

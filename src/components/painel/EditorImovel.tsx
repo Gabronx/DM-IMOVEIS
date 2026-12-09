@@ -6,6 +6,7 @@ import { buscarCep, type EstadoImovel } from "@/app/painel/acoes";
 import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
 import { IconArea, IconBanheiro, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
 import comodidades from "@/data/comodidades.json";
+import AvisoPainel from "./AvisoPainel";
 
 const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
 
@@ -95,9 +96,21 @@ export default function EditorImovel({
 
   // Depois de salvar com sucesso, a página deixa de estar "com alterações"
   const [ultimoEstado, setUltimoEstado] = useState(estado);
+  const [avisoSalvo, setAvisoSalvo] = useState<string | null>(null);
   if (estado !== ultimoEstado) {
     setUltimoEstado(estado);
-    if (estado.salvo) setSujo(false);
+    if (estado.salvo) {
+      setSujo(false);
+      // Mesmo aviso escuro do pé da tela das ações do painel (ex.: "Voltar ao site")
+      setAvisoSalvo(
+        estado.aviso ??
+          (status === "publicado" || status === "reservado"
+            ? `${i.codigo} salvo. O site já foi atualizado.`
+            : status === "vendido"
+              ? `${i.codigo} salvo como vendido (fora do site).`
+              : `${i.codigo} salvo como rascunho.`),
+      );
+    }
     if (estado.coordenadas) setCoord({ lat: String(estado.coordenadas[0]), lng: String(estado.coordenadas[1]) });
   }
 
@@ -145,10 +158,6 @@ export default function EditorImovel({
     <span className="text-red-700">Confira os campos marcados em vermelho.</span>
   ) : sujo ? (
     <span className="text-graphite">Alterações não salvas</span>
-  ) : estado.salvo && estado.aviso ? (
-    <span className="text-amber-700">{estado.aviso}</span>
-  ) : estado.salvo ? (
-    <span className="text-emerald-700">Salvo! O site já foi atualizado.</span>
   ) : null;
 
   return (
@@ -432,6 +441,10 @@ export default function EditorImovel({
         </p>
         {botaoSalvar()}
       </div>
+
+      {avisoSalvo && (
+        <AvisoPainel texto={avisoSalvo} aoFechar={() => setAvisoSalvo(null)} className="bottom-24 lg:bottom-5" />
+      )}
     </form>
   );
 }
