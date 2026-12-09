@@ -13,6 +13,12 @@ export const statusInfo: Record<StatusImovel, { rotulo: string; ponto: string; n
   vendido: { rotulo: "Vendido", ponto: "bg-graphite", noSite: false },
 };
 
+/** Aparece com o mouse em cima, com o foco do teclado ou enquanto salva. */
+const revelar =
+  "transition-[opacity,translate] duration-300 ease-[cubic-bezier(0.8,0,0.8,0.3)] pointer-fine:translate-y-3 pointer-fine:opacity-0 " +
+  "pointer-fine:group-[:is(:hover,:has(:focus-visible),[aria-busy=true])]:duration-500 pointer-fine:group-[:is(:hover,:has(:focus-visible),[aria-busy=true])]:ease-[var(--ease-soft)] " +
+  "pointer-fine:group-[:is(:hover,:has(:focus-visible),[aria-busy=true])]:translate-y-0 pointer-fine:group-[:is(:hover,:has(:focus-visible),[aria-busy=true])]:opacity-100";
+
 export type AcaoCard = { tipo: "status"; status: StatusImovel } | { tipo: "destaque"; valor: boolean };
 
 /**
@@ -77,10 +83,9 @@ export default function CardPainel({
           </span>
         )}
 
-        {/* Ações rápidas */}
-        <div
-          className="absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-[linear-gradient(to_top,rgba(10,9,7,0.78),rgba(10,9,7,0.35)_70%,transparent)] p-3 pt-12 transition-[opacity,transform] duration-500 ease-[var(--ease-soft)] pointer-fine:translate-y-3 pointer-fine:opacity-0 pointer-fine:group-hover:translate-y-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:translate-y-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-aria-busy:translate-y-0 pointer-fine:group-aria-busy:opacity-100"
-        >
+        {/* Ações rápidas. A saída é a entrada ao contrário (curva espelhada): desce e some de uma vez,
+            sem o final arrastado. Sem backdrop-blur nos botões: ele liga e desliga de repente durante o esmaecer. */}
+        <div className={`absolute inset-x-0 bottom-0 z-10 flex flex-col gap-2 bg-[linear-gradient(to_top,rgba(10,9,7,0.78),rgba(10,9,7,0.35)_70%,transparent)] p-3 pt-12 ${revelar}`}>
           <Link
             href={editar}
             className="rounded-full bg-paper py-2.5 text-center text-[0.875rem] font-medium text-ink transition-colors hover:bg-white"
@@ -90,7 +95,7 @@ export default function CardPainel({
           {/* Enquanto salva, um aviso no lugar dos botões: um clique a mais não some em silêncio
               (antes o botão só ficava meio apagado e o clique era ignorado). */}
           {ocupado ? (
-            <p role="status" className="flex items-center justify-center gap-2 rounded-full bg-white/15 py-2 text-[0.8125rem] text-white backdrop-blur-md">
+            <p role="status" className="flex items-center justify-center gap-2 rounded-full bg-white/20 py-2 text-[0.8125rem] text-white">
               <span className="size-3 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
               Salvando…
             </p>
@@ -100,7 +105,7 @@ export default function CardPainel({
               type="button"
               disabled={ocupado}
               onClick={() => onAcao({ tipo: "status", status: proximo.status })}
-              className="rounded-full bg-white/15 py-2 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink disabled:opacity-50"
+              className="rounded-full bg-white/20 py-2 text-white transition-colors hover:bg-white hover:text-ink disabled:opacity-50"
             >
               {proximo.rotulo}
             </button>
@@ -109,8 +114,8 @@ export default function CardPainel({
               disabled={ocupado}
               aria-pressed={i.destaque}
               onClick={() => onAcao({ tipo: "destaque", valor: !i.destaque })}
-              className={`rounded-full py-2 backdrop-blur-md transition-colors disabled:opacity-50 ${
-                i.destaque ? "bg-gold text-white hover:bg-gold-deep" : "bg-white/15 text-white hover:bg-white hover:text-ink"
+              className={`rounded-full py-2 transition-colors disabled:opacity-50 ${
+                i.destaque ? "bg-gold text-white hover:bg-gold-deep" : "bg-white/20 text-white hover:bg-white hover:text-ink"
               }`}
             >
               {i.destaque ? "★ Destaque" : "☆ Destacar"}
