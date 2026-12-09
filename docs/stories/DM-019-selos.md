@@ -18,5 +18,5 @@ Status: **In Progress** · Branch: `feature/DM-019-selos` · Origem: pedido do u
 ## Critérios de aceite
 - [x] CA1 — Posições e cores iguais aos exemplos, no computador e no celular
 - [x] CA2 — Os três selos juntos não se sobrepõem
-- [ ] CA3 — Migração `0005_exclusivo.sql` aplicada no Supabase **antes do deploy** (sem a coluna, o site fica sem imóveis)
+- [x] CA3 — Migração `0005_exclusivo.sql` aplicada no Supabase **antes do deploy** (sem a coluna, o site fica sem imóveis)
 - [ ] CA4 — Ligar e desligar "Exclusivo" pelo painel, com login, e conferir no site
