@@ -57,7 +57,7 @@ Regras:
 
 | Tabela | Uso |
 |---|---|
-| `imoveis` | código `DMxxx`, slug, `status` (rascunho/publicado/reservado/vendido), finalidade (só venda), tipo, título, descrição, preço, condomínio, IPTU, bairro/cidade/UF, quartos, suítes, banheiros, vagas, áreas, andar, comodidades, CEP/rua/número (só no painel), lat/lng exatas (só no painel) e `lat_aprox`/`lng_aprox` (~150 m, públicas), destaque |
+| `imoveis` | código `DMxxx`, slug, `status` (rascunho/publicado/reservado/vendido), finalidade (só venda), tipo, título, descrição, preço, condomínio, IPTU, bairro/cidade/UF, quartos, suítes, banheiros, vagas, áreas, andar, comodidades, CEP/rua/número e lat/lng (públicos: endereço completo no site), destaque |
 | `fotos` | `imovel_id` (cascade), caminho no bucket, legenda, ordem |
 | `leads` | origem, nome, e-mail, telefone, mensagem, `imovel_codigo`, extras, lido |
 

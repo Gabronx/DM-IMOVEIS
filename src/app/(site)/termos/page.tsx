@@ -25,7 +25,7 @@ export default function Termos() {
         A disponibilidade dos imóveis está sujeita a venda prévia.
       </p>
       <p>
-        A localização exibida no mapa é aproximada. O endereço exato é informado no agendamento da visita.
+        O mapa indica a localização a partir do endereço cadastrado e pode ter pequenas diferenças em relação ao local exato.
       </p>
 
       <h2>2. Não constitui oferta vinculante</h2>

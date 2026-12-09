@@ -25,9 +25,10 @@ Consultora e assistente (cadastro mais rápido), visitante (não vê serviço qu
 - **Reservado** continua no site com o selo "Reservado" no card e na página. Assim o visitante vê que o imóvel saiu
   do mercado sem a página sumir. No painel ganha filtro próprio e ação rápida no card.
   Sequência no card: Publicar → Reservar → Marcar vendido → Voltar ao site.
-- **Rua e número são internos.** O site continua mostrando só bairro e cidade, com o mapa aproximado (~150 m), como hoje.
-  Endereço exato na internet expõe o proprietário, e o mapa aproximado já é a regra do site.
-  O banco não entrega rua, número e CEP para o público (permissão por coluna).
+- **Endereço completo no site** (pedido da dona, 2026-12-09): a página do imóvel mostra rua, número, bairro,
+  cidade/UF e CEP, e o mapa marca o ponto exato. A primeira versão escondia rua e número e arredondava o mapa
+  (~150 m); a migração `0004`, que fechava essas colunas para o público, foi descartada antes de ser aplicada.
+  As colunas `lat_aprox`/`lng_aprox` da `0003` ficaram sem uso. Os Termos passaram a dizer que o mapa segue o endereço cadastrado.
 - **Mapa sem latitude e longitude:** ao salvar, o servidor localiza o endereço no OpenStreetMap (Nominatim) e grava as
   coordenadas. Latitude e longitude continuam editáveis em "Ajuste fino" para quando a localização automática errar.
 - **CEP** consultado pelo servidor no ViaCEP (gratuito, sem chave), com a sessão do painel exigida.
@@ -42,10 +43,10 @@ Consultora e assistente (cadastro mais rápido), visitante (não vê serviço qu
 - [x] CA2 — Painel sem "Locação", "Alugado" e "Vendidos e alugados"
 - [x] CA3 — Status Reservado: editor (4 opções), card (ação rápida), filtro e contagem no painel; selo "Reservado" no site
 - [x] CA4 — Campo CEP no editor: ao completar 8 dígitos, preenche rua, bairro, cidade e UF. CEP inválido ou não encontrado avisa sem apagar o que já foi digitado
-- [x] CA5 — Rua e número no editor; o site não mostra e o público não lê pela API
+- [x] CA5 — Rua e número no editor e na página do imóvel, com mapa no ponto exato
 - [x] CA6 — Ao salvar com endereço novo, latitude e longitude são preenchidas sozinhas; falha na localização não impede salvar
 - [x] CA7 — Regra pública do banco: só "publicado" e "reservado" (corrige o achado 3 da revisão, que liberava vendidos)
-- [x] CA8 — Migração `0003` aplicada no Supabase (manual, usuário, 2026-12-09). A `0004` só depois do deploy
+- [x] CA8 — Migração `0003` aplicada no Supabase (manual, usuário, 2026-12-09). A `0004` foi descartada (endereço passou a ser público)
 - [ ] CA9 — Conta única da Deborah criada no Supabase (manual, usuário)
 
 ### Tech
@@ -62,7 +63,7 @@ Consultora e assistente (cadastro mais rápido), visitante (não vê serviço qu
 | ViaCEP lento (1 em 4 pedidos passou de 15 s) | ✅ após 4 s a BrasilAPI responde; CEP inexistente avisa "não encontrado" |
 | Salvar com rua e número | ✅ latitude/longitude preenchidas sozinhas (Nominatim); `lat_aprox` calculada |
 | Reservado | ✅ selo no card e na página, aviso de negociação, `schema.org/Reserved`; resumo do painel com "Reservados" |
-| Página pública do reservado | ✅ HTML sem rua, CEP nem coordenada exata (mapa com ~150 m) |
+| Página pública do reservado | ✅ selo e aviso (o endereço completo passou a aparecer depois, a pedido da dona) |
 | Celular (490 px) | ✅ bairro/cidade/UF e CEP/rua/número em linha (o `w-full` do estilo comum anulava as larguras) |
 | Bug encontrado (já existia) | ✅ corrigido: depois de salvar, o React limpava o formulário e a situação voltava para a da abertura; um 2º salvamento gravaria a situação errada |
 | DM015 devolvido ao original | ✅ rascunho, Xaxim, sem endereço |

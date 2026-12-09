@@ -197,7 +197,7 @@ export default function EditorImovel({
         </div>
         <Erro msg={e.bairro} />
 
-        {/* Endereço completo: só no painel (o site mostra bairro e mapa aproximado) */}
+        {/* Endereço completo: aparece na página do imóvel (pedido da dona, 2026-12-09) */}
         <div className="mt-4 rounded-[12px] bg-white/70 px-3 py-3">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
             <label className="text-[0.75rem] text-graphite">
@@ -225,7 +225,7 @@ export default function EditorImovel({
           <p id="cep-info" role="status" aria-live="polite" className={`mt-2 text-[0.75rem] ${cepInfo?.erro ? "text-red-700" : "text-graphite"}`}>
             {buscandoCep
               ? "Buscando o CEP…"
-              : (cepInfo?.texto ?? "Digite o CEP para preencher rua, bairro e cidade. Rua e número não aparecem no site.")}
+              : (cepInfo?.texto ?? "Digite o CEP para preencher rua, bairro e cidade. O endereço completo aparece no site.")}
           </p>
         </div>
 
@@ -277,7 +277,7 @@ export default function EditorImovel({
 
         <Secao
           titulo="Localização"
-          dica="Ao salvar, o mapa do site é marcado sozinho pelo endereço acima, de forma aproximada (cerca de 150 m). Sem rua, o mapa mostra o bairro."
+          dica="Ao salvar, o mapa do site é marcado sozinho pelo endereço acima. Sem rua, o mapa mostra o bairro."
         >
           <details className="group rounded-[12px] bg-white/70 px-4 py-3">
             <summary className="cursor-pointer text-[0.875rem] text-graphite marker:text-gold">

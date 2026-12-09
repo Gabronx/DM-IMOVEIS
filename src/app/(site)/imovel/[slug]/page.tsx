@@ -160,6 +160,8 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
         floorSize: i.areaUtil ? { "@type": "QuantitativeValue", value: i.areaUtil, unitCode: "MTK" } : undefined,
         address: {
           "@type": "PostalAddress",
+          streetAddress: i.endereco ?? undefined,
+          postalCode: i.cep ?? undefined,
           addressLocality: i.cidade,
           addressRegion: i.uf,
           addressCountry: "BR",
@@ -223,6 +225,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
                 {i.titulo}
               </h1>
               <p className="mt-3 text-[1rem] text-graphite">
+                {i.endereco && <>{i.endereco} · </>}
                 {i.bairro}, {i.cidade}/{i.uf} · Cód. {i.codigo}
               </p>
 
@@ -307,10 +310,15 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
                   Localização
                 </h2>
                 <p className="mt-2 text-[0.9375rem] text-graphite">
-                  {i.bairro}, {i.cidade}/{i.uf}. Localização aproximada; o endereço exato é informado no agendamento da visita.
+                  {[i.endereco, i.bairro, `${i.cidade}/${i.uf}`].filter(Boolean).join(", ")}
+                  {i.cep && <> · CEP {i.cep}</>}
                 </p>
                 <div className="mt-5">
-                  <MapaLocalizacao lat={i.lat} lng={i.lng} rotulo={`${i.bairro}, ${i.cidade}`} />
+                  <MapaLocalizacao
+                    lat={i.lat}
+                    lng={i.lng}
+                    rotulo={[i.endereco, i.bairro, `${i.cidade} - ${i.uf}`].filter(Boolean).join(", ")}
+                  />
                 </div>
               </section>
 

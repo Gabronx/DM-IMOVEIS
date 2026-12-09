@@ -43,7 +43,10 @@ export type Imovel = {
   preco: number | null;
   condominio: number | null;
   iptu: number | null;
-  /** Coordenadas APROXIMADAS (~150 m); sem elas o mapa mostra o bairro. */
+  /** Rua e número ("Rua X, 100"); a dona pediu o endereço completo no site (2026-12-09). */
+  endereco: string | null;
+  cep: string | null;
+  /** Coordenadas do endereço; sem elas o mapa mostra a rua ou o bairro. */
   lat: number | null;
   lng: number | null;
   bairro: string;
@@ -86,8 +89,11 @@ type LinhaBanco = {
   area_total: number | string | null;
   andar: string | null;
   comodidades: string[];
-  lat_aprox: number | null;
-  lng_aprox: number | null;
+  cep: string | null;
+  logradouro: string | null;
+  numero: string | null;
+  latitude: number | null;
+  longitude: number | null;
   destaque: boolean;
   ordem_destaque: number | null;
   atualizado_em: string;
@@ -102,7 +108,7 @@ async function doBanco(): Promise<Imovel[]> {
   const { data, error } = await supabasePublico()
     .from("imoveis")
     .select(
-      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, lat_aprox, lng_aprox, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
+      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, cep, logradouro, numero, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
     )
     .in("status", ["publicado", "reservado"])
     .order("criado_em", { ascending: false });
@@ -133,8 +139,10 @@ async function doBanco(): Promise<Imovel[]> {
         preco: num(e.preco),
         condominio: num(e.condominio),
         iptu: num(e.iptu),
-        lat: e.lat_aprox,
-        lng: e.lng_aprox,
+        endereco: e.logradouro ? [e.logradouro, e.numero].filter(Boolean).join(", ") : null,
+        cep: e.cep,
+        lat: e.latitude,
+        lng: e.longitude,
         bairro: e.bairro,
         cidade: e.cidade,
         uf: e.uf,
@@ -148,9 +156,11 @@ async function doBanco(): Promise<Imovel[]> {
 
 /** Reserva para desenvolvimento sem Supabase: carteira antiga (JSON). */
 function daCopiaLocal(): Imovel[] {
-  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado">[]).map((i, n) => ({
+  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado" | "endereco" | "cep">[]).map((i, n) => ({
     ...i,
     reservado: false,
+    endereco: null,
+    cep: null,
     legendas: i.fotos.map(() => null),
     destaque: n < 6,
     ordemDestaque: n,

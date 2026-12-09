@@ -116,7 +116,7 @@ Localmente o painel grava direto nesses arquivos; no site publicado, cada "Salva
 ## Formulários e mapa
 
 Antispam sem captcha: campo invisível + tempo mínimo de preenchimento (`src/lib/leads.ts`).
-O mapa do imóvel mostra só a região aproximada (coordenadas arredondadas); na página de contato ele carrega só ao clicar.
+O mapa do imóvel marca o endereço cadastrado (CEP, rua e número aparecem no site, a pedido da dona); na página de contato ele carrega só ao clicar.
 `NEXT_PUBLIC_GOOGLE_MAPS_KEY` é opcional. GA4 e Meta Pixel só carregam após o aceite de cookies.
 
 ## Pendências (TODO)
