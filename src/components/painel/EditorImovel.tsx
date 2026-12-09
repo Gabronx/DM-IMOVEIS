@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { buscarCep, type EstadoImovel } from "@/app/painel/acoes";
 import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
 import { IconArea, IconBanheiro, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
@@ -120,6 +120,9 @@ export default function EditorImovel({
     }
     if (estado.coordenadas) setCoord({ lat: String(estado.coordenadas[0]), lng: String(estado.coordenadas[1]) });
   }
+
+  // O Next guarda a página ao sair: limpa o "salvo" para não reaparecer na volta
+  useLayoutEffect(() => () => setAvisoSalvo(null), []);
 
   // Avisa antes de sair da página com alterações não salvas
   useEffect(() => {

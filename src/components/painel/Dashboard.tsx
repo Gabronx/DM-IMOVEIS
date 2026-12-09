@@ -3,10 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useOptimistic, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useOptimistic, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { alterarStatus, alternarDestaque, novoRascunho } from "@/app/painel/acoes";
 import type { ImovelPainel, Lead, StatusImovel } from "@/lib/painel/dados";
+import { pegarRecado } from "@/lib/painel/recado";
 import CardPainel, { statusInfo, type AcaoCard } from "./CardPainel";
 import AvisoPainel from "./AvisoPainel";
 
@@ -97,6 +98,18 @@ export default function Dashboard({
   const [aviso, setAviso] = useState<{ texto: string; desfazer?: () => void; erro?: boolean } | null>(null);
   const [, iniciar] = useTransition();
   const router = useRouter();
+
+  // O Next guarda esta página (com o estado) ao abrir outra: sem limpar, o aviso antigo reaparecia na volta,
+  // ex.: "marcado como vendido" logo depois de excluir o imóvel no editor.
+  useLayoutEffect(() => () => setAviso(null), []);
+  // Ao voltar, mostra o recado da outra página. O timer evita que a montagem dupla do modo de desenvolvimento o consuma.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const recado = pegarRecado();
+      setAviso(recado ? { texto: recado } : null);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
 
   const contagem = (f: Filtro) => lista.filter(filtros.find((x) => x.id === f)!.teste).length;
 

@@ -197,8 +197,13 @@ async function apagarArquivos(caminhos: string[]) {
 export async function excluirImovel(id: string) {
   const { supabase } = await exigirUsuario();
   const { data: fotos } = await supabase.from("fotos").select("caminho").eq("imovel_id", id);
+  // Primeiro o imóvel, depois os arquivos: se a exclusão falhar, o anúncio continua com as fotos.
+  const { error } = await supabase.from("imoveis").delete().eq("id", id);
+  if (error) {
+    console.error("Imóvel não excluído:", error.message);
+    return { erro: "Não foi possível excluir o imóvel. Tente de novo." };
+  }
   await apagarArquivos((fotos ?? []).map((f) => f.caminho));
-  await supabase.from("imoveis").delete().eq("id", id);
   atualizarSite();
   return { destino: "/painel" };
 }

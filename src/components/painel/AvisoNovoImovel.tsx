@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { excluirImovel } from "@/app/painel/acoes";
+import { deixarRecado } from "@/lib/painel/recado";
 import AvisoPainel from "./AvisoPainel";
 
 /**
@@ -13,12 +14,14 @@ export default function AvisoNovoImovel({ id, codigo }: { id: string; codigo: st
   const router = useRouter();
   const [aberto, setAberto] = useState(true);
   const [apagando, setApagando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
   // Tira o ?novo=1 do endereço: recarregar a página não mostra o aviso de novo.
   useEffect(() => {
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
+  if (erro) return <AvisoPainel texto={erro} erro aoFechar={() => setErro(null)} />;
   if (!aberto && !apagando) return null;
   if (apagando) return <AvisoPainel texto={`Apagando o rascunho ${codigo}…`} aoFechar={() => {}} />;
 
@@ -28,8 +31,13 @@ export default function AvisoNovoImovel({ id, codigo }: { id: string; codigo: st
       aoFechar={() => setAberto(false)}
       desfazer={async () => {
         setApagando(true);
-        const { destino } = await excluirImovel(id);
-        router.push(destino);
+        const r = await excluirImovel(id);
+        if (r.erro !== undefined) {
+          setApagando(false);
+          return setErro(r.erro);
+        }
+        deixarRecado(`Rascunho ${codigo} apagado.`);
+        router.push(r.destino);
       }}
     />
   );
