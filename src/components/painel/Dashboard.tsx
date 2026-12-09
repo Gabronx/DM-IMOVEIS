@@ -8,6 +8,7 @@ import { useFormStatus } from "react-dom";
 import { alterarStatus, alternarDestaque, novoRascunho } from "@/app/painel/acoes";
 import type { ImovelPainel, Lead, StatusImovel } from "@/lib/painel/dados";
 import CardPainel, { statusInfo, type AcaoCard } from "./CardPainel";
+import AvisoPainel from "./AvisoPainel";
 
 type Filtro = "todos" | "no-site" | "reservados" | "rascunho" | "vendidos";
 
@@ -360,31 +361,7 @@ export default function Dashboard({
       </div>
 
       {/* ---------- Aviso (com desfazer) ---------- */}
-      {aviso && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed inset-x-4 bottom-5 z-50 mx-auto flex max-w-lg items-center gap-4 rounded-full bg-ink px-5 py-3 text-[0.875rem] text-white animate-[surgir_0.5s_var(--ease-soft)_both]"
-        >
-          <span className={`flex-1 ${aviso.erro ? "text-[#f3c4bd]" : ""}`}>{aviso.texto}</span>
-          {aviso.desfazer && (
-            <button
-              type="button"
-              onClick={() => {
-                const d = aviso.desfazer!;
-                setAviso(null);
-                d();
-              }}
-              className="font-medium text-[#d9c08a] hover:text-white"
-            >
-              Desfazer
-            </button>
-          )}
-          <button type="button" onClick={() => setAviso(null)} aria-label="Fechar aviso" className="text-white/60 hover:text-white">
-            ✕
-          </button>
-        </div>
-      )}
+      {aviso && <AvisoPainel texto={aviso.texto} erro={aviso.erro} desfazer={aviso.desfazer} aoFechar={() => setAviso(null)} />}
     </>
   );
 }

@@ -40,6 +40,9 @@ export type ImovelPainel = {
   area_util: number | null;
   area_total: number | null;
   andar: string | null;
+  face_solar: "norte" | "sul" | "leste" | "oeste" | null;
+  elevador: boolean;
+  aceita_permuta: boolean;
   comodidades: string[];
   latitude: number | null;
   longitude: number | null;

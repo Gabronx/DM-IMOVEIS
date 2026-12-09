@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { buscarCep, type EstadoImovel } from "@/app/painel/acoes";
 import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
-import { IconArea, IconBanheiro, IconQuarto, IconSuite, IconVaga } from "@/components/ui/Icons";
+import { IconArea, IconBanheiro, IconElevador, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
 import comodidades from "@/data/comodidades.json";
 
 const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
@@ -245,6 +245,25 @@ export default function EditorImovel({
                 <span className="mt-1 px-1 text-[0.8125rem] text-graphite">{rotulo}</span>
               </label>
             ))}
+            <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+              <IconSol className="row-span-2 size-7 text-gold" aria-hidden />
+              <select name="face_solar" defaultValue={i.face_solar ?? ""} className={`w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none ${editavel}`}>
+                <option value="">—</option>
+                <option value="norte">Norte</option>
+                <option value="sul">Sul</option>
+                <option value="leste">Leste</option>
+                <option value="oeste">Oeste</option>
+              </select>
+              <span className="mt-1 px-1 text-[0.8125rem] text-graphite">Face solar</span>
+            </label>
+            <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
+              <IconElevador className="row-span-2 size-7 text-gold" aria-hidden />
+              <select name="elevador" defaultValue={i.elevador ? "sim" : ""} className={`w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none ${editavel}`}>
+                <option value="">—</option>
+                <option value="sim">Sim</option>
+              </select>
+              <span className="mt-1 px-1 text-[0.8125rem] text-graphite">Elevador</span>
+            </label>
           </div>
         </section>
 
@@ -391,6 +410,12 @@ export default function EditorImovel({
                 <input name="ordem_destaque" inputMode="numeric" defaultValue={txt(i.ordem_destaque)} placeholder="—" className="w-12 rounded-[8px] bg-mist px-2 py-1 text-center text-ink outline-none transition-colors focus:bg-gold-soft/60" />
               </label>
             </div>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-3 text-[0.9375rem]">
+              <input type="checkbox" name="aceita_permuta" defaultChecked={i.aceita_permuta} className="peer sr-only" />
+              <span className="relative h-6 w-11 rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-gold peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-gold" />
+              Selo “Estuda permuta”
+            </label>
 
             <div className="mt-5 hidden flex-col gap-2 lg:flex">
               {botaoSalvar("w-full")}

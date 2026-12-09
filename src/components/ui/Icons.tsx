@@ -37,6 +37,16 @@ export const IconArea = (p: P) => (
     <path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5" />
   </svg>
 );
+export const IconSol = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+  </svg>
+);
+export const IconElevador = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M5 3h14v18H5zM12 3v18M8.5 10.5 7 12.5h3zM15.5 13.5 14 11.5h3z" />
+  </svg>
+);
 export const IconSeta = (p: P) => (
   <svg {...base} {...p}>
     <path d="M5 12h14m-5-5 5 5-5 5" />

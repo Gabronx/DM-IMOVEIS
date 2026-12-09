@@ -108,6 +108,9 @@ function lerCampos(d: FormData) {
     area_util: numero(d, "area_util"),
     area_total: numero(d, "area_total"),
     andar: texto(d, "andar") || null,
+    face_solar: (["norte", "sul", "leste", "oeste"] as const).find((f) => f === texto(d, "face_solar")) ?? null,
+    elevador: texto(d, "elevador") === "sim",
+    aceita_permuta: d.get("aceita_permuta") === "on",
     comodidades: d.getAll("comodidades").map(String),
     latitude: coordenada(d, "latitude"),
     longitude: coordenada(d, "longitude"),
@@ -213,7 +216,7 @@ export async function novoRascunho() {
     if (error?.code === "23505" && tentativa < 3) continue;
     if (error) throw new Error(`Não foi possível criar o imóvel: ${error.message}`);
     // O cliente abre o editor (redirect() aqui renderizava a página na resposta da ação: erro 500 no Netlify).
-    return { destino: `/painel/imoveis/${data.id}` };
+    return { destino: `/painel/imoveis/${data.id}?novo=1` };
   }
 }
 

@@ -27,8 +27,15 @@ export default function CardImovel({
           {...(prioridade ? { loading: "eager", fetchPriority: "high" } : {})}
           className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.045]"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
-          {imovel.tipo}
+        <span className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <span className="rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
+            {imovel.tipo}
+          </span>
+          {imovel.aceitaPermuta && (
+            <span className="rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gold-deep backdrop-blur-sm">
+              Estuda permuta
+            </span>
+          )}
         </span>
         {imovel.reservado && (
           <span className="absolute right-3 top-3 rounded-full bg-gold-deep px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white">

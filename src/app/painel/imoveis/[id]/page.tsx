@@ -6,16 +6,18 @@ import BarraPainel from "@/components/painel/BarraPainel";
 import EditorImovel from "@/components/painel/EditorImovel";
 import GerenciadorFotos from "@/components/painel/GerenciadorFotos";
 import BotaoExcluirImovel from "@/components/painel/BotaoExcluirImovel";
+import AvisoNovoImovel from "@/components/painel/AvisoNovoImovel";
 import { atualizarImovel } from "@/app/painel/acoes";
 import { obterImovel } from "@/lib/painel/dados";
 
 export const metadata: Metadata = { title: "Editar imóvel" };
 
-async function Editor({ params }: Pick<PageProps<"/painel/imoveis/[id]">, "params">) {
-  const { id } = await params;
+async function Editor({ params, searchParams }: PageProps<"/painel/imoveis/[id]">) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const imovel = await obterImovel(id);
   if (!imovel) notFound();
-  const novo = !imovel.titulo && imovel.fotos.length === 0;
+  // Só logo depois do botão "+" (o aviso tira o ?novo=1 do endereço) e enquanto o rascunho estiver vazio.
+  const novo = sp.novo === "1" && !imovel.titulo && imovel.fotos.length === 0;
 
   return (
     <>
@@ -40,14 +42,7 @@ async function Editor({ params }: Pick<PageProps<"/painel/imoveis/[id]">, "param
         </p>
       </div>
 
-      {novo && (
-        <div className="mb-6 rounded-[14px] bg-gold-soft/70 px-5 py-4 text-[0.9375rem]">
-          <p className="font-medium">Novo imóvel criado como rascunho ({imovel.codigo}).</p>
-          <p className="text-graphite">
-            Comece pelas fotos, depois preencha título, bairro e preço. Ele só aparece no site quando você escolher “No site” e salvar.
-          </p>
-        </div>
-      )}
+      {novo && <AvisoNovoImovel id={imovel.id} codigo={imovel.codigo} />}
 
       <GerenciadorFotos key={imovel.fotos.map((f) => f.id).join()} imovelId={imovel.id} fotosIniciais={imovel.fotos} />
       <EditorImovel imovel={imovel} acao={atualizarImovel.bind(null, imovel.id)} />
@@ -60,13 +55,13 @@ async function Editor({ params }: Pick<PageProps<"/painel/imoveis/[id]">, "param
   );
 }
 
-export default function EditarImovel({ params }: PageProps<"/painel/imoveis/[id]">) {
+export default function EditarImovel({ params, searchParams }: PageProps<"/painel/imoveis/[id]">) {
   return (
     <>
       <BarraPainel atual="imoveis" />
       <main className="mx-auto max-w-7xl px-4 pb-16 pt-8 md:px-8 md:pt-10">
         <Suspense fallback={<div className="h-[60vh] animate-pulse rounded-[16px] bg-white" aria-hidden />}>
-          <Editor params={params} />
+          <Editor params={params} searchParams={searchParams} />
         </Suspense>
       </main>
     </>

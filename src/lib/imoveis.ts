@@ -19,6 +19,9 @@ import { categoriaDoTipo, slugificar } from "./slug";
 /** A DM só trabalha com venda (não aluga imóveis). */
 export type Finalidade = "venda";
 
+export type FaceSolar = "norte" | "sul" | "leste" | "oeste";
+export const rotuloFace: Record<FaceSolar, string> = { norte: "Norte", sul: "Sul", leste: "Leste", oeste: "Oeste" };
+
 export type Imovel = {
   codigo: string;
   slug: string;
@@ -34,6 +37,10 @@ export type Imovel = {
   banheiros: number | null;
   vagas: number | null;
   andar: string | null;
+  faceSolar: FaceSolar | null;
+  elevador: boolean;
+  /** Selo "Estuda permuta" (marcado no painel). */
+  aceitaPermuta: boolean;
   comodidades: string[];
   fotos: string[];
   /** Legenda de cada foto (mesma ordem de `fotos`), usada no texto alternativo. */
@@ -88,6 +95,9 @@ type LinhaBanco = {
   area_util: number | string | null;
   area_total: number | string | null;
   andar: string | null;
+  face_solar: FaceSolar | null;
+  elevador: boolean;
+  aceita_permuta: boolean;
   comodidades: string[];
   cep: string | null;
   logradouro: string | null;
@@ -108,7 +118,7 @@ async function doBanco(): Promise<Imovel[]> {
   const { data, error } = await supabasePublico()
     .from("imoveis")
     .select(
-      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, cep, logradouro, numero, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
+      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, face_solar, elevador, aceita_permuta, comodidades, cep, logradouro, numero, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
     )
     .in("status", ["publicado", "reservado"])
     .order("criado_em", { ascending: false });
@@ -131,6 +141,9 @@ async function doBanco(): Promise<Imovel[]> {
         banheiros: e.banheiros,
         vagas: e.vagas,
         andar: e.andar || null,
+        faceSolar: e.face_solar,
+        elevador: e.elevador,
+        aceitaPermuta: e.aceita_permuta,
         comodidades: e.comodidades ?? [],
         fotos: fotos.map((f) => urlFoto(f.caminho)),
         legendas: fotos.map((f) => f.legenda || null),
@@ -156,9 +169,12 @@ async function doBanco(): Promise<Imovel[]> {
 
 /** Reserva para desenvolvimento sem Supabase: carteira antiga (JSON). */
 function daCopiaLocal(): Imovel[] {
-  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado" | "endereco" | "cep">[]).map((i, n) => ({
+  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado" | "endereco" | "cep" | "faceSolar" | "elevador" | "aceitaPermuta">[]).map((i, n) => ({
     ...i,
     reservado: false,
+    faceSolar: null,
+    elevador: false,
+    aceitaPermuta: false,
     endereco: null,
     cep: null,
     legendas: i.fotos.map(() => null),

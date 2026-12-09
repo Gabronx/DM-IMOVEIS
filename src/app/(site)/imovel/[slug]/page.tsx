@@ -10,7 +10,7 @@ import FormInteresse from "@/components/imovel/FormInteresse";
 import Compartilhar from "@/components/imovel/Compartilhar";
 import MapaLocalizacao from "@/components/imovel/MapaLocalizacao";
 import CardImovel from "@/components/imovel/CardImovel";
-import { IconArea, IconBanheiro, IconQuarto, IconSuite, IconVaga, IconWhatsApp } from "@/components/ui/Icons";
+import { IconArea, IconBanheiro, IconElevador, IconQuarto, IconSol, IconSuite, IconVaga, IconWhatsApp } from "@/components/ui/Icons";
 import { empresa, linkWhatsApp } from "@/content/site";
 import {
   formatarPreco,
@@ -19,6 +19,7 @@ import {
   getSemelhantes,
   urlImovel,
   type Imovel,
+  rotuloFace,
 } from "@/lib/imoveis";
 import { jsonLd as serializarJsonLd } from "@/lib/jsonld";
 
@@ -128,6 +129,8 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
     i.areaUtil != null && { Icon: IconArea, valor: `${i.areaUtil.toLocaleString("pt-BR")} m²`, rotulo: "Área útil" },
     i.areaTotal != null &&
       i.areaTotal !== i.areaUtil && { Icon: IconArea, valor: `${i.areaTotal.toLocaleString("pt-BR")} m²`, rotulo: "Área total" },
+    { Icon: IconSol, valor: i.faceSolar ? rotuloFace[i.faceSolar] : "—", rotulo: "Face solar" },
+    { Icon: IconElevador, valor: i.elevador ? "Sim" : "—", rotulo: "Elevador" },
   ].filter(Boolean) as { Icon: typeof IconQuarto; valor: string | number; rotulo: string }[];
 
   const valores = [
@@ -217,6 +220,9 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <p className="eyebrow flex flex-wrap items-center gap-2 text-gold">
                   {i.tipo} · Venda
+                  {i.aceitaPermuta && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-mist px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-ink">Estuda permuta</span>
+                  )}
                   {i.reservado && <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-gold-deep">Reservado</span>}
                 </p>
                 <Compartilhar titulo={i.titulo} url={url} />
