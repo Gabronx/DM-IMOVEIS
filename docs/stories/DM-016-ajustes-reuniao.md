@@ -38,14 +38,14 @@ Consultora e assistente (cadastro mais rápido), visitante (não vê serviço qu
 - **`/alugar`** redireciona para `/comprar` (301), para links antigos e buscadores.
 
 ### Critérios de aceite
-- [ ] CA1 — Site sem aluguel: menu, busca da home ("Comprar/Alugar"), `/alugar`, formulários (assuntos), página do imóvel, sitemap e textos
-- [ ] CA2 — Painel sem "Locação", "Alugado" e "Vendidos e alugados"
-- [ ] CA3 — Status Reservado: editor (4 opções), card (ação rápida), filtro e contagem no painel; selo "Reservado" no site
-- [ ] CA4 — Campo CEP no editor: ao completar 8 dígitos, preenche rua, bairro, cidade e UF. CEP inválido ou não encontrado avisa sem apagar o que já foi digitado
-- [ ] CA5 — Rua e número no editor; o site não mostra e o público não lê pela API
-- [ ] CA6 — Ao salvar com endereço novo, latitude e longitude são preenchidas sozinhas; falha na localização não impede salvar
-- [ ] CA7 — Regra pública do banco: só "publicado" e "reservado" (corrige o achado 3 da revisão, que liberava vendidos)
-- [ ] CA8 — Migração `0003` aplicada no Supabase (manual, usuário)
+- [x] CA1 — Site sem aluguel: menu, busca da home ("Comprar/Alugar"), `/alugar`, formulários (assuntos), página do imóvel, sitemap e textos
+- [x] CA2 — Painel sem "Locação", "Alugado" e "Vendidos e alugados"
+- [x] CA3 — Status Reservado: editor (4 opções), card (ação rápida), filtro e contagem no painel; selo "Reservado" no site
+- [x] CA4 — Campo CEP no editor: ao completar 8 dígitos, preenche rua, bairro, cidade e UF. CEP inválido ou não encontrado avisa sem apagar o que já foi digitado
+- [x] CA5 — Rua e número no editor; o site não mostra e o público não lê pela API
+- [x] CA6 — Ao salvar com endereço novo, latitude e longitude são preenchidas sozinhas; falha na localização não impede salvar
+- [x] CA7 — Regra pública do banco: só "publicado" e "reservado" (corrige o achado 3 da revisão, que liberava vendidos)
+- [x] CA8 — Migração `0003` aplicada no Supabase (manual, usuário, 2026-12-09). A `0004` só depois do deploy
 - [ ] CA9 — Conta única da Deborah criada no Supabase (manual, usuário)
 
 ### Tech
@@ -53,3 +53,17 @@ Consultora e assistente (cadastro mais rápido), visitante (não vê serviço qu
   RLS pública; `select` do público por coluna (sem `cep`, `logradouro` e `numero`).
 - `src/lib/painel/endereco.ts`: `buscarCep` (ViaCEP) e `localizar` (Nominatim, 1 pedido por salvamento, com tempo-limite).
 - Tipos: `Finalidade = "venda"`; `StatusImovel` com `reservado` no lugar de `alugado`.
+
+## QA — 2026-12-09 (local, banco real, imóvel de teste DM015)
+| Item | Resultado |
+|---|---|
+| `/alugar` | ✅ 308 para `/comprar`; home, comprar, anuncie, contato e sitemap sem "alug"/"locação" |
+| CEP 80240-210 no editor | ✅ preencheu rua e bairro (Xaxim → Água Verde) e pediu o número |
+| ViaCEP lento (1 em 4 pedidos passou de 15 s) | ✅ após 4 s a BrasilAPI responde; CEP inexistente avisa "não encontrado" |
+| Salvar com rua e número | ✅ latitude/longitude preenchidas sozinhas (Nominatim); `lat_aprox` calculada |
+| Reservado | ✅ selo no card e na página, aviso de negociação, `schema.org/Reserved`; resumo do painel com "Reservados" |
+| Página pública do reservado | ✅ HTML sem rua, CEP nem coordenada exata (mapa com ~150 m) |
+| Celular (490 px) | ✅ bairro/cidade/UF e CEP/rua/número em linha (o `w-full` do estilo comum anulava as larguras) |
+| Bug encontrado (já existia) | ✅ corrigido: depois de salvar, o React limpava o formulário e a situação voltava para a da abertura; um 2º salvamento gravaria a situação errada |
+| DM015 devolvido ao original | ✅ rascunho, Xaxim, sem endereço |
+| `tsc` e `eslint` | ✅ |

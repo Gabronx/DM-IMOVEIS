@@ -14,7 +14,7 @@ const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomín
  * Assim a consultora edita exatamente o que o visitante vai ver.
  */
 const editavel =
-  "w-full rounded-[8px] bg-transparent outline-none transition-colors duration-300 placeholder:text-ink/25 hover:bg-ink/[0.04] focus:bg-gold-soft/45 aria-[invalid=true]:bg-red-50";
+  "rounded-[8px] bg-transparent outline-none transition-colors duration-300 placeholder:text-ink/25 hover:bg-ink/[0.04] focus:bg-gold-soft/45 aria-[invalid=true]:bg-red-50";
 
 const moeda = (v: number | null) => (v == null ? "" : v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
 const txt = (v: number | string | null | undefined) => (v == null ? "" : String(v));
@@ -42,6 +42,13 @@ export default function EditorImovel({
 }) {
   const [estado, enviar, salvando] = useActionState(acao, {});
   const [status, setStatus] = useState<StatusImovel>(i.status);
+  // Depois de salvar, o React limpa o formulário (volta aos valores iniciais dos campos). As opções de situação
+  // usam defaultChecked da situação gravada; aqui o estado acompanha quando ela muda no servidor.
+  const [statusGravado, setStatusGravado] = useState(i.status);
+  if (i.status !== statusGravado) {
+    setStatusGravado(i.status);
+    setStatus(i.status);
+  }
   const [sujo, setSujo] = useState(false);
   const e = estado.erros ?? {};
 
@@ -176,7 +183,7 @@ export default function EditorImovel({
           aria-label="Título do anúncio"
           aria-invalid={Boolean(e.titulo)}
           onKeyDown={(ev) => ev.key === "Enter" && ev.preventDefault()}
-          className={`mt-3 field-sizing-content max-w-[22ch] resize-none px-1.5 py-1 font-serif text-[1.875rem] leading-[1.08] text-balance md:text-[2.75rem] ${editavel}`}
+          className={`mt-3 w-full field-sizing-content max-w-[22ch] resize-none px-1.5 py-1 font-serif text-[1.875rem] leading-[1.08] text-balance md:text-[2.75rem] ${editavel}`}
         />
         <Erro msg={e.titulo} />
 
@@ -208,7 +215,7 @@ export default function EditorImovel({
             </label>
             <label className="min-w-48 flex-1 text-[0.75rem] text-graphite">
               Rua
-              <input {...campoEnd("logradouro")} maxLength={160} placeholder="Rua, avenida…" className={`mt-0.5 block bg-white px-2 py-1.5 text-[1rem] text-ink ${editavel}`} />
+              <input {...campoEnd("logradouro")} maxLength={160} placeholder="Rua, avenida…" className={`mt-0.5 block w-full bg-white px-2 py-1.5 text-[1rem] text-ink ${editavel}`} />
             </label>
             <label className="text-[0.75rem] text-graphite">
               Número
@@ -246,7 +253,7 @@ export default function EditorImovel({
             name="descricao"
             defaultValue={i.descricao}
             placeholder="Conte o que torna este imóvel especial: localização, acabamentos, vista, lazer do condomínio…"
-            className={`field-sizing-content min-h-48 max-w-[68ch] resize-none px-2 py-1.5 text-[1.0625rem] leading-[1.75] text-ink/85 ${editavel}`}
+            className={`w-full field-sizing-content min-h-48 max-w-[68ch] resize-none px-2 py-1.5 text-[1.0625rem] leading-[1.75] text-ink/85 ${editavel}`}
           />
         </Secao>
 
@@ -361,7 +368,7 @@ export default function EditorImovel({
                     type="radio"
                     name="status"
                     value={o.valor}
-                    checked={status === o.valor}
+                    defaultChecked={i.status === o.valor}
                     onChange={() => setStatus(o.valor)}
                     className="peer sr-only"
                   />
