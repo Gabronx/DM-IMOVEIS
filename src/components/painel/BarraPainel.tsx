@@ -19,7 +19,7 @@ export default function BarraPainel({ atual }: { atual: "imoveis" | "contatos" }
     <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <Link href="/painel" className="flex items-center gap-3" aria-label="Painel — imóveis">
-          <Image src="/img/logo-dm-preta.png" alt="" width={48} height={27} className="h-6 w-auto" />
+          <Image src="/img/simbolo-dm-preto.png" alt="" width={51} height={24} loading="eager" className="h-6 w-auto" />
           <span className="text-[0.8125rem] font-medium uppercase tracking-[0.14em] text-graphite">Painel</span>
         </Link>
         <nav aria-label="Painel" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
