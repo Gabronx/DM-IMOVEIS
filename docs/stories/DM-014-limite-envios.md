@@ -1,6 +1,6 @@
 # DM-014 — Limite de envios nos formulários e tamanho dos campos
 
-Status: **In Progress** · Branch: `feature/dm-014-limite-envios` · Origem: validação Staff de 2026-12-08 (achados 1 e 2)
+Status: **Done** (2026-12-09) · Branch: `feature/dm-014-limite-envios` · Origem: validação Staff de 2026-12-08 (achados 1 e 2)
 
 ## Problema
 - O antispam era só o campo invisível + 3 s de espera: um robô simples passa. Cada envio grava um contato e,
@@ -15,7 +15,7 @@ Status: **In Progress** · Branch: `feature/dm-014-limite-envios` · Origem: val
 - [x] CA4 — Teto de avisos por e-mail: acima de 30 contatos/hora ou 300/24 h, o contato é gravado mas o e-mail
   pausa (log "[lead] aviso por e-mail pausado")
 - [x] CA5 — Nome até 120, e-mail até 160, telefone de 10 a 15 dígitos (até 30 caracteres)
-- [ ] CA6 — No ar: um envio TESTE mostra "[limite] envio 1/8" no log (prova de que o contador funciona no Netlify)
+- [x] CA6 — No ar: um envio TESTE mostra "[limite] envio 1/8" no log (prova de que o contador funciona no Netlify). Conferido em 2026-12-09: `Dec 8, 07:09:33 PM INFO [limite] envio 1/8 nesta hora (df468ce4)`
 
 ## Tech
 - `src/lib/limite.ts` (`dentroDoLimite`, `registrarEnvio`), chamado em `src/app/acoes.ts` depois do antispam.

@@ -1,6 +1,6 @@
 # DM-002 — Aviso de novo contato para a consultora
 
-Status: **In Progress** (código no ar desde 2026-12-08; o e-mail liga quando a senha de app for cadastrada) · Branch: `feature/dm-002-aviso-contato` · Origem: validação de 2026-12-07 (prioridade alta)
+Status: **In Progress** (no ar desde 2026-12-08; senha de app cadastrada; falta só a DM confirmar que recebe os avisos) · Branch: `feature/dm-002-aviso-contato` · Origem: validação de 2026-12-07 (prioridade alta)
 
 ---
 
@@ -29,8 +29,8 @@ Consultora (responder rápido), visitante (ser atendido logo).
 - [x] CA3 — Falha no aviso **não** mostra erro ao visitante (o contato já está salvo no painel; antes o erro fazia o visitante reenviar e duplicar). Falha vai para o log
 - [x] CA4 — Falha ao gravar no banco continua mostrando erro ao visitante (ele pode tentar de novo)
 - [x] CA5 — Conteúdo enviado pelo visitante é escapado no HTML do e-mail
-- [ ] CA6 — Senha de app do Gmail criada e cadastrada no Netlify (manual, usuário)
-- [ ] CA7 — Teste no ar: contato TESTE chega no Gmail da DM
+- [x] CA6 — Senha de app do Gmail criada e cadastrada no Netlify (manual, usuário; 2026-12-08)
+- [ ] CA7 — Teste no ar: contato TESTE chega no Gmail da DM. O log de 2026-12-08 mostra "e-mail aceito pelo Gmail" com Message-ID; falta a DM confirmar a caixa de entrada. Não enviar novos testes pelo site no ar (pedido do usuário, 2026-12-09)
 - ~~CA8 — Aviso por WhatsApp~~ fora do escopo (decisão do usuário)
 
 ### Tech
