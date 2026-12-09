@@ -30,7 +30,7 @@ Regra do usuário: seguir o layout atual do site, sem mudar o design.
 
 ### Critérios de aceite
 - [x] CA1 — Face solar (—, Norte, Sul, Leste, Oeste) no editor e na página do imóvel
-- [x] CA2 — Elevador (— ou Sim) no editor e na página do imóvel
+- [x] CA2 — Elevador: marcado em **Comodidades** como os outros itens (pedido do usuário, 2026-12-09; a lista já tinha "Elevador"). A coluna `elevador` da `0004` ficou sem uso
 - [ ] CA3 — Interruptor "Selo Estuda permuta" no editor; selo no card do site e na página
 - [x] CA4 — Botão "+" abre o editor com o aviso escuro no pé da tela; "Desfazer" apaga o rascunho e volta ao painel; recarregar não repete o aviso
 - [x] CA5 — Migração `0004_face_elevador_permuta.sql` aplicada antes do deploy (manual, usuário, 2026-12-09)
@@ -50,6 +50,6 @@ Regra do usuário: seguir o layout atual do site, sem mudar o design.
 | "+" no painel | ✅ abre o editor com o aviso escuro no pé da tela ("DM014 criado como rascunho…"); `?novo=1` sai do endereço |
 | Recarregar o editor | ✅ o aviso não volta |
 | "Desfazer" | ✅ apagou o rascunho e voltou ao painel (Rascunhos: 0) |
-| Lista de face solar e de elevador | ✅ mesmo visual da busca da home; seta fina; "—" claro |
+| Lista de face solar | ✅ mesmo visual da busca da home; seta fina; "—" claro |
 | Selo "Estuda permuta" no site | ⏳ conferir no ar (nenhum imóvel publicado tem o selo ligado) |
 | `tsc` e `eslint` | ✅ |

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { buscarCep, type EstadoImovel } from "@/app/painel/acoes";
 import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
-import { IconArea, IconBanheiro, IconElevador, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
+import { IconArea, IconBanheiro, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
 import comodidades from "@/data/comodidades.json";
 
 const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
@@ -255,14 +255,6 @@ export default function EditorImovel({
                 <option value="oeste">Oeste</option>
               </select>
               <span className="mt-1 px-1 text-[0.8125rem] text-graphite">Face solar</span>
-            </label>
-            <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
-              <IconElevador className="row-span-2 size-7 text-gold" aria-hidden />
-              <select name="elevador" defaultValue={i.elevador ? "sim" : ""} className={`painel-select w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none [&:has(option[value='']:checked)]:text-ink/25 ${editavel}`}>
-                <option value="">—</option>
-                <option value="sim">Sim</option>
-              </select>
-              <span className="mt-1 px-1 text-[0.8125rem] text-graphite">Elevador</span>
             </label>
           </div>
         </section>

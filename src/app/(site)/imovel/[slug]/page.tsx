@@ -10,7 +10,7 @@ import FormInteresse from "@/components/imovel/FormInteresse";
 import Compartilhar from "@/components/imovel/Compartilhar";
 import MapaLocalizacao from "@/components/imovel/MapaLocalizacao";
 import CardImovel from "@/components/imovel/CardImovel";
-import { IconArea, IconBanheiro, IconElevador, IconQuarto, IconSol, IconSuite, IconVaga, IconWhatsApp } from "@/components/ui/Icons";
+import { IconArea, IconBanheiro, IconQuarto, IconSol, IconSuite, IconVaga, IconWhatsApp } from "@/components/ui/Icons";
 import { empresa, linkWhatsApp } from "@/content/site";
 import {
   formatarPreco,
@@ -130,7 +130,6 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
     i.areaTotal != null &&
       i.areaTotal !== i.areaUtil && { Icon: IconArea, valor: `${i.areaTotal.toLocaleString("pt-BR")} m²`, rotulo: "Área total" },
     { Icon: IconSol, valor: i.faceSolar ? rotuloFace[i.faceSolar] : "—", rotulo: "Face solar" },
-    { Icon: IconElevador, valor: i.elevador ? "Sim" : "—", rotulo: "Elevador" },
   ].filter(Boolean) as { Icon: typeof IconQuarto; valor: string | number; rotulo: string }[];
 
   const valores = [
