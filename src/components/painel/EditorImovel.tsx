@@ -7,6 +7,7 @@ import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
 import { IconArea, IconBanheiro, IconQuarto, IconSol, IconSuite, IconVaga } from "@/components/ui/Icons";
 import comodidades from "@/data/comodidades.json";
 import AvisoPainel from "./AvisoPainel";
+import CampoMoeda from "./CampoMoeda";
 
 const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
 
@@ -17,7 +18,6 @@ const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomín
 const editavel =
   "rounded-[8px] bg-transparent outline-none transition-colors duration-300 placeholder:text-ink/25 hover:bg-ink/[0.04] focus:bg-gold-soft/45 aria-[invalid=true]:bg-red-50";
 
-const moeda = (v: number | null) => (v == null ? "" : v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
 const txt = (v: number | string | null | undefined) => (v == null ? "" : String(v));
 
 function Erro({ msg }: { msg?: string }) {
@@ -256,7 +256,7 @@ export default function EditorImovel({
             ))}
             <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4">
               <IconSol className="row-span-2 size-7 text-gold" aria-hidden />
-              <select name="face_solar" defaultValue={i.face_solar ?? ""} className={`painel-select w-24 cursor-pointer px-1 py-0.5 text-[1.25rem] font-medium leading-none [&:has(option[value='']:checked)]:text-ink/25 ${editavel}`}>
+              <select name="face_solar" defaultValue={i.face_solar ?? ""} className={`painel-select w-24 cursor-pointer px-1 py-0.5 text-[1.0625rem] font-medium leading-none [&:has(option[value='']:checked)]:text-ink/25 ${editavel}`}>
                 <option value="">—</option>
                 <option value="norte">Norte</option>
                 <option value="sul">Sul</option>
@@ -339,10 +339,10 @@ export default function EditorImovel({
             <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">Valor de venda</p>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-[1.5rem] font-medium text-graphite">R$</span>
-              <input
+              <CampoMoeda
+                onAlterar={() => setSujo(true)}
                 name="preco"
-                inputMode="decimal"
-                defaultValue={moeda(i.preco)}
+                valor={i.preco}
                 placeholder="Consulte"
                 aria-label="Valor de venda"
                 className={`min-w-0 flex-1 px-1 text-[2.125rem] font-medium leading-tight tracking-tight ${editavel}`}
@@ -351,22 +351,32 @@ export default function EditorImovel({
             <dl className="mt-5 rounded-[12px] bg-mist/60 px-3 py-1 text-[0.9375rem]">
               {(
                 [
-                  ["condominio", "Condomínio (mês)", moeda(i.condominio)],
-                  ["iptu", "IPTU (ano)", moeda(i.iptu)],
-                  ["andar", "Andar", i.andar ?? ""],
+                  ["condominio", "Condomínio (mês)", i.condominio],
+                  ["iptu", "IPTU (ano)", i.iptu],
+                  ["andar", "Andar", i.andar],
                 ] as const
               ).map(([nome, rotulo, valor]) => (
                 <div key={nome} className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-graphite">{rotulo}</dt>
                   <dd>
-                    <input
-                      name={nome}
-                      inputMode={nome === "andar" ? "text" : "decimal"}
-                      defaultValue={valor}
-                      placeholder="—"
-                      aria-label={rotulo}
-                      className={`w-32 px-1.5 py-1 text-right ${editavel}`}
-                    />
+                    {nome === "andar" ? (
+                      <input
+                        name={nome}
+                        defaultValue={valor ?? ""}
+                        placeholder="—"
+                        aria-label={rotulo}
+                        className={`w-32 px-1.5 py-1 text-right ${editavel}`}
+                      />
+                    ) : (
+                      <CampoMoeda
+                onAlterar={() => setSujo(true)}
+                        name={nome}
+                        valor={valor as number | null}
+                        placeholder="—"
+                        aria-label={`${rotulo} em reais`}
+                        className={`w-32 px-1.5 py-1 text-right ${editavel}`}
+                      />
+                    )}
                   </dd>
                 </div>
               ))}
