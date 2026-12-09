@@ -7,31 +7,7 @@ import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { BUCKET_FOTOS, urlFoto } from "@/lib/supabase/config";
 import { apagarFoto, fotosAlteradas } from "@/app/painel/acoes";
 import type { FotoPainel } from "@/lib/painel/dados";
-
-/** Lado maior das fotos guardadas: nítido em tela cheia e leve (foto de celular de 6 MB vira ~400 KB). */
-const LADO_MAXIMO = 2400;
-
-/** Reduz e comprime a foto no próprio navegador antes de enviar. */
-async function comprimir(arquivo: File) {
-  const bitmap = await createImageBitmap(arquivo, { imageOrientation: "from-image" });
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(bitmap.width, bitmap.height));
-  const largura = Math.round(bitmap.width * escala);
-  const altura = Math.round(bitmap.height * escala);
-  const canvas = document.createElement("canvas");
-  canvas.width = largura;
-  canvas.height = altura;
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, largura, altura);
-  bitmap.close();
-  const gerar = (tipo: string) => new Promise<Blob | null>((ok) => canvas.toBlob(ok, tipo, 0.85));
-  let blob = await gerar("image/webp");
-  let extensao = "webp";
-  if (!blob || blob.type !== "image/webp") {
-    blob = await gerar("image/jpeg");
-    extensao = "jpg";
-  }
-  if (!blob) throw new Error("Não foi possível processar a imagem.");
-  return { blob, extensao, largura, altura };
-}
+import { prepararFoto } from "@/lib/painel/foto";
 
 const IconeFoto = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
@@ -44,7 +20,7 @@ const IconeFoto = ({ className = "" }: { className?: string }) => (
 /**
  * Fotos do imóvel no editor: em cima, o mosaico exatamente como aparece no site;
  * embaixo, as miniaturas para organizar (ordem, capa, legenda, excluir).
- * As fotos vão direto do navegador para o Storage, já reduzidas.
+ * As fotos vão direto do navegador para o Storage, já reduzidas e com a marca d'água.
  */
 export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId: string; fotosIniciais: FotoPainel[] }) {
   const router = useRouter();
@@ -80,7 +56,7 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
     // Uma de cada vez: não sobrecarrega a conexão do celular e mantém a ordem escolhida
     for (const arquivo of lista) {
       try {
-        const { blob, extensao, largura, altura } = await comprimir(arquivo);
+        const { blob, extensao, largura, altura } = await prepararFoto(arquivo);
         const caminho = `${imovelId}/${crypto.randomUUID()}.${extensao}`;
         const { error: e1 } = await supabase.storage
           .from(BUCKET_FOTOS)
@@ -179,6 +155,7 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
           <span className="font-serif text-[1.375rem] leading-tight md:text-[1.875rem]">Arraste as fotos do imóvel para cá</span>
           <span className="max-w-[44ch] text-[0.9375rem] text-graphite">
             ou clique para escolher (pode selecionar várias de uma vez, inclusive pelo celular). A primeira será a capa.
+            Envie sem marca: a marca d’água da DM entra sozinha.
           </span>
         </button>
       ) : (
@@ -230,7 +207,7 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-[0.875rem]">
                 <span className="font-medium">{fotos.length} {fotos.length === 1 ? "foto" : "fotos"}</span>
-                <span className="text-graphite"> · arraste para mudar a ordem · a primeira é a capa</span>
+                <span className="text-graphite"> · arraste para mudar a ordem · a primeira é a capa · a marca d’água entra sozinha nas novas</span>
               </p>
               <button
                 type="button"
