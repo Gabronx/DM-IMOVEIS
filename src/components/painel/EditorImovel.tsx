@@ -50,6 +50,13 @@ export default function EditorImovel({
     setStatusGravado(i.status);
     setStatus(i.status);
   }
+  // "Posição" só fica liberada com "Destaque na home" ligado (mesmo cuidado com o valor gravado e a limpeza do formulário)
+  const [destaque, setDestaque] = useState(i.destaque);
+  const [destaqueGravado, setDestaqueGravado] = useState(i.destaque);
+  if (i.destaque !== destaqueGravado) {
+    setDestaqueGravado(i.destaque);
+    setDestaque(i.destaque);
+  }
   const [sujo, setSujo] = useState(false);
   const e = estado.erros ?? {};
 
@@ -164,6 +171,7 @@ export default function EditorImovel({
     <form
       action={enviar}
       onChange={() => setSujo(true)}
+      onReset={() => setDestaque(i.destaque)}
       onKeyDown={(ev) => {
         // Ctrl/Cmd + S salva
         if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
@@ -412,13 +420,26 @@ export default function EditorImovel({
 
             <div className="mt-6 flex items-center justify-between gap-3">
               <label className="flex cursor-pointer items-center gap-3 text-[0.9375rem]">
-                <input type="checkbox" name="destaque" defaultChecked={i.destaque} className="peer sr-only" />
+                {/* onClick (vale para mouse e teclado): depois que o formulário é limpo, o React pode pular o onChange */}
+                <input
+                  type="checkbox"
+                  name="destaque"
+                  defaultChecked={i.destaque}
+                  onClick={(ev) => {
+                    setDestaque(ev.currentTarget.checked);
+                    setSujo(true);
+                  }}
+                  className="peer sr-only"
+                />
                 <span className="relative h-6 w-11 rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-gold peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-gold" />
                 Destaque na home
               </label>
-              <label className="flex items-center gap-2 text-[0.8125rem] text-graphite">
+              <label
+                title={destaque ? undefined : "Ligue “Destaque na home” para escolher a posição"}
+                className={`flex items-center gap-2 text-[0.8125rem] text-graphite transition-opacity duration-300 ${destaque ? "" : "cursor-not-allowed opacity-40"}`}
+              >
                 Posição
-                <input name="ordem_destaque" inputMode="numeric" defaultValue={txt(i.ordem_destaque)} placeholder="—" className="w-12 rounded-[8px] bg-mist px-2 py-1 text-center text-ink outline-none transition-colors focus:bg-gold-soft/60" />
+                <input name="ordem_destaque" disabled={!destaque} autoComplete="off" inputMode="numeric" defaultValue={txt(i.ordem_destaque)} placeholder="—" className="w-12 rounded-[8px] bg-mist px-2 py-1 text-center text-ink outline-none transition-colors focus:bg-gold-soft/60 disabled:cursor-not-allowed" />
               </label>
             </div>
 

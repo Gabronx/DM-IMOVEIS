@@ -114,7 +114,8 @@ function lerCampos(d: FormData) {
     latitude: coordenada(d, "latitude"),
     longitude: coordenada(d, "longitude"),
     destaque: d.get("destaque") === "on",
-    ordem_destaque: inteiro(d, "ordem_destaque"),
+    // Sem destaque, o campo fica bloqueado e não é enviado: mantém a posição gravada para quando voltar a ser destaque
+    ...(d.get("destaque") === "on" && { ordem_destaque: inteiro(d, "ordem_destaque") }),
   };
   if (!campos.tipo) erros.tipo = "Escolha o tipo.";
   // Rascunho pode ficar incompleto; para aparecer no site (publicado ou reservado), o anúncio precisa do mínimo.
