@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { exigirUsuario, type StatusImovel } from "@/lib/painel/dados";
 import { slugImovel } from "@/lib/slug";
 import { BUCKET_FOTOS } from "@/lib/supabase/config";
+import { consultarCep, localizar, soDigitosCep, type EnderecoCep } from "@/lib/painel/endereco";
 
 /** Avisa o site que os imóveis mudaram: a próxima visita já vê a versão nova. */
 function atualizarSite() {
@@ -46,7 +47,15 @@ export async function sair() {
 
 /* ---------------------------------------------------------- Imóveis ---- */
 
-export type EstadoImovel = { erro?: string; erros?: Record<string, string>; salvo?: boolean };
+export type EstadoImovel = {
+  erro?: string;
+  erros?: Record<string, string>;
+  salvo?: boolean;
+  /** Salvou, mas algo merece atenção (ex.: endereço não achado no mapa). */
+  aviso?: string;
+  /** Coordenadas gravadas, para o editor mostrar no "Ajuste fino". */
+  coordenadas?: [number, number] | null;
+};
 
 const texto = (d: FormData, k: string) => String(d.get(k) ?? "").trim();
 /** "1.250.000,50" → 1250000.5 ; vazio → null */
@@ -56,6 +65,13 @@ function numero(d: FormData, k: string) {
   const normalizado = v.includes(",") ? v.replace(/\./g, "").replace(",", ".") : v.replace(/\.(?=\d{3}(\D|$))/g, "");
   const n = Number(normalizado);
   return Number.isFinite(n) ? n : null;
+}
+/** Latitude/longitude: "-25,437" ou "-25.437" (aqui o ponto é sempre decimal, nunca milhar). */
+function coordenada(d: FormData, k: string) {
+  const v = texto(d, k).replace(",", ".");
+  if (!v) return null;
+  const n = Number(v);
+  return Number.isFinite(n) && Math.abs(n) <= 180 ? n : null;
 }
 const inteiro = (d: FormData, k: string) => {
   const n = numero(d, k);
@@ -72,13 +88,16 @@ function lerCampos(d: FormData) {
   const erros: Record<string, string> = {};
   const campos = {
     status: (texto(d, "status") || "rascunho") as StatusImovel,
-    finalidade: texto(d, "finalidade") === "aluguel" ? "aluguel" : "venda",
+    finalidade: "venda" as const,
     tipo: texto(d, "tipo"),
     titulo: texto(d, "titulo"),
     descricao: texto(d, "descricao"),
     preco: numero(d, "preco"),
     condominio: numero(d, "condominio"),
     iptu: numero(d, "iptu"),
+    cep: soDigitosCep(texto(d, "cep")).replace(/^(\d{5})(\d{3})$/, "$1-$2") || null,
+    logradouro: texto(d, "logradouro").slice(0, 160) || null,
+    numero: texto(d, "numero").slice(0, 20) || null,
     bairro: texto(d, "bairro"),
     cidade: texto(d, "cidade") || "Curitiba",
     uf: (texto(d, "uf") || "PR").toUpperCase().slice(0, 2),
@@ -90,14 +109,14 @@ function lerCampos(d: FormData) {
     area_total: numero(d, "area_total"),
     andar: texto(d, "andar") || null,
     comodidades: d.getAll("comodidades").map(String),
-    latitude: numero(d, "latitude"),
-    longitude: numero(d, "longitude"),
+    latitude: coordenada(d, "latitude"),
+    longitude: coordenada(d, "longitude"),
     destaque: d.get("destaque") === "on",
     ordem_destaque: inteiro(d, "ordem_destaque"),
   };
   if (!campos.tipo) erros.tipo = "Escolha o tipo.";
-  // Rascunho pode ficar incompleto; para publicar, o anúncio precisa do mínimo.
-  if (campos.status === "publicado") {
+  // Rascunho pode ficar incompleto; para aparecer no site (publicado ou reservado), o anúncio precisa do mínimo.
+  if (campos.status === "publicado" || campos.status === "reservado") {
     if (campos.titulo.length < 5) erros.titulo = "Escreva um título para publicar.";
     if (!campos.bairro) erros.bairro = "Informe o bairro para publicar.";
   }
@@ -109,11 +128,29 @@ export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData):
   const { campos, erros } = lerCampos(d);
   if (Object.keys(erros).length) return { erros };
 
-  const { data: atual } = await supabase.from("imoveis").select("codigo, fotos(count)").eq("id", id).single();
+  const { data: atual } = await supabase
+    .from("imoveis")
+    .select("codigo, cep, logradouro, numero, bairro, cidade, uf, latitude, longitude, fotos(count)")
+    .eq("id", id)
+    .single();
   if (!atual) return { erro: "Imóvel não encontrado." };
   const totalFotos = (atual.fotos as unknown as { count: number }[])?.[0]?.count ?? 0;
-  if (campos.status === "publicado" && totalFotos === 0) {
+  if ((campos.status === "publicado" || campos.status === "reservado") && totalFotos === 0) {
     return { erro: "Adicione pelo menos uma foto antes de publicar." };
+  }
+
+  // Mapa: coordenadas digitadas à mão valem; senão, endereço novo (ou sem coordenadas) é localizado sozinho.
+  const digitouCoordenadas = campos.latitude !== atual.latitude || campos.longitude !== atual.longitude;
+  const enderecoMudou = (["logradouro", "numero", "cidade", "uf"] as const).some((k) => (campos[k] ?? "") !== (atual[k] ?? ""));
+  let aviso: string | undefined;
+  if (!digitouCoordenadas && campos.logradouro && (enderecoMudou || campos.latitude == null)) {
+    const ponto = await localizar(campos);
+    if (ponto) {
+      campos.latitude = ponto.lat;
+      campos.longitude = ponto.lng;
+    } else {
+      aviso = "Salvo. Não encontramos o endereço no mapa: o site mostra o bairro (dá para ajustar em “Ajuste fino”).";
+    }
   }
 
   const { error } = await supabase
@@ -122,7 +159,20 @@ export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData):
     .eq("id", id);
   if (error) return { erro: `Não foi possível salvar: ${error.message}` };
   atualizarSite();
-  return { salvo: true };
+  return { salvo: true, aviso, coordenadas: campos.latitude != null && campos.longitude != null ? [campos.latitude, campos.longitude] : null };
+}
+
+/** Campo CEP do editor: devolve rua, bairro, cidade e UF para preencher o formulário. */
+export async function buscarCep(cep: string): Promise<{ endereco?: EnderecoCep; erro?: string }> {
+  await exigirUsuario();
+  if (soDigitosCep(cep).length !== 8) return { erro: "O CEP tem 8 números." };
+  try {
+    const endereco = await consultarCep(cep);
+    return endereco ? { endereco } : { erro: "CEP não encontrado. Confira os números ou preencha o endereço à mão." };
+  } catch (e) {
+    console.error("[endereco] falha ao consultar o CEP:", e instanceof Error ? e.message : e);
+    return { erro: "Não foi possível consultar o CEP agora. Preencha o endereço à mão." };
+  }
 }
 
 /**
@@ -167,10 +217,10 @@ export async function novoRascunho() {
   }
 }
 
-/** Ações rápidas do card (painel): publicar, ocultar como vendido/alugado, voltar a rascunho. */
+/** Ações rápidas do card (painel): publicar, reservar, marcar vendido, voltar ao site. */
 export async function alterarStatus(id: string, status: StatusImovel) {
   const { supabase } = await exigirUsuario();
-  if (status === "publicado") {
+  if (status === "publicado" || status === "reservado") {
     const { data } = await supabase.from("imoveis").select("titulo, bairro, fotos(count)").eq("id", id).single();
     const fotos = (data?.fotos as unknown as { count: number }[])?.[0]?.count ?? 0;
     if (!data || !data.titulo || !data.bairro || fotos === 0) {

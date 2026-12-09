@@ -21,13 +21,6 @@ const textos = {
     singular: "imóvel à venda",
     plural: "imóveis à venda",
   },
-  aluguel: {
-    eyebrow: "Alugar",
-    titulo: "Imóveis para alugar",
-    sub: "Imóveis para locação em Curitiba e região, com contrato e atendimento acompanhados de perto.",
-    singular: "imóvel para alugar",
-    plural: "imóveis para alugar",
-  },
 };
 
 export default function PaginaListagem({ finalidade, searchParams }: { finalidade: Finalidade; searchParams: SP }) {
@@ -61,7 +54,7 @@ async function Resultados({ finalidade, searchParams }: { finalidade: Finalidade
   const lista = aplicarFiltros([...base], filtros);
   const t = textos[finalidade];
 
-  if (base.length === 0) return <SemImoveis finalidade={finalidade} />;
+  if (base.length === 0) return <SemImoveis />;
 
   return (
     <TransicaoFiltros>
@@ -118,23 +111,22 @@ async function Resultados({ finalidade, searchParams }: { finalidade: Finalidade
   );
 }
 
-function SemImoveis({ finalidade }: { finalidade: Finalidade }) {
-  const aluguel = finalidade === "aluguel";
+function SemImoveis() {
   return (
     <div className="mt-12 grid overflow-hidden rounded-[6px] border border-line bg-white md:mt-16 md:grid-cols-[1.2fr_1fr]">
       <div className="px-6 py-14 md:px-14 md:py-20">
         <p className="eyebrow text-gold">Em breve</p>
         <h2 className="mt-4 font-serif text-[2.25rem] leading-[1.08] md:text-[2.75rem]">
-          {aluguel ? "Novos imóveis para locação estão a caminho." : "Novos imóveis à venda estão a caminho."}
+          Novos imóveis à venda estão a caminho.
         </h2>
         <p className="mt-5 max-w-[46ch] leading-relaxed text-graphite">
-          No momento não há imóveis {aluguel ? "para alugar" : "à venda"} publicados. Conte o que você procura e
+          No momento não há imóveis à venda publicados. Conte o que você procura e
           avisamos assim que surgir uma opção com o seu perfil.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <a
             href={linkWhatsApp(
-              `Olá! Estou procurando um imóvel para ${aluguel ? "alugar" : "comprar"}. Podem me avisar quando surgir uma opção?`,
+              "Olá! Estou procurando um imóvel para comprar. Podem me avisar quando surgir uma opção?",
             )}
             target="_blank"
             rel="noopener noreferrer"
@@ -146,7 +138,7 @@ function SemImoveis({ finalidade }: { finalidade: Finalidade }) {
             href="/anuncie"
             className="rounded-full border border-ink/20 px-6 py-3 text-[0.875rem] transition-colors hover:border-ink"
           >
-            {aluguel ? "Anunciar para locação" : "Anunciar meu imóvel"}
+            Anunciar meu imóvel
           </Link>
         </div>
       </div>
@@ -166,9 +158,9 @@ function SemImoveis({ finalidade }: { finalidade: Finalidade }) {
           aria-hidden
         />
         <p className="text-[0.75rem] font-medium uppercase tracking-[0.12em] text-white/70">Enquanto isso</p>
-        <Link href={aluguel ? "/comprar" : "/alugar"} className="group flex items-center justify-between gap-4 border-b border-white/20 pb-4">
+        <Link href="/contato" className="group flex items-center justify-between gap-4 border-b border-white/20 pb-4">
           <span className="font-serif text-[1.625rem] transition-colors group-hover:text-[#d9c08a]">
-            {aluguel ? "Ver imóveis à venda" : "Ver imóveis para alugar"}
+            Falar com a consultora
           </span>
           <span aria-hidden className="text-[#d9c08a] transition-transform duration-500 group-hover:translate-x-1">→</span>
         </Link>

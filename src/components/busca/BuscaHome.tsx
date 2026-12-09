@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useId, type FormEvent, type ReactNode } from "react";
 import { IconBusca } from "@/components/ui/Icons";
 import type { OpcoesBusca } from "@/lib/imoveis";
 
@@ -31,11 +31,10 @@ function Campo({ rotulo, id, children, className = "" }: { rotulo: string; id: s
 const selectCls =
   "busca-select mt-1.5 w-full cursor-pointer appearance-none truncate bg-transparent font-display text-[0.75rem] font-normal tracking-[0.01em] text-[#3a3a3a] outline-none";
 
-/** Busca principal da home. Envia para /comprar ou /alugar com os filtros na URL. */
+/** Busca principal da home. Envia para /comprar com os filtros na URL (a DM só trabalha com venda). */
 export default function BuscaHome({ opcoes }: Props) {
   const router = useRouter();
   const id = useId();
-  const [finalidade, setFinalidade] = useState<"comprar" | "alugar">("comprar");
   const { cidades, bairros, tipos } = opcoes;
 
   function enviar(e: FormEvent<HTMLFormElement>) {
@@ -53,7 +52,7 @@ export default function BuscaHome({ opcoes }: Props) {
     if (min && min !== "0") params.set("precoMin", min);
     if (max) params.set("precoMax", max);
     const qs = params.toString();
-    router.push(`/${finalidade}${qs ? `?${qs}` : ""}`);
+    router.push(`/comprar${qs ? `?${qs}` : ""}`);
   }
 
   return (
@@ -62,33 +61,8 @@ export default function BuscaHome({ opcoes }: Props) {
       role="search"
       aria-label="Buscar imóveis"
       // Sem fundo branco no formulário: cada campo tem o seu. Assim o canto arredondado do botão escuro não deixa um fio branco.
-      className="overflow-hidden rounded-[14px] text-ink shadow-[0_24px_50px_-24px_rgba(3,3,26,0.45)] md:grid md:grid-cols-[8.5rem_1.8fr_1fr_1fr_1.5fr_10rem] [&>*]:border-line max-md:[&>div]:border-b md:[&>div]:border-r"
+      className="overflow-hidden rounded-[14px] text-ink shadow-[0_24px_50px_-24px_rgba(3,3,26,0.45)] md:grid md:grid-cols-[1.8fr_1fr_1fr_1.5fr_10rem] [&>*]:border-line max-md:[&>div]:border-b md:[&>div]:border-r"
     >
-      {/* Comprar / Alugar: centralizados, com uma linha entre eles. Selecionado = regular dourado; o outro = light cinza. */}
-      <fieldset className="flex items-stretch border-b bg-white border-line md:flex-col md:justify-center md:border-r md:border-b-0 md:px-2.5">
-        <legend className="sr-only">Finalidade</legend>
-        {(["comprar", "alugar"] as const).map((f, i) => (
-          <label
-            key={f}
-            className={`relative flex flex-1 cursor-pointer items-center justify-center py-4 font-display text-[0.75rem] tracking-[0.02em] transition-colors md:flex-none md:py-2.5 ${
-              finalidade === f ? "font-normal text-gold" : "font-light text-[#767676] hover:text-[#3a3a3a]"
-            } ${i === 1 ? "border-l border-line md:border-l-0 md:border-t" : ""}`}
-          >
-            <input
-              type="radio"
-              name="finalidade"
-              value={f}
-              checked={finalidade === f}
-              onChange={() => setFinalidade(f)}
-              className="peer sr-only"
-            />
-            <span className="peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-gold">
-              {f === "comprar" ? "Comprar" : "Alugar"}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
       <Campo rotulo="Bairro ou cidade" id={`${id}-local`}>
         <select id={`${id}-local`} name="local" className={selectCls} defaultValue="">
           <option value="">Todos os locais</option>

@@ -30,6 +30,11 @@ export default function CardImovel({
         <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
           {imovel.tipo}
         </span>
+        {imovel.reservado && (
+          <span className="absolute right-3 top-3 rounded-full bg-gold-deep px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white">
+            Reservado
+          </span>
+        )}
       </div>
 
       {/* O preço fica sempre no pé do card, alinhado com os vizinhos mesmo quando o título ocupa 1 linha só */}

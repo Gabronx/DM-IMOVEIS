@@ -4,7 +4,7 @@ import { SUPABASE_CHAVE_PUBLICA, SUPABASE_URL } from "./config";
 
 /**
  * Leitura pública (sem login), usada pelo site. Só enxerga o que as regras de
- * segurança liberam: imóveis publicados/vendidos/alugados e suas fotos.
+ * segurança liberam: imóveis publicados e reservados e suas fotos.
  * Não usa cookies, então pode ficar dentro de funções "use cache".
  */
 export function supabasePublico() {

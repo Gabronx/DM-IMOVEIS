@@ -54,7 +54,6 @@ export const indexar = process.env.NEXT_PUBLIC_INDEXAR === "true";
 
 export const navegacao = [
   { href: "/comprar", rotulo: "Comprar" },
-  { href: "/alugar", rotulo: "Alugar" },
   { href: "/anuncie", rotulo: "Anuncie seu imóvel" },
   { href: "/sobre", rotulo: "A consultoria" },
   { href: "/contato", rotulo: "Contato" },

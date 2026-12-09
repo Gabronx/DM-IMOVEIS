@@ -12,7 +12,7 @@ export default function BotaoExcluirImovel({ id, codigo }: { id: string; codigo:
       type="button"
       disabled={excluindo}
       onClick={() => {
-        if (confirm(`Excluir o imóvel ${codigo} e todas as fotos dele? Não dá para desfazer.\n\nDica: para tirar do site sem apagar, mude a situação para “Rascunho”, “Vendido” ou “Alugado”.`)) {
+        if (confirm(`Excluir o imóvel ${codigo} e todas as fotos dele? Não dá para desfazer.\n\nDica: para tirar do site sem apagar, mude a situação para “Rascunho” ou “Vendido”.`)) {
           iniciar(async () => {
             const { destino } = await excluirImovel(id);
             router.replace(destino);

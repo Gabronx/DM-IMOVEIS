@@ -38,26 +38,6 @@ export default function FormAnuncie() {
     <form action={enviar} noValidate className="space-y-5">
       <Honeypot />
 
-      <fieldset>
-        <legend className="text-[0.875rem]">Finalidade</legend>
-        <div className="mt-2 flex flex-wrap gap-2" {...(e.finalidade ? { "aria-describedby": `${id}-fin-erro` } : {})}>
-          {["Venda", "Locação", "Venda ou locação"].map((op) => (
-            <label
-              key={op}
-              className="cursor-pointer rounded-full border border-line bg-white px-4 py-2 text-[0.875rem] transition-colors has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold"
-            >
-              <input type="radio" name="finalidade" value={op} defaultChecked={v.finalidade === op} className="sr-only" />
-              {op}
-            </label>
-          ))}
-        </div>
-        {e.finalidade && (
-          <p id={`${id}-fin-erro`} className="mt-1.5 text-[0.8125rem] text-red-700">
-            {e.finalidade}
-          </p>
-        )}
-      </fieldset>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <Campo id={`${id}-tipo`} rotulo="Tipo de imóvel" erro={e.tipo}>
           <select key={v.tipo} name="tipo" defaultValue={v.tipo ?? ""} className={selectCls} {...a11y(`${id}-tipo`, e.tipo)}>

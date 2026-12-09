@@ -30,7 +30,7 @@ Outros scripts: `npm run build`, `npm start` (serve o build), `npm run lint`, `n
 │   └── avaliacoes/            fotos das pessoas nas avaliações
 ├── src/
 │   ├── app/                 Rotas (App Router)
-│   │   ├── (site)/            páginas públicas: home, comprar, alugar, imovel/[slug], anuncie, sobre, contato, termos, privacidade
+│   │   ├── (site)/            páginas públicas: home, comprar, imovel/[slug], anuncie, sobre, contato, termos, privacidade
 │   │   ├── painel/            painel da consultora: login, imóveis, fotos e contatos (Supabase)
 │   │   ├── keystatic/         edição dos textos das páginas
 │   │   ├── api/keystatic/     API do painel
@@ -81,7 +81,7 @@ Variáveis: veja `.env.example` e cadastre em **Site configuration → Environme
 ## Painel da consultora (`/painel`)
 
 Login com e-mail e senha (Supabase Auth; novos cadastros desligados no Supabase).
-- **Imóveis:** lista com busca e situação (rascunho, publicado, vendido, alugado); cadastro completo; destaque na home com ordem.
+- **Imóveis:** lista com busca e situação (rascunho, publicado, reservado, vendido); endereço por CEP; cadastro completo; destaque na home com ordem.
 - **Fotos:** envio múltiplo (arrastar ou escolher, inclusive no celular); o navegador reduz cada foto a até 2400 px antes de enviar;
   reordenar arrastando ou pelas setas, "Tornar capa", legenda e excluir.
 - **Contatos:** tudo o que chega pelos formulários, com "Responder no WhatsApp", marcar como lido e apagar.

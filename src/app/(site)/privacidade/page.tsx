@@ -37,7 +37,7 @@ export default function Privacidade() {
 
       <h2>2. Para que usamos</h2>
       <ul>
-        <li>Responder ao seu contato e prestar o atendimento solicitado (compra, venda, locação ou avaliação).</li>
+        <li>Responder ao seu contato e prestar o atendimento solicitado (compra, venda ou avaliação).</li>
         <li>Agendar visitas e enviar informações sobre imóveis do seu interesse.</li>
         <li>Entender como o site é usado e melhorar a experiência, quando houver consentimento.</li>
         <li>Cumprir obrigações legais e regulatórias da atividade imobiliária.</li>
@@ -73,7 +73,7 @@ export default function Privacidade() {
           contato.
         </li>
         <li>
-          <strong>Dados de negociações</strong> (compra, venda, locação e avaliação): pelo prazo que a lei exige, no
+          <strong>Dados de negociações</strong> (compra, venda e avaliação): pelo prazo que a lei exige, no
           mínimo 5 anos depois do fim da negociação, conforme as regras de prevenção à lavagem de dinheiro do setor
           imobiliário (Lei nº 9.613/1998) e os prazos legais de guarda de documentos.
         </li>

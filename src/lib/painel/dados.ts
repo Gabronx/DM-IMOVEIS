@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import { supabaseServidor } from "@/lib/supabase/servidor";
 import { urlFoto } from "@/lib/supabase/config";
 
-export type StatusImovel = "rascunho" | "publicado" | "vendido" | "alugado";
+export type StatusImovel = "rascunho" | "publicado" | "reservado" | "vendido";
 
 export const statusRotulo: Record<StatusImovel, string> = {
   rascunho: "Rascunho",
   publicado: "Publicado",
+  reservado: "Reservado",
   vendido: "Vendido",
-  alugado: "Alugado",
 };
 
 export type FotoPainel = { id: string; caminho: string; legenda: string | null; ordem: number; url: string };
@@ -20,13 +20,16 @@ export type ImovelPainel = {
   codigo: string;
   slug: string;
   status: StatusImovel;
-  finalidade: "venda" | "aluguel";
+  finalidade: "venda";
   tipo: string;
   titulo: string;
   descricao: string;
   preco: number | null;
   condominio: number | null;
   iptu: number | null;
+  cep: string | null;
+  logradouro: string | null;
+  numero: string | null;
   bairro: string;
   cidade: string;
   uf: string;

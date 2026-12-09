@@ -51,7 +51,11 @@ const nextConfig: NextConfig = {
   },
   // Atalho fácil de lembrar para o painel da consultora
   async redirects() {
-    return [{ source: "/admin", destination: "/painel", permanent: false }];
+    return [
+      { source: "/admin", destination: "/painel", permanent: false },
+      // A DM não aluga imóveis (DM-016): links antigos de /alugar vão para a venda.
+      { source: "/alugar", destination: "/comprar", permanent: true },
+    ];
   },
   // Cabeçalhos básicos de segurança
   async headers() {

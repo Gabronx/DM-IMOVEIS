@@ -29,10 +29,6 @@
       "texto": "Avaliação, fotos, divulgação e negociação para vender no preço certo, com segurança."
     },
     {
-      "titulo": "Locação",
-      "texto": "Seleção de inquilinos, contrato e acompanhamento para o seu imóvel render com tranquilidade."
-    },
-    {
       "titulo": "Avaliação",
       "texto": "Laudo de valor de mercado baseado em dados reais da região e no estado do imóvel."
     },
@@ -43,7 +39,7 @@
   ],
   "anuncie": {
     "eyebrow": "Para proprietários",
-    "titulo": "Quer vender ou alugar o seu imóvel?",
+    "titulo": "Quer vender o seu imóvel?",
     "texto": "Cuidamos de tudo: avaliação, fotos, anúncio e atendimento aos interessados. Você acompanha cada etapa."
   }
 }

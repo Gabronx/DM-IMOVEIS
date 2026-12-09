@@ -53,7 +53,7 @@ async function Editor({ params }: Pick<PageProps<"/painel/imoveis/[id]">, "param
       <EditorImovel imovel={imovel} acao={atualizarImovel.bind(null, imovel.id)} />
 
       <div className="mt-16 flex flex-wrap items-center justify-between gap-4 pt-6 text-[0.875rem] text-graphite">
-        <p>Para tirar do site sem apagar, use a situação “Rascunho” ou “{imovel.finalidade === "aluguel" ? "Alugado" : "Vendido"}”.</p>
+        <p>Para tirar do site sem apagar, use a situação “Rascunho” ou “Vendido”.</p>
         <BotaoExcluirImovel id={imovel.id} codigo={imovel.codigo} />
       </div>
     </>

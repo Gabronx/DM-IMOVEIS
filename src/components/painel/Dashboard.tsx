@@ -9,13 +9,14 @@ import { alterarStatus, alternarDestaque, novoRascunho } from "@/app/painel/acoe
 import type { ImovelPainel, Lead, StatusImovel } from "@/lib/painel/dados";
 import CardPainel, { statusInfo, type AcaoCard } from "./CardPainel";
 
-type Filtro = "todos" | "no-site" | "rascunho" | "encerrados";
+type Filtro = "todos" | "no-site" | "reservados" | "rascunho" | "vendidos";
 
 const filtros: { id: Filtro; rotulo: string; teste: (i: ImovelPainel) => boolean }[] = [
   { id: "todos", rotulo: "Todos", teste: () => true },
   { id: "no-site", rotulo: "No site", teste: (i) => i.status === "publicado" },
+  { id: "reservados", rotulo: "Reservados", teste: (i) => i.status === "reservado" },
   { id: "rascunho", rotulo: "Rascunhos", teste: (i) => i.status === "rascunho" },
-  { id: "encerrados", rotulo: "Vendidos e alugados", teste: (i) => i.status === "vendido" || i.status === "alugado" },
+  { id: "vendidos", rotulo: "Vendidos", teste: (i) => i.status === "vendido" },
 ];
 
 const POR_LINHA = 4;
@@ -125,7 +126,9 @@ export default function Dashboard({
           const msg =
             acao.status === "publicado"
               ? `${i.codigo} está no site.`
-              : `${i.codigo} marcado como ${statusInfo[acao.status].rotulo.toLowerCase()} e retirado do site.`;
+              : acao.status === "reservado"
+                ? `${i.codigo} reservado: continua no site com o selo “Reservado”.`
+                : `${i.codigo} marcado como ${statusInfo[acao.status].rotulo.toLowerCase()} e retirado do site.`;
           setAviso({
             texto: msg,
             desfazer: () => executar({ ...i, status: acao.status }, { tipo: "status", status: anterior }),
@@ -147,7 +150,8 @@ export default function Dashboard({
   const resumo = [
     { id: "no-site" as Filtro, rotulo: "No site", valor: contagem("no-site"), nota: "imóveis publicados" },
     { id: "rascunho" as Filtro, rotulo: "Rascunhos", valor: contagem("rascunho"), nota: "ainda não aparecem" },
-    { id: "encerrados" as Filtro, rotulo: "Vendidos e alugados", valor: contagem("encerrados"), nota: "fora do site" },
+    { id: "reservados" as Filtro, rotulo: "Reservados", valor: contagem("reservados"), nota: "em negociação" },
+    { id: "vendidos" as Filtro, rotulo: "Vendidos", valor: contagem("vendidos"), nota: "fora do site" },
   ];
 
   return (
@@ -160,7 +164,7 @@ export default function Dashboard({
         </div>
 
         {/* Resumo: cada número filtra a lista abaixo */}
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:min-w-[38rem]">
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:min-w-[46rem] lg:grid-cols-5">
           {resumo.map((r) => (
             <div key={r.id} className="overflow-hidden rounded-[16px]">
               <button
@@ -178,7 +182,7 @@ export default function Dashboard({
               </button>
             </div>
           ))}
-          <div className="overflow-hidden rounded-[16px]">
+          <div className="col-span-2 overflow-hidden rounded-[16px] sm:col-span-1">
             <Link href="/painel/contatos" className="flex h-full flex-col items-start bg-white px-5 py-4 transition-colors duration-300 hover:bg-gold-soft/40">
               <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-graphite">Contatos novos</dt>
               <dd className={`mt-1 font-serif text-[1.875rem] leading-none [font-variant-numeric:lining-nums] ${naoLidos ? "text-gold" : ""}`}>

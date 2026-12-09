@@ -117,8 +117,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
 
   const semelhantes = await getSemelhantes(i);
   const url = `${empresa.siteUrl}${urlImovel(i)}`;
-  const venda = i.finalidade === "venda";
-  const listagem = venda ? "/comprar" : "/alugar";
+  const listagem = "/comprar";
   const msgWhats = `Olá! Tenho interesse no imóvel cód. ${i.codigo} — ${descricaoCurta(i)}. ${url}`;
 
   const caracteristicas = [
@@ -150,8 +149,8 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
         "@type": "Offer",
         price: i.preco ?? undefined,
         priceCurrency: "BRL",
-        availability: "https://schema.org/InStock",
-        businessFunction: venda ? "https://schema.org/Sell" : "https://schema.org/LeaseOut",
+        availability: i.reservado ? "https://schema.org/Reserved" : "https://schema.org/InStock",
+        businessFunction: "https://schema.org/Sell",
         seller: { "@type": "RealEstateAgent", name: empresa.nome, telephone: `+${empresa.whatsapp}` },
       },
       about: {
@@ -172,7 +171,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Início", item: empresa.siteUrl },
-        { "@type": "ListItem", position: 2, name: venda ? "Comprar" : "Alugar", item: `${empresa.siteUrl}${listagem}` },
+        { "@type": "ListItem", position: 2, name: "Comprar", item: `${empresa.siteUrl}${listagem}` },
         { "@type": "ListItem", position: 3, name: i.titulo, item: url },
       ],
     },
@@ -192,7 +191,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
               <li aria-hidden>/</li>
               <li>
                 <Link href={listagem} className="hover:text-ink">
-                  {venda ? "Comprar" : "Alugar"}
+                  Comprar
                 </Link>
               </li>
               <li aria-hidden>/</li>
@@ -214,8 +213,9 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
             {/* ---------- Conteúdo ---------- */}
             <div className="min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <p className="eyebrow text-gold">
-                  {i.tipo} · {venda ? "Venda" : "Locação"}
+                <p className="eyebrow flex flex-wrap items-center gap-2 text-gold">
+                  {i.tipo} · Venda
+                  {i.reservado && <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-gold-deep">Reservado</span>}
                 </p>
                 <Compartilhar titulo={i.titulo} url={url} />
               </div>
@@ -228,8 +228,13 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
 
               {/* Preço no celular (no desktop fica no card lateral) */}
               <div className="mt-6 lg:hidden">
-                <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">{venda ? "Valor de venda" : "Aluguel"}</p>
+                <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">Valor de venda</p>
                 <p className="mt-1 text-[2rem] font-medium tracking-tight">{formatarPreco(i.preco)}</p>
+                {i.reservado && (
+                  <p className="mt-2 text-[0.8125rem] leading-snug text-graphite">
+                    Este imóvel está reservado: há uma negociação em andamento. Fale com a consultora para entrar na fila ou conhecer opções parecidas.
+                  </p>
+                )}
                 <dl className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-[0.875rem] text-graphite">
                   {valores.map((v) => (
                     <div key={v.rotulo} className="flex gap-1.5">
@@ -323,8 +328,13 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
             {/* ---------- Card lateral (desktop) ---------- */}
             <aside className="hidden lg:block">
               <div className="sticky top-28 rounded-[6px] border border-line bg-white p-7 shadow-[0_24px_48px_-32px_rgba(3,3,26,0.35)]">
-                <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">{venda ? "Valor de venda" : "Aluguel"}</p>
+                <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">Valor de venda</p>
                 <p className="mt-1 text-[2.125rem] font-medium leading-tight tracking-tight">{formatarPreco(i.preco)}</p>
+                {i.reservado && (
+                  <p className="mt-2 text-[0.8125rem] leading-snug text-graphite">
+                    Este imóvel está reservado: há uma negociação em andamento. Fale com a consultora para entrar na fila ou conhecer opções parecidas.
+                  </p>
+                )}
                 <dl className="mt-5 divide-y divide-line border-y border-line text-[0.9375rem]">
                   {valores.map((v) => (
                     <div key={v.rotulo} className="flex justify-between py-3">

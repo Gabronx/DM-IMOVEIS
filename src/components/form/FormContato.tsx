@@ -16,7 +16,7 @@ import {
 } from "./Campos";
 
 const inicial: EstadoForm = { status: "inicial" };
-const assuntos = ["Quero comprar", "Quero alugar", "Quero vender ou alugar meu imóvel", "Avaliação de imóvel", "Outro assunto"];
+const assuntos = ["Quero comprar", "Quero vender meu imóvel", "Avaliação de imóvel", "Outro assunto"];
 
 export default function FormContato() {
   const [estado, acao, enviando] = useActionState(enviarContato, inicial);

@@ -9,8 +9,8 @@ const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL",
 export const statusInfo: Record<StatusImovel, { rotulo: string; ponto: string; noSite: boolean }> = {
   publicado: { rotulo: "No site", ponto: "bg-emerald-500", noSite: true },
   rascunho: { rotulo: "Rascunho", ponto: "bg-amber-500", noSite: false },
+  reservado: { rotulo: "Reservado", ponto: "bg-gold", noSite: true },
   vendido: { rotulo: "Vendido", ponto: "bg-graphite", noSite: false },
-  alugado: { rotulo: "Alugado", ponto: "bg-graphite", noSite: false },
 };
 
 export type AcaoCard = { tipo: "status"; status: StatusImovel } | { tipo: "destaque"; valor: boolean };
@@ -30,7 +30,13 @@ export default function CardPainel({
 }) {
   const info = statusInfo[i.status];
   const capa = i.fotos[0];
-  const encerrado = i.status === "vendido" || i.status === "alugado";
+  /** Próximo passo do negócio: Publicar → Reservar → Marcar vendido → Voltar ao site. */
+  const proximo: { status: StatusImovel; rotulo: string } = {
+    rascunho: { status: "publicado" as const, rotulo: "Publicar" },
+    publicado: { status: "reservado" as const, rotulo: "Reservar" },
+    reservado: { status: "vendido" as const, rotulo: "Marcar vendido" },
+    vendido: { status: "publicado" as const, rotulo: "Voltar ao site" },
+  }[i.status];
   const editar = `/painel/imoveis/${i.id}`;
 
   return (
@@ -90,25 +96,14 @@ export default function CardPainel({
             </p>
           ) : (
           <div className="grid grid-cols-2 gap-2 text-[0.8125rem]">
-            {encerrado || i.status === "rascunho" ? (
-              <button
-                type="button"
-                disabled={ocupado}
-                onClick={() => onAcao({ tipo: "status", status: "publicado" })}
-                className="rounded-full bg-white/15 py-2 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink disabled:opacity-50"
-              >
-                {encerrado ? "Voltar ao site" : "Publicar"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={ocupado}
-                onClick={() => onAcao({ tipo: "status", status: i.finalidade === "aluguel" ? "alugado" : "vendido" })}
-                className="rounded-full bg-white/15 py-2 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink disabled:opacity-50"
-              >
-                {i.finalidade === "aluguel" ? "Marcar alugado" : "Marcar vendido"}
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => onAcao({ tipo: "status", status: proximo.status })}
+              className="rounded-full bg-white/15 py-2 text-white backdrop-blur-md transition-colors hover:bg-white hover:text-ink disabled:opacity-50"
+            >
+              {proximo.rotulo}
+            </button>
             <button
               type="button"
               disabled={ocupado}

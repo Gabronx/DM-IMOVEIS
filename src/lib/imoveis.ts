@@ -2,7 +2,7 @@
  * Camada de dados dos imóveis.
  *
  * Fonte: banco do Supabase (tabelas `imoveis` e `fotos`), alimentado pelo painel (/painel).
- * O site só mostra imóveis com status "publicado". A leitura fica em cache e é
+ * O site mostra imóveis "publicado" e "reservado" (este com o selo Reservado). A leitura fica em cache e é
  * renovada na hora em que a consultora salva algo no painel (tag "imoveis").
  *
  * Sem o Supabase configurado (ex.: desenvolvimento sem .env.local), usa a cópia
@@ -16,13 +16,16 @@ import { supabasePublico } from "./supabase/publico";
 import { supabaseConfigurado, urlFoto } from "./supabase/config";
 import { categoriaDoTipo, slugificar } from "./slug";
 
-export type Finalidade = "venda" | "aluguel";
+/** A DM só trabalha com venda (não aluga imóveis). */
+export type Finalidade = "venda";
 
 export type Imovel = {
   codigo: string;
   slug: string;
   titulo: string;
   finalidade: Finalidade;
+  /** Em fechamento de negócio: continua no site com o selo "Reservado". */
+  reservado: boolean;
   categoria: string;
   tipo: string;
   descricao: string[];
@@ -40,7 +43,7 @@ export type Imovel = {
   preco: number | null;
   condominio: number | null;
   iptu: number | null;
-  /** Coordenadas; sem elas o mapa mostra o bairro. */
+  /** Coordenadas APROXIMADAS (~150 m); sem elas o mapa mostra o bairro. */
   lat: number | null;
   lng: number | null;
   bairro: string;
@@ -64,6 +67,7 @@ const num = (v: unknown) => (v == null || v === "" ? null : Number(v));
 type LinhaBanco = {
   codigo: string;
   slug: string;
+  status: "publicado" | "reservado";
   finalidade: Finalidade;
   tipo: string;
   titulo: string;
@@ -82,8 +86,8 @@ type LinhaBanco = {
   area_total: number | string | null;
   andar: string | null;
   comodidades: string[];
-  latitude: number | null;
-  longitude: number | null;
+  lat_aprox: number | null;
+  lng_aprox: number | null;
   destaque: boolean;
   ordem_destaque: number | null;
   atualizado_em: string;
@@ -98,9 +102,9 @@ async function doBanco(): Promise<Imovel[]> {
   const { data, error } = await supabasePublico()
     .from("imoveis")
     .select(
-      "codigo, slug, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
+      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, comodidades, lat_aprox, lng_aprox, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
     )
-    .eq("status", "publicado")
+    .in("status", ["publicado", "reservado"])
     .order("criado_em", { ascending: false });
   if (error) throw new Error(`Supabase: ${error.message}`);
 
@@ -112,6 +116,7 @@ async function doBanco(): Promise<Imovel[]> {
         slug: e.slug,
         titulo: e.titulo,
         finalidade: e.finalidade,
+        reservado: e.status === "reservado",
         categoria: categoriaDoTipo(e.tipo),
         tipo: e.tipo,
         descricao: paragrafos(e.descricao),
@@ -128,8 +133,8 @@ async function doBanco(): Promise<Imovel[]> {
         preco: num(e.preco),
         condominio: num(e.condominio),
         iptu: num(e.iptu),
-        lat: e.latitude,
-        lng: e.longitude,
+        lat: e.lat_aprox,
+        lng: e.lng_aprox,
         bairro: e.bairro,
         cidade: e.cidade,
         uf: e.uf,
@@ -143,8 +148,9 @@ async function doBanco(): Promise<Imovel[]> {
 
 /** Reserva para desenvolvimento sem Supabase: carteira antiga (JSON). */
 function daCopiaLocal(): Imovel[] {
-  return (dados as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque">[]).map((i, n) => ({
+  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado">[]).map((i, n) => ({
     ...i,
+    reservado: false,
     legendas: i.fotos.map(() => null),
     destaque: n < 6,
     ordemDestaque: n,

@@ -26,14 +26,12 @@ export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<Est
     telefone,
     consentimento,
     tipo: texto(dados, "tipo"),
-    finalidade: texto(dados, "finalidade"),
     bairro: texto(dados, "bairro"),
     cidade: texto(dados, "cidade") || "Curitiba",
     endereco: texto(dados, "endereco"),
     observacoes: texto(dados, "observacoes", 2000),
   };
   if (!valores.tipo) erros.tipo = "Escolha o tipo de imóvel.";
-  if (!valores.finalidade) erros.finalidade = "Escolha a finalidade.";
   if (!valores.bairro) erros.bairro = "Informe o bairro.";
   if (Object.keys(erros).length) return { status: "erro", erros, valores };
   const spam = verificarSpam(dados);
@@ -50,7 +48,6 @@ export async function enviarAnuncio(_: EstadoForm, dados: FormData): Promise<Est
       mensagem: valores.observacoes || undefined,
       extras: {
         "Tipo de imóvel": valores.tipo,
-        Finalidade: valores.finalidade,
         Bairro: valores.bairro,
         Cidade: valores.cidade,
         ...(valores.endereco ? { Endereço: valores.endereco } : {}),

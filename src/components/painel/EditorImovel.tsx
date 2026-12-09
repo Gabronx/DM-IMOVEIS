@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
-import type { EstadoImovel } from "@/app/painel/acoes";
+import { buscarCep, type EstadoImovel } from "@/app/painel/acoes";
 import type { ImovelPainel, StatusImovel } from "@/lib/painel/dados";
 import { IconArea, IconBanheiro, IconQuarto, IconSuite, IconVaga } from "@/components/ui/Icons";
 import comodidades from "@/data/comodidades.json";
@@ -41,18 +41,57 @@ export default function EditorImovel({
   acao: (estado: EstadoImovel, dados: FormData) => Promise<EstadoImovel>;
 }) {
   const [estado, enviar, salvando] = useActionState(acao, {});
-  const [finalidade, setFinalidade] = useState(i.finalidade);
   const [status, setStatus] = useState<StatusImovel>(i.status);
   const [sujo, setSujo] = useState(false);
   const e = estado.erros ?? {};
-  const venda = finalidade === "venda";
-  const encerrado: StatusImovel = venda ? "vendido" : "alugado";
+
+  // Endereço e coordenadas controlados: o CEP preenche os campos e o salvamento devolve as coordenadas achadas.
+  const [end, setEnd] = useState({
+    cep: i.cep ?? "",
+    logradouro: i.logradouro ?? "",
+    numero: i.numero ?? "",
+    bairro: i.bairro,
+    cidade: i.cidade,
+    uf: i.uf,
+  });
+  const [coord, setCoord] = useState({ lat: txt(i.latitude), lng: txt(i.longitude) });
+  const [cepInfo, setCepInfo] = useState<{ texto: string; erro?: boolean } | null>(null);
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const campoEnd = (k: keyof typeof end) => ({
+    name: k,
+    value: end[k],
+    onChange: (ev: { target: { value: string } }) => setEnd((v) => ({ ...v, [k]: ev.target.value })),
+  });
+
+  async function aoMudarCep(valor: string) {
+    const digitos = valor.replace(/\D/g, "").slice(0, 8);
+    const formatado = digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+    setEnd((v) => ({ ...v, cep: formatado }));
+    setCepInfo(null);
+    if (digitos.length !== 8) return;
+    setBuscandoCep(true);
+    const r = await buscarCep(digitos);
+    setBuscandoCep(false);
+    if (!r.endereco) return setCepInfo({ texto: r.erro ?? "CEP não encontrado.", erro: true });
+    const a = r.endereco;
+    // Só troca o que o CEP trouxe: CEP geral da cidade vem sem rua e não apaga a que já está escrita.
+    setEnd((v) => ({
+      ...v,
+      logradouro: a.logradouro || v.logradouro,
+      bairro: a.bairro || v.bairro,
+      cidade: a.cidade || v.cidade,
+      uf: a.uf || v.uf,
+    }));
+    setSujo(true);
+    setCepInfo({ texto: a.logradouro ? "Endereço preenchido. Confira e informe o número." : "CEP da cidade: escreva a rua." });
+  }
 
   // Depois de salvar com sucesso, a página deixa de estar "com alterações"
   const [ultimoEstado, setUltimoEstado] = useState(estado);
   if (estado !== ultimoEstado) {
     setUltimoEstado(estado);
     if (estado.salvo) setSujo(false);
+    if (estado.coordenadas) setCoord({ lat: String(estado.coordenadas[0]), lng: String(estado.coordenadas[1]) });
   }
 
   // Avisa antes de sair da página com alterações não salvas
@@ -75,7 +114,8 @@ export default function EditorImovel({
   const opcoesStatus: { valor: StatusImovel; rotulo: string; nota: string }[] = [
     { valor: "rascunho", rotulo: "Rascunho", nota: "Só você vê" },
     { valor: "publicado", rotulo: "No site", nota: "Visível para todos" },
-    { valor: encerrado, rotulo: venda ? "Vendido" : "Alugado", nota: "Sai do site" },
+    { valor: "reservado", rotulo: "Reservado", nota: "Em negociação: fica no site com o selo “Reservado”" },
+    { valor: "vendido", rotulo: "Vendido", nota: "Sai do site" },
   ];
 
   const botaoSalvar = (extra = "") => (
@@ -84,7 +124,11 @@ export default function EditorImovel({
       disabled={salvando}
       className={`rounded-full bg-ink px-6 py-3.5 text-[0.9375rem] font-medium text-white transition-colors hover:bg-gold disabled:opacity-60 ${extra}`}
     >
-      {salvando ? "Salvando…" : status === "publicado" && i.status !== "publicado" ? "Salvar e publicar" : "Salvar alterações"}
+      {salvando
+        ? "Salvando…"
+        : status === "publicado" && i.status !== "publicado" && i.status !== "reservado"
+          ? "Salvar e publicar"
+          : "Salvar alterações"}
     </button>
   );
 
@@ -94,6 +138,8 @@ export default function EditorImovel({
     <span className="text-red-700">Confira os campos marcados em vermelho.</span>
   ) : sujo ? (
     <span className="text-graphite">Alterações não salvas</span>
+  ) : estado.salvo && estado.aviso ? (
+    <span className="text-amber-700">{estado.aviso}</span>
   ) : estado.salvo ? (
     <span className="text-emerald-700">Salvo! O site já foi atualizado.</span>
   ) : null;
@@ -119,19 +165,7 @@ export default function EditorImovel({
               <option key={t}>{t}</option>
             ))}
           </select>
-          <span className="eyebrow text-gold" aria-hidden>
-            ·
-          </span>
-          <select
-            name="finalidade"
-            value={finalidade}
-            onChange={(ev) => setFinalidade(ev.target.value as "venda" | "aluguel")}
-            aria-label="Finalidade"
-            className={`eyebrow w-auto cursor-pointer px-1 py-0.5 text-gold ${editavel}`}
-          >
-            <option value="venda">Venda</option>
-            <option value="aluguel">Locação</option>
-          </select>
+          <span className="eyebrow text-gold">· Venda</span>
         </div>
 
         <textarea
@@ -147,14 +181,46 @@ export default function EditorImovel({
         <Erro msg={e.titulo} />
 
         <div className="mt-2 flex flex-wrap items-center gap-1 text-[1rem] text-graphite">
-          <input name="bairro" defaultValue={i.bairro} placeholder="Bairro" aria-label="Bairro" aria-invalid={Boolean(e.bairro)} className={`w-40 px-1.5 py-0.5 ${editavel}`} />
+          <input {...campoEnd("bairro")} placeholder="Bairro" aria-label="Bairro" aria-invalid={Boolean(e.bairro)} className={`w-40 px-1.5 py-0.5 ${editavel}`} />
           <span>,</span>
-          <input name="cidade" defaultValue={i.cidade} placeholder="Cidade" aria-label="Cidade" className={`w-36 px-1.5 py-0.5 ${editavel}`} />
+          <input {...campoEnd("cidade")} placeholder="Cidade" aria-label="Cidade" className={`w-36 px-1.5 py-0.5 ${editavel}`} />
           <span>/</span>
-          <input name="uf" defaultValue={i.uf} maxLength={2} aria-label="Estado (UF)" className={`w-12 px-1.5 py-0.5 uppercase ${editavel}`} />
+          <input {...campoEnd("uf")} maxLength={2} aria-label="Estado (UF)" className={`w-12 px-1.5 py-0.5 uppercase ${editavel}`} />
           <span className="px-1.5">· Cód. {i.codigo}</span>
         </div>
         <Erro msg={e.bairro} />
+
+        {/* Endereço completo: só no painel (o site mostra bairro e mapa aproximado) */}
+        <div className="mt-4 rounded-[12px] bg-white/70 px-3 py-3">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+            <label className="text-[0.75rem] text-graphite">
+              CEP
+              <input
+                name="cep"
+                value={end.cep}
+                onChange={(ev) => aoMudarCep(ev.target.value)}
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="00000-000"
+                aria-describedby="cep-info"
+                className={`mt-0.5 block w-28 bg-white px-2 py-1.5 text-[1rem] text-ink ${editavel}`}
+              />
+            </label>
+            <label className="min-w-48 flex-1 text-[0.75rem] text-graphite">
+              Rua
+              <input {...campoEnd("logradouro")} maxLength={160} placeholder="Rua, avenida…" className={`mt-0.5 block bg-white px-2 py-1.5 text-[1rem] text-ink ${editavel}`} />
+            </label>
+            <label className="text-[0.75rem] text-graphite">
+              Número
+              <input {...campoEnd("numero")} maxLength={20} placeholder="—" className={`mt-0.5 block w-20 bg-white px-2 py-1.5 text-[1rem] text-ink ${editavel}`} />
+            </label>
+          </div>
+          <p id="cep-info" role="status" aria-live="polite" className={`mt-2 text-[0.75rem] ${cepInfo?.erro ? "text-red-700" : "text-graphite"}`}>
+            {buscandoCep
+              ? "Buscando o CEP…"
+              : (cepInfo?.texto ?? "Digite o CEP para preencher rua, bairro e cidade. Rua e número não aparecem no site.")}
+          </p>
+        </div>
 
         {/* Características: mesmos ícones e números do site */}
         <section aria-label="Características" className="mt-10 rounded-[16px] bg-white px-6 py-7 md:px-8">
@@ -204,26 +270,38 @@ export default function EditorImovel({
 
         <Secao
           titulo="Localização"
-          dica="Opcional. No Google Maps, clique com o botão direito no local e copie os dois números. Sem eles, o mapa mostra o bairro."
+          dica="Ao salvar, o mapa do site é marcado sozinho pelo endereço acima, de forma aproximada (cerca de 150 m). Sem rua, o mapa mostra o bairro."
         >
-          <div className="flex flex-wrap gap-6">
-            <label className="text-[0.8125rem] text-graphite">
-              Latitude
-              <input name="latitude" inputMode="decimal" defaultValue={txt(i.latitude)} placeholder="-25.4372" className={`mt-1 block w-44 px-2 py-1.5 text-[1rem] text-ink ${editavel} bg-white`} />
-            </label>
-            <label className="text-[0.8125rem] text-graphite">
-              Longitude
-              <input name="longitude" inputMode="decimal" defaultValue={txt(i.longitude)} placeholder="-49.2700" className={`mt-1 block w-44 px-2 py-1.5 text-[1rem] text-ink ${editavel} bg-white`} />
-            </label>
-            <a
-              href={`https://www.google.com/maps/search/${encodeURIComponent(`${i.bairro || ""} ${i.cidade} ${i.uf}`.trim())}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="link-underline self-end pb-2 text-[0.875rem]"
-            >
-              Abrir o Google Maps ↗
-            </a>
-          </div>
+          <details className="group rounded-[12px] bg-white/70 px-4 py-3">
+            <summary className="cursor-pointer text-[0.875rem] text-graphite marker:text-gold">
+              Ajuste fino {coord.lat && coord.lng ? "· mapa marcado" : "· ainda sem ponto no mapa"}
+            </summary>
+            <p className="mt-2 text-[0.8125rem] text-graphite">
+              Só se o mapa ficar no lugar errado: no Google Maps, clique com o botão direito no local e copie os dois números.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-6">
+              <label className="text-[0.8125rem] text-graphite">
+                Latitude
+                <input name="latitude" inputMode="decimal" value={coord.lat} onChange={(ev) => setCoord((c) => ({ ...c, lat: ev.target.value }))} placeholder="-25.4372" className={`mt-1 block w-44 px-2 py-1.5 text-[1rem] text-ink ${editavel} bg-white`} />
+              </label>
+              <label className="text-[0.8125rem] text-graphite">
+                Longitude
+                <input name="longitude" inputMode="decimal" value={coord.lng} onChange={(ev) => setCoord((c) => ({ ...c, lng: ev.target.value }))} placeholder="-49.2700" className={`mt-1 block w-44 px-2 py-1.5 text-[1rem] text-ink ${editavel} bg-white`} />
+              </label>
+              <a
+                href={
+                  coord.lat && coord.lng
+                    ? `https://www.google.com/maps/search/?api=1&query=${coord.lat},${coord.lng}`
+                    : `https://www.google.com/maps/search/${encodeURIComponent(`${end.logradouro} ${end.numero} ${end.bairro} ${end.cidade} ${end.uf}`.trim())}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline self-end pb-2 text-[0.875rem]"
+              >
+                Conferir no Google Maps ↗
+              </a>
+            </div>
+          </details>
         </Secao>
       </div>
 
@@ -231,7 +309,7 @@ export default function EditorImovel({
       <aside className="lg:order-none">
         <div className="space-y-5 lg:sticky lg:top-24">
           <div className="rounded-[16px] bg-white p-7">
-            <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">{venda ? "Valor de venda" : "Aluguel"}</p>
+            <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">Valor de venda</p>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-[1.5rem] font-medium text-graphite">R$</span>
               <input
@@ -239,7 +317,7 @@ export default function EditorImovel({
                 inputMode="decimal"
                 defaultValue={moeda(i.preco)}
                 placeholder="Consulte"
-                aria-label={venda ? "Valor de venda" : "Valor do aluguel"}
+                aria-label="Valor de venda"
                 className={`min-w-0 flex-1 px-1 text-[2.125rem] font-medium leading-tight tracking-tight ${editavel}`}
               />
             </div>
@@ -276,7 +354,7 @@ export default function EditorImovel({
           <fieldset className="rounded-[16px] bg-white p-5">
             <legend className="sr-only">Situação no site</legend>
             <p className="text-[0.75rem] uppercase tracking-[0.12em] text-graphite">Situação</p>
-            <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-mist p-1">
+            <div className="mt-3 grid grid-cols-4 gap-1 rounded-full bg-mist p-1">
               {opcoesStatus.map((o) => (
                 <label key={o.valor} className="cursor-pointer">
                   <input
@@ -287,7 +365,7 @@ export default function EditorImovel({
                     onChange={() => setStatus(o.valor)}
                     className="peer sr-only"
                   />
-                  <span className="block rounded-full py-2 text-center text-[0.8125rem] text-graphite transition-colors peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-gold">
+                  <span className="block rounded-full py-2 text-center text-[0.75rem] text-graphite transition-colors peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-gold">
                     {o.rotulo}
                   </span>
                 </label>
@@ -315,7 +393,7 @@ export default function EditorImovel({
             </div>
           </fieldset>
 
-          {i.status === "publicado" && (
+          {(i.status === "publicado" || i.status === "reservado") && (
             <Link href={`/imovel/${i.slug}`} target="_blank" className="hidden text-center text-[0.875rem] underline underline-offset-4 lg:block">
               Ver como está no site ↗
             </Link>

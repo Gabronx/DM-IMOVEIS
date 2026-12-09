@@ -10,10 +10,10 @@ Documento autoritativo das decisões técnicas do site e do painel da DM. Os com
 |---|---|
 | **Visitante** (comprador/locatário) | Busca imóveis, filtra, vê a página do imóvel, chama no WhatsApp ou envia formulário de interesse |
 | **Proprietário** | Usa "Anuncie seu imóvel" para pedir que a DM anuncie o imóvel dele |
-| **Consultora** (Deborah, dona) | Entra no painel, cadastra/edita imóveis e fotos, publica, marca vendido/alugado, responde contatos |
+| **Consultora** (Deborah, dona) | Entra no painel, cadastra/edita imóveis e fotos, publica, marca reservado/vendido, responde contatos |
 | **Desenvolvedor** | Mantém textos fixos (Keystatic, só local), dados da empresa e da equipe no código |
 
-Fluxo principal do visitante: home → busca/listagem (`/comprar`, `/alugar`) → `/imovel/[slug]` →
+Fluxo principal do visitante: home → busca/listagem (`/comprar`; a DM não aluga, `/alugar` redireciona) → `/imovel/[slug]` →
 WhatsApp ou formulário → lead gravado no Supabase → aparece em `/painel/contatos`.
 
 Fluxo principal da consultora: `/painel/entrar` → `/painel` (resumo, "+", cards com ações rápidas) →
@@ -34,7 +34,7 @@ Fluxo principal da consultora: `/painel/entrar` → `/painel` (resumo, "+", card
 
 ```
 src/
-  app/(site)/        páginas públicas (home, comprar, alugar, imovel/[slug], sobre, anuncie, contato, termos, privacidade)
+  app/(site)/        páginas públicas (home, comprar, imovel/[slug], sobre, anuncie, contato, termos, privacidade)
   app/painel/        painel da consultora (entrar, início, imoveis/[id], contatos) + acoes.ts (server actions)
   app/acoes.ts       server actions públicas (formulários → leads)
   components/        por área: busca, form, home, imovel, layout, listagem, motion, painel, ui
@@ -57,7 +57,7 @@ Regras:
 
 | Tabela | Uso |
 |---|---|
-| `imoveis` | código `DMxxx`, slug, `status` (rascunho/publicado/vendido/alugado), finalidade, tipo, título, descrição, preço, condomínio, IPTU, bairro/cidade/UF, quartos, suítes, banheiros, vagas, áreas, andar, comodidades, lat/lng, destaque |
+| `imoveis` | código `DMxxx`, slug, `status` (rascunho/publicado/reservado/vendido), finalidade (só venda), tipo, título, descrição, preço, condomínio, IPTU, bairro/cidade/UF, quartos, suítes, banheiros, vagas, áreas, andar, comodidades, CEP/rua/número (só no painel), lat/lng exatas (só no painel) e `lat_aprox`/`lng_aprox` (~150 m, públicas), destaque |
 | `fotos` | `imovel_id` (cascade), caminho no bucket, legenda, ordem |
 | `leads` | origem, nome, e-mail, telefone, mensagem, `imovel_codigo`, extras, lido |
 
@@ -142,7 +142,7 @@ S1–S4 bloqueiam qualquer deploy.
 2. Formulário de interesse/contato/anuncie → lead aparece em `/painel/contatos` como "Novo".
 3. Login no painel (certo e errado) → início do painel carrega.
 4. "+" → rascunho criado → fotos enviadas → campos preenchidos → "No site" → imóvel aparece no site.
-5. Marcar vendido/alugado no card → some do site; "Voltar ao site" → reaparece.
+5. Card: Publicar → Reservar (fica no site com selo) → Marcar vendido (some do site) → "Voltar ao site" (reaparece).
 6. Destaque ligado → aparece nos destaques da home.
-7. Rascunho/vendido nunca aparece em `/comprar`, `/alugar` nem na URL direta para anônimo.
+7. Rascunho/vendido nunca aparece em `/comprar` nem na URL direta para anônimo.
 8. Excluir imóvel → fotos removidas do Storage.

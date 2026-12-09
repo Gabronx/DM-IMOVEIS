@@ -12,7 +12,7 @@ import { getAnuncie } from "@/lib/conteudo";
 export const metadata: Metadata = {
   title: "Anuncie seu imóvel",
   description:
-    "Venda ou alugue seu imóvel em Curitiba com a DM Consultoria Patrimonial: avaliação, apresentação, visitas e negociação com acompanhamento próximo.",
+    "Venda seu imóvel em Curitiba com a DM Consultoria Patrimonial: avaliação, apresentação, visitas e negociação com acompanhamento próximo.",
   alternates: { canonical: "/anuncie" },
 };
 

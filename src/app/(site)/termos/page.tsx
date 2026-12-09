@@ -22,7 +22,7 @@ export default function Termos() {
       <p>
         As informações, valores, metragens e fotos dos imóveis são fornecidas por proprietários e parceiros e têm caráter
         informativo. Elas podem mudar sem aviso prévio e devem ser confirmadas com a consultora antes de qualquer decisão.
-        A disponibilidade dos imóveis está sujeita a venda ou locação prévia.
+        A disponibilidade dos imóveis está sujeita a venda prévia.
       </p>
       <p>
         A localização exibida no mapa é aproximada. O endereço exato é informado no agendamento da visita.
