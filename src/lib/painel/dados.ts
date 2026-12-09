@@ -42,6 +42,7 @@ export type ImovelPainel = {
   andar: string | null;
   face_solar: "norte" | "sul" | "leste" | "oeste" | null;
   aceita_permuta: boolean;
+  exclusivo: boolean;
   comodidades: string[];
   latitude: number | null;
   longitude: number | null;

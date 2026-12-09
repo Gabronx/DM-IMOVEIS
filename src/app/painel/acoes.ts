@@ -110,6 +110,7 @@ function lerCampos(d: FormData) {
     andar: texto(d, "andar") || null,
     face_solar: (["norte", "sul", "leste", "oeste"] as const).find((f) => f === texto(d, "face_solar")) ?? null,
     aceita_permuta: d.get("aceita_permuta") === "on",
+    exclusivo: d.get("exclusivo") === "on",
     comodidades: d.getAll("comodidades").map(String),
     latitude: coordenada(d, "latitude"),
     longitude: coordenada(d, "longitude"),

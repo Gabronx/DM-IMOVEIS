@@ -40,6 +40,8 @@ export type Imovel = {
   faceSolar: FaceSolar | null;
   /** Selo "Estuda permuta" (marcado no painel). */
   aceitaPermuta: boolean;
+  /** Faixa "Exclusivo" no pé da foto do card. */
+  exclusivo: boolean;
   comodidades: string[];
   fotos: string[];
   /** Legenda de cada foto (mesma ordem de `fotos`), usada no texto alternativo. */
@@ -96,6 +98,7 @@ type LinhaBanco = {
   andar: string | null;
   face_solar: FaceSolar | null;
   aceita_permuta: boolean;
+  exclusivo: boolean;
   comodidades: string[];
   cep: string | null;
   logradouro: string | null;
@@ -116,7 +119,7 @@ async function doBanco(): Promise<Imovel[]> {
   const { data, error } = await supabasePublico()
     .from("imoveis")
     .select(
-      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, face_solar, aceita_permuta, comodidades, cep, logradouro, numero, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
+      "codigo, slug, status, finalidade, tipo, titulo, descricao, preco, condominio, iptu, bairro, cidade, uf, quartos, suites, banheiros, vagas, area_util, area_total, andar, face_solar, aceita_permuta, exclusivo, comodidades, cep, logradouro, numero, latitude, longitude, destaque, ordem_destaque, atualizado_em, fotos(caminho, legenda, ordem)",
     )
     .in("status", ["publicado", "reservado"])
     .order("criado_em", { ascending: false });
@@ -141,6 +144,7 @@ async function doBanco(): Promise<Imovel[]> {
         andar: e.andar || null,
         faceSolar: e.face_solar,
         aceitaPermuta: e.aceita_permuta,
+        exclusivo: e.exclusivo,
         comodidades: e.comodidades ?? [],
         fotos: fotos.map((f) => urlFoto(f.caminho)),
         legendas: fotos.map((f) => f.legenda || null),
@@ -166,11 +170,12 @@ async function doBanco(): Promise<Imovel[]> {
 
 /** Reserva para desenvolvimento sem Supabase: carteira antiga (JSON). */
 function daCopiaLocal(): Imovel[] {
-  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado" | "endereco" | "cep" | "faceSolar" | "aceitaPermuta">[]).map((i, n) => ({
+  return (dados as unknown as Omit<Imovel, "legendas" | "destaque" | "ordemDestaque" | "reservado" | "endereco" | "cep" | "faceSolar" | "aceitaPermuta" | "exclusivo">[]).map((i, n) => ({
     ...i,
     reservado: false,
     faceSolar: null,
     aceitaPermuta: false,
+    exclusivo: false,
     endereco: null,
     cep: null,
     legendas: i.fotos.map(() => null),

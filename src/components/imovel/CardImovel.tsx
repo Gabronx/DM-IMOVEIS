@@ -3,6 +3,8 @@ import Link from "next/link";
 import Caracteristicas from "./Caracteristicas";
 import { formatarPreco, localImovel, urlImovel, type Imovel } from "@/lib/imoveis";
 
+const selo = "rounded-full px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em]";
+
 export default function CardImovel({
   imovel,
   prioridade = false,
@@ -27,19 +29,17 @@ export default function CardImovel({
           {...(prioridade ? { loading: "eager", fetchPriority: "high" } : {})}
           className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.045]"
         />
-        <span className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-          <span className="rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
-            {imovel.tipo}
-          </span>
-          {imovel.aceitaPermuta && (
-            <span className="rounded-full bg-paper/90 px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-gold-deep backdrop-blur-sm">
-              Estuda permuta
-            </span>
-          )}
-        </span>
-        {imovel.reservado && (
-          <span className="absolute right-3 top-3 rounded-full bg-gold-deep px-3 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-white">
-            Reservado
+        {/* Selos: tipo e Reservado em cima; Estuda permuta embaixo à direita; Exclusivo é a faixa no pé da foto */}
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
+          <span className={`${selo} min-w-0 truncate bg-paper/90 text-ink backdrop-blur-sm`}>{imovel.tipo}</span>
+          {imovel.reservado && <span className={`${selo} shrink-0 bg-gold text-white`}>Reservado</span>}
+        </div>
+        {imovel.aceitaPermuta && (
+          <span className={`${selo} absolute right-3 bg-[#c2b293] text-white ${imovel.exclusivo ? "bottom-10" : "bottom-3"}`}>Estuda permuta</span>
+        )}
+        {imovel.exclusivo && (
+          <span className="absolute inset-x-0 bottom-0 bg-black py-1.5 text-center text-[0.6875rem] font-medium uppercase leading-4 tracking-[0.14em] text-white">
+            Exclusivo
           </span>
         )}
       </div>

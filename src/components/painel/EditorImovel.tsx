@@ -449,6 +449,12 @@ export default function EditorImovel({
               Selo “Estuda permuta”
             </label>
 
+            <label className="mt-4 flex cursor-pointer items-center gap-3 text-[0.9375rem]">
+              <input type="checkbox" name="exclusivo" defaultChecked={i.exclusivo} className="peer sr-only" />
+              <span className="relative h-6 w-11 rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-gold peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-gold" />
+              Selo “Exclusivo”
+            </label>
+
             <div className="mt-5 hidden flex-col gap-2 lg:flex">
               {botaoSalvar("w-full")}
               <p role="status" aria-live="polite" className="min-h-5 text-center text-[0.8125rem]">
