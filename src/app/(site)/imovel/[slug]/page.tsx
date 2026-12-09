@@ -222,7 +222,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
                   {/* Mesmas cores dos selos do card */}
                   {i.exclusivo && <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white bg-black">Exclusivo</span>}
                   {i.reservado && <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white bg-gold">Reservado</span>}
-                  {i.aceitaPermuta && <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white bg-[#c2b293]">Estuda permuta</span>}
+                  {i.aceitaPermuta && <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-white bg-[#b5965a]">Estuda permuta</span>}
                 </p>
                 <Compartilhar titulo={i.titulo} url={url} />
               </div>

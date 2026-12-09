@@ -35,7 +35,7 @@ export default function CardImovel({
           {imovel.reservado && <span className={`${selo} shrink-0 bg-gold text-white`}>Reservado</span>}
         </div>
         {imovel.aceitaPermuta && (
-          <span className={`${selo} absolute right-3 bg-[#c2b293] text-white ${imovel.exclusivo ? "bottom-10" : "bottom-3"}`}>Estuda permuta</span>
+          <span className={`${selo} absolute right-3 bg-[#b5965a] text-white ${imovel.exclusivo ? "bottom-10" : "bottom-3"}`}>Estuda permuta</span>
         )}
         {imovel.exclusivo && (
           <span className="absolute inset-x-0 bottom-0 bg-black py-1.5 text-center text-[0.6875rem] font-medium uppercase leading-4 tracking-[0.14em] text-white">

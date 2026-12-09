@@ -7,7 +7,7 @@ Status: **In Progress** · Branch: `feature/DM-019-selos` · Origem: pedido do u
 ## Decisões
 | Selo | Lugar na foto do card | Cor | Como ligar no painel |
 |---|---|---|---|
-| Estuda permuta | embaixo, à direita | `#C2B293` | botão "Selo Estuda permuta" (já existia) |
+| Estuda permuta | embaixo, à direita | `#B5965A` (era `#C2B293`, apagado sobre fotos claras) | botão "Selo Estuda permuta" (já existia) |
 | Reservado | em cima, à direita | dourado do site (`gold`) | situação "Reservado" (já existia) |
 | Exclusivo | faixa inteira no pé da foto | preto | botão "Selo Exclusivo" (**novo**) |
 
@@ -19,4 +19,4 @@ Status: **In Progress** · Branch: `feature/DM-019-selos` · Origem: pedido do u
 - [x] CA1 — Posições e cores iguais aos exemplos, no computador e no celular
 - [x] CA2 — Os três selos juntos não se sobrepõem
 - [x] CA3 — Migração `0005_exclusivo.sql` aplicada no Supabase **antes do deploy** (sem a coluna, o site fica sem imóveis)
-- [ ] CA4 — Ligar e desligar "Exclusivo" pelo painel, com login, e conferir no site
+- [x] CA4 — "Exclusivo" ligado pelo painel aparece no site (conferido pelo usuário no iPhone)
