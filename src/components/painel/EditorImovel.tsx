@@ -9,7 +9,7 @@ import comodidades from "@/data/comodidades.json";
 import AvisoPainel from "./AvisoPainel";
 import CampoMoeda from "./CampoMoeda";
 
-const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Terreno", "Comercial"];
+const tipos = ["Apartamento", "Casa", "Sobrado", "Cobertura", "Casa em condomínio", "Chácara", "Terreno", "Comercial"];
 
 /**
  * Campos "invisíveis": parecem o texto do site e só mostram a borda ao passar o mouse ou editar.

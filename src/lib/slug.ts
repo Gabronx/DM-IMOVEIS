@@ -16,5 +16,5 @@ export function slugImovel(i: { tipo: string; quartos: number | null; bairro: st
 
 /** Categoria usada nos filtros (Casa × Apartamento). */
 export function categoriaDoTipo(tipo: string) {
-  return ["Casa", "Sobrado", "Casa em condomínio"].includes(tipo) ? "Casa" : tipo === "Terreno" || tipo === "Comercial" ? tipo : "Apartamento";
+  return ["Casa", "Sobrado", "Casa em condomínio", "Chácara"].includes(tipo) ? "Casa" : tipo === "Terreno" || tipo === "Comercial" ? tipo : "Apartamento";
 }
