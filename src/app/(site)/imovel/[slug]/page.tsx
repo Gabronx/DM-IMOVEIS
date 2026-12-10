@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Galeria from "@/components/imovel/Galeria";
 import FormInteresse from "@/components/imovel/FormInteresse";
+import FormMensagemRapida from "@/components/imovel/FormMensagemRapida";
 import Compartilhar from "@/components/imovel/Compartilhar";
 import MapaLocalizacao from "@/components/imovel/MapaLocalizacao";
 import CardImovel from "@/components/imovel/CardImovel";
@@ -211,7 +212,41 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
             </ol>
           </nav>
 
-          <Galeria fotos={i.fotos} legendas={i.legendas} descricao={descricaoCurta(i)} />
+          <Galeria
+            fotos={i.fotos}
+            legendas={i.legendas}
+            descricao={descricaoCurta(i)}
+            preco={formatarPreco(i.preco)}
+            contato={
+              <div className="rounded-[6px] border border-line bg-white shadow-[0_24px_48px_-32px_rgba(3,3,26,0.35)]">
+                <p className="flex items-center gap-3 border-b border-line px-6 py-4 text-[0.8125rem] text-graphite">
+                  <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-gold-soft">
+                    <Image src={empresa.avatarConsultora} alt="" fill sizes="44px" className="object-cover" />
+                  </span>
+                  <span>
+                    <span className="block text-[0.9375rem] text-ink">{empresa.consultora}</span>
+                    {empresa.creci}
+                  </span>
+                </p>
+                <div className="px-6 pt-5 pb-6">
+                  <p className="mb-4 font-serif text-[1.375rem] leading-tight">Fale com a consultora</p>
+                  <FormMensagemRapida codigo={i.codigo} />
+                  <p className="my-3 flex items-center gap-3 text-[0.8125rem] text-graphite before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+                    ou
+                  </p>
+                  <a
+                    href={linkWhatsApp(msgWhats)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-full border border-ink/20 py-3 text-[0.9375rem] transition-colors hover:border-ink"
+                  >
+                    <IconWhatsApp className="size-5" />
+                    Conversar no WhatsApp
+                  </a>
+                </div>
+              </div>
+            }
+          />
 
           <div className="mt-8 grid gap-12 md:mt-12 lg:grid-cols-[1fr_22rem] lg:gap-16 xl:grid-cols-[1fr_24rem]">
             {/* ---------- Conteúdo ---------- */}

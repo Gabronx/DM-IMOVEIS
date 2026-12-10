@@ -108,16 +108,31 @@ export function useAntispam(acao: (dados: FormData) => void) {
   };
 }
 
-export function Sucesso({ titulo, texto }: { titulo: string; texto: string }) {
+/**
+ * Confirmação de envio animada: o círculo dourado cresce, o ✓ é desenhado e o texto sobe.
+ * Com "reduzir movimento" ligado no aparelho, aparece pronta (regra global em globals.css).
+ */
+export function Sucesso({ titulo, texto, moldura = true }: { titulo: string; texto: string; moldura?: boolean }) {
   return (
-    <div role="status" className="rounded-[6px] border border-line bg-white p-8 text-center md:p-12">
-      <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-gold-soft text-gold">
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-          <path d="m5 12.5 4.5 4.5L19 7.5" />
-        </svg>
+    <div role="status" className={moldura ? "rounded-[6px] border border-line bg-white p-8 text-center md:p-12" : "py-4 text-center"}>
+      <span className="relative mx-auto flex size-14 items-center justify-center" aria-hidden>
+        <span className="absolute inset-0 rounded-full bg-gold/30 animate-[onda_1.1s_var(--ease-soft)_0.45s_both]" />
+        <span className="relative flex size-14 items-center justify-center rounded-full bg-gold-soft text-gold animate-[brotar_0.6s_var(--ease-soft)_both]">
+          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path
+              d="m5 12.5 4.5 4.5L19 7.5"
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={1}
+              className="animate-[tracar_0.5s_var(--ease-soft)_0.35s_forwards]"
+            />
+          </svg>
+        </span>
       </span>
-      <p className="mt-5 font-serif text-[1.875rem] leading-tight">{titulo}</p>
-      <p className="mx-auto mt-3 max-w-[40ch] text-graphite">{texto}</p>
+      <p className={`mt-5 font-serif leading-tight animate-[surgir_0.8s_var(--ease-soft)_0.5s_both] ${moldura ? "text-[1.875rem]" : "text-[1.625rem]"}`}>
+        {titulo}
+      </p>
+      <p className="mx-auto mt-3 max-w-[40ch] text-graphite animate-[surgir_0.8s_var(--ease-soft)_0.62s_both]">{texto}</p>
     </div>
   );
 }

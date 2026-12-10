@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pausarRolagem } from "@/components/motion/SmoothScroll";
 import { IconFechar } from "@/components/ui/Icons";
 
@@ -11,6 +11,10 @@ type Props = {
   legendas?: (string | null)[];
   /** Ex.: "Sobrado no Portão, Curitiba" — usado nos textos alternativos. */
   descricao: string;
+  /** Preço já formatado, mostrado no topo da lista de fotos. */
+  preco: string;
+  /** Card de contato ao lado da lista de fotos (só no computador). */
+  contato?: ReactNode;
 };
 
 const Seta = ({ dir }: { dir: "esq" | "dir" }) => (
@@ -20,20 +24,50 @@ const Seta = ({ dir }: { dir: "esq" | "dir" }) => (
 );
 
 /**
- * Galeria do imóvel: mosaico no desktop, carrossel com deslize no celular e
- * visualização em tela cheia com teclado (← → Esc) e gesto de arrastar.
- * TODO: legendas por foto (ex.: "Sala de estar") quando o CMS/feed fornecer.
+ * Galeria do imóvel, em três níveis:
+ * 1. na página: mosaico no desktop e carrossel com deslize no celular;
+ * 2. ao clicar: lista com todas as fotos, uma embaixo da outra (ListaFotos), com o card de
+ *    contato ao lado no computador (no celular, só as fotos);
+ * 3. ao clicar em uma foto da lista: tela cheia com teclado (← → Esc) e gesto de arrastar.
+ *
+ * Cada nível aberto entra no histórico do navegador: o "voltar" do celular fecha a foto ou a
+ * lista, em vez de sair da página do imóvel.
  */
-export default function Galeria({ fotos, legendas = [], descricao }: Props) {
+export default function Galeria({ fotos, legendas = [], descricao, preco, contato }: Props) {
+  /** Foto em que a lista abre (null = lista fechada). */
+  const [lista, setLista] = useState<number | null>(null);
   const [aberta, setAberta] = useState<number | null>(null);
+  const voltando = useRef(false);
   const [atualMovel, setAtualMovel] = useState(0);
   const trilho = useRef<HTMLDivElement>(null);
   const total = fotos.length;
   const alt = (i: number) =>
     legendas[i] ? `${legendas[i]} — ${descricao}` : `${descricao} — foto ${i + 1} de ${total}`;
 
-  const abrir = (i: number) => setAberta(i);
-  const fechar = useCallback(() => setAberta(null), []);
+  const abrirLista = (i: number) => {
+    window.history.pushState(null, "");
+    setLista(i);
+  };
+  const abrirFoto = (i: number) => {
+    window.history.pushState(null, "");
+    setAberta(i);
+  };
+  // Fechar = voltar no histórico; quem fecha de fato é o "popstate" abaixo.
+  const fechar = useCallback(() => {
+    if (voltando.current) return; // dois toques rápidos não podem sair da página
+    voltando.current = true;
+    window.history.back();
+  }, []);
+  useEffect(() => {
+    if (lista === null) return;
+    const aoVoltar = () => {
+      voltando.current = false;
+      if (aberta !== null) setAberta(null);
+      else setLista(null);
+    };
+    window.addEventListener("popstate", aoVoltar);
+    return () => window.removeEventListener("popstate", aoVoltar);
+  }, [lista, aberta]);
   const ir = useCallback(
     (passo: number) => setAberta((a) => (a === null ? a : (a + passo + total) % total)),
     [total],
@@ -62,9 +96,9 @@ export default function Galeria({ fotos, legendas = [], descricao }: Props) {
             <button
               key={src}
               type="button"
-              onClick={() => abrir(i)}
+              onClick={() => abrirLista(i)}
               className="relative aspect-[4/3] w-full shrink-0 snap-center bg-mist"
-              aria-label={`Ampliar foto ${i + 1} de ${total}`}
+              aria-label={`Ver foto ${i + 1} de ${total}`}
             >
               <Image
                 src={src}
@@ -84,47 +118,197 @@ export default function Galeria({ fotos, legendas = [], descricao }: Props) {
 
       {/* Desktop: mosaico */}
       <div className="hidden h-[min(68vh,640px)] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-[6px] md:grid">
-        {fotos.slice(0, 5).map((src, i) => (
-          <button
-            key={src}
-            type="button"
-            onClick={() => abrir(i)}
-            className={`group relative overflow-hidden bg-mist ${i === 0 ? "col-span-2 row-span-2" : ""}`}
-            aria-label={`Ampliar foto ${i + 1} de ${total}`}
-          >
-            <Image
-              src={src}
-              alt={alt(i)}
-              fill
-              sizes={i === 0 ? "50vw" : "25vw"}
-              // Mosaico só aparece no desktop: "lazy" evita baixar estas fotos no celular (onde ficam ocultas)
-              {...(i === 0 ? { fetchPriority: "high" } : {})}
-              className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]"
-            />
-            <span className="absolute inset-0 bg-ink/0 transition-colors duration-500 group-hover:bg-ink/10" aria-hidden />
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 hidden justify-end md:flex">
-        <button
-          type="button"
-          onClick={() => abrir(0)}
-          className="flex items-center gap-2 rounded-full border border-ink/20 bg-white px-4 py-2 text-[0.8125rem] transition-colors hover:border-ink"
-        >
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-            <rect x="3" y="3" width="7" height="7" rx="1" />
-            <rect x="14" y="3" width="7" height="7" rx="1" />
-            <rect x="3" y="14" width="7" height="7" rx="1" />
-            <rect x="14" y="14" width="7" height="7" rx="1" />
-          </svg>
-          Ver as {total} fotos
-        </button>
+        {fotos.slice(0, 5).map((src, i) => {
+          // A última foto do mosaico leva o total de fotos (como nos portais) e abre a lista do início
+          const ultima = i === Math.min(total, 5) - 1 && total > 1;
+          return (
+            <button
+              key={src}
+              type="button"
+              onClick={() => abrirLista(ultima ? 0 : i)}
+              className={`group relative overflow-hidden bg-mist ${i === 0 ? "col-span-2 row-span-2" : ""}`}
+              aria-label={ultima ? `Ver as ${total} fotos` : `Ver foto ${i + 1} de ${total}`}
+            >
+              <Image
+                src={src}
+                alt={alt(i)}
+                fill
+                sizes={i === 0 ? "50vw" : "25vw"}
+                // Mosaico só aparece no desktop: "lazy" evita baixar estas fotos no celular (onde ficam ocultas)
+                {...(i === 0 ? { fetchPriority: "high" } : {})}
+                className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.04]"
+              />
+              <span
+                className={`absolute inset-0 transition-colors duration-500 ${ultima ? "bg-ink/25 group-hover:bg-ink/35" : "bg-ink/0 group-hover:bg-ink/10"}`}
+                aria-hidden
+              />
+              {ultima && (
+                <span
+                  className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-white px-4 py-2 text-[0.875rem] font-medium text-ink shadow-[0_8px_24px_-12px_rgba(3,3,26,0.5)] transition-transform duration-500 ease-[var(--ease-soft)] group-hover:scale-105"
+                  aria-hidden
+                >
+                  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                    <rect x="3" y="3" width="7" height="7" rx="1" />
+                    <rect x="14" y="3" width="7" height="7" rx="1" />
+                    <rect x="3" y="14" width="7" height="7" rx="1" />
+                    <rect x="14" y="14" width="7" height="7" rx="1" />
+                  </svg>
+                  {total} fotos
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
+      {lista !== null && (
+        <ListaFotos
+          fotos={fotos}
+          inicial={lista}
+          ampliada={aberta}
+          alt={alt}
+          descricao={descricao}
+          preco={preco}
+          contato={contato}
+          onFechar={fechar}
+          onAmpliar={abrirFoto}
+        />
+      )}
       {aberta !== null && (
         <TelaCheia fotos={fotos} indice={aberta} alt={alt} onFechar={fechar} onIr={ir} onSelecionar={setAberta} />
       )}
     </>
+  );
+}
+
+/**
+ * Todas as fotos em uma coluna: uma grande, duas menores lado a lado, e repete. No celular, uma por linha.
+ * No computador, o card de contato fica fixo ao lado das fotos.
+ */
+function ListaFotos({
+  fotos,
+  inicial,
+  ampliada,
+  alt,
+  descricao,
+  preco,
+  contato,
+  onFechar,
+  onAmpliar,
+}: {
+  fotos: string[];
+  inicial: number;
+  /** Foto aberta em tela cheia por cima da lista. */
+  ampliada: number | null;
+  alt: (i: number) => string;
+  descricao: string;
+  preco: string;
+  contato?: ReactNode;
+  onFechar: () => void;
+  onAmpliar: (i: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const ultima = useRef<number | null>(null);
+  const total = fotos.length;
+  const foto = (i: number) => ref.current?.querySelector<HTMLElement>(`[data-foto="${i}"]`);
+  // A última foto, se ficar sozinha na linha de duas, ocupa a linha inteira
+  const grande = (i: number) => i % 3 === 0 || (i % 3 === 1 && i === total - 1);
+
+  // Abre já na foto clicada e devolve o foco para ela ao fechar
+  useEffect(() => {
+    pausarRolagem(true);
+    const anterior = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    if (inicial > 0) foto(inicial)?.scrollIntoView({ block: "start" });
+    return () => {
+      pausarRolagem(false);
+      anterior?.focus({ preventScroll: true });
+    };
+  }, [inicial]);
+
+  useEffect(() => {
+    if (ampliada !== null) {
+      ultima.current = ampliada;
+      return;
+    }
+    // Ao sair da tela cheia, a lista mostra a última foto vista
+    if (ultima.current !== null) {
+      const alvo = foto(ultima.current);
+      alvo?.focus({ preventScroll: true });
+      alvo?.scrollIntoView({ block: "nearest" });
+      ultima.current = null;
+    }
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onFechar();
+      if (e.key !== "Tab" || !ref.current) return;
+      // Mantém o Tab dentro da lista
+      const itens = ref.current.querySelectorAll<HTMLElement>("button, a[href], input, textarea, select");
+      const ponta = e.shiftKey ? itens[0] : itens[itens.length - 1];
+      if (document.activeElement === ponta || (e.shiftKey && document.activeElement === ref.current)) {
+        e.preventDefault();
+        (e.shiftKey ? itens[itens.length - 1] : itens[0]).focus();
+      }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [ampliada, onFechar]);
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Fotos do imóvel: ${descricao}`}
+      tabIndex={-1}
+      inert={ampliada !== null}
+      data-lenis-prevent
+      className="fixed inset-0 z-[65] overflow-y-auto overscroll-contain bg-paper outline-none animate-[aparecer_0.35s_var(--ease-soft)]"
+    >
+      <div className="sticky top-0 z-10 border-b border-line bg-paper/95 backdrop-blur-md">
+        <div className="container-page flex items-center gap-3 py-3">
+          <button
+            type="button"
+            onClick={onFechar}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/20 bg-white transition-colors hover:border-ink"
+          >
+            <Seta dir="esq" />
+            <span className="sr-only">Voltar para o imóvel</span>
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[1.0625rem] font-medium leading-tight">{preco}</p>
+            <p className="truncate text-[0.8125rem] text-graphite">
+              {total} {total === 1 ? "foto" : "fotos"} · {descricao}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-page max-md:px-0 lg:grid lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-10 xl:grid-cols-[1fr_24rem] xl:gap-14">
+        <div className="grid gap-2 pb-10 md:grid-cols-2 md:pt-6">
+          {fotos.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              data-foto={i}
+              onClick={() => onAmpliar(i)}
+              className={`group relative scroll-mt-20 overflow-hidden bg-mist md:rounded-[6px] ${
+                grande(i) ? "aspect-[4/3] md:col-span-2 md:aspect-[3/2]" : "aspect-[4/3]"
+              }`}
+              aria-label={`Ampliar foto ${i + 1} de ${total}`}
+            >
+              <Image
+                src={src}
+                alt={alt(i)}
+                fill
+                sizes={grande(i) ? "(min-width: 1024px) 66vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"}
+                className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.02]"
+              />
+            </button>
+          ))}
+        </div>
+        {contato && <aside className="sticky top-[4.75rem] hidden py-4 lg:block">{contato}</aside>}
+      </div>
+    </div>
   );
 }
 
@@ -150,8 +334,7 @@ function TelaCheia({
   const total = fotos.length;
 
   useEffect(() => {
-    pausarRolagem(true);
-    const anterior = document.activeElement as HTMLElement | null;
+    // A rolagem da página já está pausada pela lista, que também recebe o foco de volta
     ref.current?.focus();
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") onFechar();
@@ -161,8 +344,6 @@ function TelaCheia({
     window.addEventListener("keydown", tecla);
     return () => {
       window.removeEventListener("keydown", tecla);
-      pausarRolagem(false);
-      anterior?.focus();
     };
   }, [onFechar, onIr]);
 

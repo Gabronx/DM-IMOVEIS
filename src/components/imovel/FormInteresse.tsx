@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useId } from "react";
 import { enviarInteresse, type EstadoForm } from "@/app/acoes";
-import { Honeypot, useAntispam } from "@/components/form/Campos";
+import { Honeypot, Sucesso, useAntispam } from "@/components/form/Campos";
 
 const inicial: EstadoForm = { status: "inicial" };
 
@@ -27,12 +27,7 @@ export default function FormInteresse({ codigo }: { codigo: string }) {
   const e = estado.erros ?? {};
 
   if (estado.status === "ok") {
-    return (
-      <div role="status" className="rounded-[6px] border border-line bg-white p-8 text-center">
-        <p className="font-serif text-[1.75rem] leading-tight">Recebemos o seu contato.</p>
-        <p className="mt-3 text-graphite">A consultora vai retornar em breve pelo telefone ou e-mail informado.</p>
-      </div>
-    );
+    return <Sucesso titulo="Recebemos o seu contato." texto="A consultora vai retornar em breve pelo telefone ou e-mail informado." />;
   }
 
   return (

@@ -125,6 +125,37 @@
   }
 }
 
+/* Confirmação de envio: o círculo cresce e o traço do ✓ é desenhado */
+@keyframes brotar {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tracar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes onda {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
 @keyframes aparecer {
   from {
     opacity: 0;

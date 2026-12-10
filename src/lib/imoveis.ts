@@ -218,22 +218,39 @@ export async function getImovelPorSlug(slug: string) {
   return porCodigo ? { imovel: porCodigo, redirecionar: true } : null;
 }
 
-/** Semelhantes: mesma finalidade, priorizando tipo, bairro e preço próximo. */
+/**
+ * Distância em km entre dois imóveis (linha reta). Sem coordenadas em um deles, usa uma
+ * estimativa: mesmo bairro fica perto, mesma cidade no meio e outra cidade por último.
+ */
+function distanciaKm(a: Imovel, b: Imovel) {
+  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) {
+    if (a.cidade !== b.cidade) return 1000;
+    return a.bairro === b.bairro ? 1 : 15;
+  }
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lng - a.lng) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Semelhantes: os imóveis mais próximos do que está aberto (pedido da dona, 2026-12-10).
+ * Com a mesma distância (ex.: mesmo prédio), vem antes o mais parecido em tipo, preço e quartos.
+ */
 export async function getSemelhantes(base: Imovel, quantidade = 3) {
   const todos = await carregar();
   const pontuar = (i: Imovel) => {
     let p = 0;
     if (i.tipo === base.tipo) p += 3;
-    if (i.bairro === base.bairro) p += 2;
-    if (i.cidade === base.cidade) p += 1;
     if (i.preco && base.preco) p += Math.max(0, 3 - (Math.abs(i.preco - base.preco) / base.preco) * 6);
     if (i.quartos != null && i.quartos === base.quartos) p += 1;
     return p;
   };
   return todos
     .filter((i) => i.codigo !== base.codigo && i.finalidade === base.finalidade)
-    .map((i) => ({ i, p: pontuar(i) }))
-    .sort((a, b) => b.p - a.p)
+    .map((i) => ({ i, km: distanciaKm(base, i), p: pontuar(i) }))
+    .sort((a, b) => a.km - b.km || b.p - a.p)
     .slice(0, quantidade)
     .map(({ i }) => i);
 }
