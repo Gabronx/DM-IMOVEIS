@@ -36,6 +36,9 @@ export async function generateStaticParams() {
   return (await getImoveis()).map((i) => ({ slug: i.slug }));
 }
 
+/** Comodidades destacadas na lista (as mais procuradas). */
+const destaqueComodidade = (c: string) => /^(elevador|escada)/i.test(c);
+
 function resumo(i: Imovel) {
   const texto = i.descricao.find((p) => p.length > 60) ?? i.descricao[0] ?? "";
   return texto.length > 155 ? `${texto.slice(0, 152).trimEnd()}…` : texto;
@@ -333,12 +336,13 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
                     Comodidades
                   </h2>
                   <ul className="mt-5 grid grid-cols-1 gap-x-8 gap-y-3 text-[0.9375rem] sm:grid-cols-2 xl:grid-cols-3">
-                    {i.comodidades.map((c) => (
+                    {/* Elevador e escada são muito procurados (pedido da dona, 2026-12-10): vêm primeiro e em negrito */}
+                    {[...i.comodidades.filter(destaqueComodidade), ...i.comodidades.filter((c) => !destaqueComodidade(c))].map((c) => (
                       <li key={c} className="flex items-center gap-3 border-b border-line pb-3">
                         <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                           <path d="m5 12.5 4.5 4.5L19 7.5" />
                         </svg>
-                        {c}
+                        {destaqueComodidade(c) ? <strong className="font-semibold">{c}</strong> : c}
                       </li>
                     ))}
                   </ul>
