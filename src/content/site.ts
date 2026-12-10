@@ -13,7 +13,7 @@ export const empresa = {
   razaoSocial: "DM Consultoria Imobiliária e de Investimentos Ltda.",
   cnpj: "59.055.538/0001-46",
   consultora: "Deborah Moreira",
-  avatarConsultora: "/img/consultora-avatar.jpg",
+  avatarConsultora: "/img/site/avatarConsultora.jpg",
   creci: "CRECI/PR 50705",
   // WhatsApp da Deborah: o atendimento do site é dela (o número antigo, 99162-6992, não está entre os da equipe).
   whatsapp: "5541999960040",

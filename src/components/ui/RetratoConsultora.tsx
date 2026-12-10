@@ -3,7 +3,7 @@ import { empresa } from "@/content/site";
 import { getSobre } from "@/lib/conteudo";
 
 /**
- * Retrato da consultora (PNG sem fundo) sobre o mesmo branco da página com degradê escuro na base, onde ficam nome e CRECI.
+ * Retrato da consultora (foto 4:5) com degradê escuro na base, onde ficam nome e CRECI.
  * Fotos no painel → A consultoria: "Foto da consultora (home)" e "Foto da consultora (página A consultoria)".
  */
 export default async function RetratoConsultora({
