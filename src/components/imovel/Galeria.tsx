@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { pausarRolagem, rolagemSuaveEm } from "@/components/motion/SmoothScroll";
+import Compartilhar from "@/components/imovel/Compartilhar";
 import { IconFechar } from "@/components/ui/Icons";
 
 type Props = {
@@ -15,7 +16,12 @@ type Props = {
   preco: string;
   /** Card de contato ao lado da lista de fotos (só no computador). */
   contato?: ReactNode;
+  /** Título e endereço do imóvel, para o botão de compartilhar da lista de fotos. */
+  compartilhar?: { titulo: string; url: string };
 };
+
+/** Fim do link que abre a página do imóvel já na lista com todas as fotos. */
+const ANCORA_FOTOS = "#fotos";
 
 const Seta = ({ dir }: { dir: "esq" | "dir" }) => (
   <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
@@ -33,7 +39,7 @@ const Seta = ({ dir }: { dir: "esq" | "dir" }) => (
  * Cada nível aberto entra no histórico do navegador: o "voltar" do celular fecha a foto ou a
  * lista, em vez de sair da página do imóvel.
  */
-export default function Galeria({ fotos, legendas = [], descricao, preco, contato }: Props) {
+export default function Galeria({ fotos, legendas = [], descricao, preco, contato, compartilhar }: Props) {
   /** Foto em que a lista abre (null = lista fechada). */
   const [lista, setLista] = useState<number | null>(null);
   const [aberta, setAberta] = useState<number | null>(null);
@@ -52,6 +58,14 @@ export default function Galeria({ fotos, legendas = [], descricao, preco, contat
     window.history.pushState(null, "");
     setAberta(i);
   };
+  // Link compartilhado da lista (…#fotos): abre a página já nela. O "voltar" leva para o imóvel, não para fora do site.
+  useEffect(() => {
+    if (window.location.hash !== ANCORA_FOTOS || !total) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.history.pushState(null, "");
+    setLista(0); // eslint-disable-line react-hooks/set-state-in-effect -- só lê o endereço uma vez, ao abrir
+  }, [total]);
+
   // Fechar = voltar no histórico; quem fecha de fato é o "popstate" abaixo.
   const fechar = useCallback(() => {
     if (voltando.current) return; // dois toques rápidos não podem sair da página
@@ -170,6 +184,7 @@ export default function Galeria({ fotos, legendas = [], descricao, preco, contat
           descricao={descricao}
           preco={preco}
           contato={contato}
+          compartilhar={compartilhar && { ...compartilhar, url: compartilhar.url + ANCORA_FOTOS }}
           onFechar={fechar}
           onAmpliar={abrirFoto}
         />
@@ -193,6 +208,7 @@ function ListaFotos({
   descricao,
   preco,
   contato,
+  compartilhar,
   onFechar,
   onAmpliar,
 }: {
@@ -204,6 +220,7 @@ function ListaFotos({
   descricao: string;
   preco: string;
   contato?: ReactNode;
+  compartilhar?: { titulo: string; url: string };
   onFechar: () => void;
   onAmpliar: (i: number) => void;
 }) {
@@ -283,6 +300,11 @@ function ListaFotos({
               {total} {total === 1 ? "foto" : "fotos"} · {descricao}
             </p>
           </div>
+          {compartilhar && (
+            <div className="shrink-0">
+              <Compartilhar titulo={compartilhar.titulo} url={compartilhar.url} compacto />
+            </div>
+          )}
         </div>
       </div>
 

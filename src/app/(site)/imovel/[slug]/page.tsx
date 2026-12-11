@@ -220,6 +220,7 @@ async function ConteudoImovel({ params }: { params: PageProps<"/imovel/[slug]">[
             legendas={i.legendas}
             descricao={descricaoCurta(i)}
             preco={formatarPreco(i.preco)}
+            compartilhar={{ titulo: i.titulo, url }}
             contato={
               <div className="rounded-[6px] border border-line bg-white shadow-[0_24px_48px_-32px_rgba(3,3,26,0.35)]">
                 <p className="flex items-center gap-3 border-b border-line px-6 py-4 text-[0.8125rem] text-graphite">
