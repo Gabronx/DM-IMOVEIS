@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 };
 
 /**
- * TODO: MODELO — revisar com assessoria jurídica antes de publicar.
+ * Revisada pela assessoria jurídica da DM em 2026-12-11 (item 2: finalidade de marketing nos cookies).
  * Prazos de retenção (item 6) definidos em 2026-12-08.
  */
 export default function Privacidade() {
   return (
-    <PaginaTexto eyebrow="LGPD" titulo="Política de privacidade" atualizacao="8 de dezembro de 2026">
+    <PaginaTexto eyebrow="LGPD" titulo="Política de privacidade" atualizacao="11 de dezembro de 2026">
       <p>
         Esta política explica como a <strong>{empresa.nome}</strong> ({empresa.razaoSocial}, CNPJ {empresa.cnpj},{" "}
         {empresa.creci}), com endereço na {empresa.endereco.logradouro}, {empresa.endereco.bairro},{" "}
@@ -39,7 +39,10 @@ export default function Privacidade() {
       <ul>
         <li>Responder ao seu contato e prestar o atendimento solicitado (compra, venda ou avaliação).</li>
         <li>Agendar visitas e enviar informações sobre imóveis do seu interesse.</li>
-        <li>Entender como o site é usado e melhorar a experiência, quando houver consentimento.</li>
+        <li>
+          Entender como o site é usado, melhorar a experiência, medir o resultado de campanhas e exibir anúncios da DM em
+          redes sociais, quando houver consentimento.
+        </li>
         <li>Cumprir obrigações legais e regulatórias da atividade imobiliária.</li>
       </ul>
 
