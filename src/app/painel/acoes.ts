@@ -15,6 +15,21 @@ function atualizarSite() {
   revalidatePath("/painel", "layout");
 }
 
+/** A página inicial mostra no máximo 6 destaques (2 linhas de 3). */
+const LIMITE_DESTAQUES = 6;
+const AVISO_LIMITE = `A página inicial mostra no máximo ${LIMITE_DESTAQUES} destaques. Tire o destaque de outro imóvel antes.`;
+
+/** Quantos outros imóveis já estão em destaque (rascunhos e vendidos não contam: não aparecem no site). */
+async function destaquesOcupados(supabase: Awaited<ReturnType<typeof supabaseServidor>>, exceto: string) {
+  const { count } = await supabase
+    .from("imoveis")
+    .select("id", { count: "exact", head: true })
+    .eq("destaque", true)
+    .in("status", ["publicado", "reservado"])
+    .neq("id", exceto);
+  return count ?? 0;
+}
+
 /* ------------------------------------------------------------ Login ---- */
 
 /** `destino`: login aceito; o navegador abre o painel numa navegação normal (ver FormEntrar). */
@@ -134,13 +149,16 @@ export async function atualizarImovel(id: string, _: EstadoImovel, d: FormData):
 
   const { data: atual } = await supabase
     .from("imoveis")
-    .select("codigo, cep, logradouro, numero, bairro, cidade, uf, latitude, longitude, fotos(count)")
+    .select("codigo, destaque, cep, logradouro, numero, bairro, cidade, uf, latitude, longitude, fotos(count)")
     .eq("id", id)
     .single();
   if (!atual) return { erro: "Imóvel não encontrado." };
   const totalFotos = (atual.fotos as unknown as { count: number }[])?.[0]?.count ?? 0;
   if ((campos.status === "publicado" || campos.status === "reservado") && totalFotos === 0) {
     return { erro: "Adicione pelo menos uma foto antes de publicar." };
+  }
+  if (campos.destaque && !atual.destaque && (await destaquesOcupados(supabase, id)) >= LIMITE_DESTAQUES) {
+    return { erro: AVISO_LIMITE };
   }
 
   // Mapa: coordenadas digitadas à mão valem; senão, endereço novo (ou sem coordenadas) é localizado sozinho.
@@ -244,6 +262,7 @@ export async function alterarStatus(id: string, status: StatusImovel) {
 
 export async function alternarDestaque(id: string, destaque: boolean) {
   const { supabase } = await exigirUsuario();
+  if (destaque && (await destaquesOcupados(supabase, id)) >= LIMITE_DESTAQUES) return { erro: AVISO_LIMITE };
   const { error } = await supabase.from("imoveis").update({ destaque }).eq("id", id);
   if (error) return { erro: error.message };
   atualizarSite();

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { pausarRolagem } from "@/components/motion/SmoothScroll";
+import { pausarRolagem, rolagemSuaveEm } from "@/components/motion/SmoothScroll";
 import { IconFechar } from "@/components/ui/Icons";
 
 type Props = {
@@ -213,6 +213,9 @@ function ListaFotos({
   const foto = (i: number) => ref.current?.querySelector<HTMLElement>(`[data-foto="${i}"]`);
   // A última foto, se ficar sozinha na linha de duas, ocupa a linha inteira
   const grande = (i: number) => i % 3 === 0 || (i % 3 === 1 && i === total - 1);
+
+  // A lista rola sozinha (por cima da página): ganha a mesma rolagem suave do site
+  useEffect(() => (ref.current ? rolagemSuaveEm(ref.current) : undefined), []);
 
   // Abre já na foto clicada e devolve o foco para ela ao fechar
   useEffect(() => {

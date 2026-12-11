@@ -255,14 +255,14 @@ export async function getSemelhantes(base: Imovel, quantidade = 3) {
     .map(({ i }) => i);
 }
 
-/** Destaques da home: imóveis marcados como destaque no painel, na ordem escolhida. */
+/** Destaques da home: imóveis marcados como destaque no painel, na ordem escolhida. Sempre no máximo 6 (2 linhas de 3). */
 export async function getDestaques() {
   const todos = await carregar();
   const marcados = todos
     .filter((i) => i.destaque)
     .sort((a, b) => (a.ordemDestaque ?? 999) - (b.ordemDestaque ?? 999));
   // Sem nenhum marcado, mostra os mais recentes para a home não ficar vazia.
-  return marcados.length ? marcados : todos.slice(0, 6);
+  return (marcados.length ? marcados : todos).slice(0, 6);
 }
 
 export async function getBairros() {
