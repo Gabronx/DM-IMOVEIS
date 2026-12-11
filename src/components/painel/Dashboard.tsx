@@ -171,15 +171,16 @@ export default function Dashboard({
   return (
     <>
       {/* ---------- Abertura ----------
-          Lado a lado só quando a saudação cabe em uma linha (74rem); antes disso, os quadros descem. */}
-      <section className="flex flex-col gap-8 min-[74rem]:flex-row min-[74rem]:items-end min-[74rem]:justify-between min-[74rem]:gap-6">
+          Lado a lado só a partir de 80rem, quando a saudação e os 5 quadros de mesma largura cabem; antes disso, os quadros descem. */}
+      <section className="flex flex-col gap-8 min-[80rem]:flex-row min-[80rem]:items-end min-[80rem]:justify-between min-[80rem]:gap-6">
         <div className="shrink-0">
           <p className="eyebrow text-gold">Painel administrativo</p>
           <h1 className="mt-3 font-serif text-[2.125rem] leading-[1.05] sm:whitespace-nowrap md:text-[2.75rem]">{saudacao}</h1>
         </div>
 
-        {/* Resumo: cada número filtra a lista abaixo. Colunas do tamanho do texto, para sobrar espaço à saudação */}
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-[repeat(5,auto)] xl:grid-cols-[repeat(5,minmax(7.5rem,auto))] lg:whitespace-nowrap">
+        {/* Resumo: cada número filtra a lista abaixo. No computador as 5 colunas têm a mesma largura: com o quadro
+            dimensionado pelo conteúdo, "1fr" iguala todas à do texto mais longo, sem quebrar linha. */}
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-[repeat(5,1fr)] lg:whitespace-nowrap">
           {resumo.map((r) => (
             <div key={r.id} className="overflow-hidden rounded-[16px]">
               <button
@@ -189,7 +190,7 @@ export default function Dashboard({
                   document.getElementById("seus-imoveis")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
                 aria-pressed={filtro === r.id}
-                className={`flex h-full w-full flex-col items-start px-5 py-4 text-left min-[74rem]:px-3.5 xl:px-4 transition-colors duration-300 ${filtro === r.id ? "bg-gold-soft" : "bg-white hover:bg-gold-soft/40"}`}
+                className={`flex h-full w-full flex-col items-start px-5 py-4 text-left xl:px-4 transition-colors duration-300 ${filtro === r.id ? "bg-gold-soft" : "bg-white hover:bg-gold-soft/40"}`}
               >
                 <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-graphite">{r.rotulo}</dt>
                 <dd className="mt-1 font-serif text-[1.875rem] leading-none [font-variant-numeric:lining-nums]">{r.valor}</dd>
@@ -198,7 +199,7 @@ export default function Dashboard({
             </div>
           ))}
           <div className="col-span-2 overflow-hidden rounded-[16px] sm:col-span-1">
-            <Link href="/painel/contatos" className="flex h-full flex-col items-start bg-white px-5 py-4 transition-colors min-[74rem]:px-3.5 xl:px-4 duration-300 hover:bg-gold-soft/40">
+            <Link href="/painel/contatos" className="flex h-full flex-col items-start bg-white px-5 py-4 transition-colors xl:px-4 duration-300 hover:bg-gold-soft/40">
               <dt className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-graphite">Contatos novos</dt>
               <dd className={`mt-1 font-serif text-[1.875rem] leading-none [font-variant-numeric:lining-nums] ${naoLidos ? "text-gold" : ""}`}>
                 {naoLidos}
