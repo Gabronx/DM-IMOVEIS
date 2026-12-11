@@ -5,7 +5,10 @@ import Footer from "@/components/layout/Footer";
 import CabecalhoPagina from "@/components/layout/CabecalhoPagina";
 import FormContato from "@/components/form/FormContato";
 import MapaSobDemanda from "@/components/ui/MapaSobDemanda";
+import { IconFacebook, IconInstagram, IconX } from "@/components/ui/Icons";
 import { empresa } from "@/content/site";
+
+const iconesRedes: Record<string, typeof IconX> = { Instagram: IconInstagram, Facebook: IconFacebook, X: IconX };
 
 export const metadata: Metadata = {
   title: "Contato",
@@ -64,21 +67,27 @@ export default function Contato() {
                 </div>
                 <div className="grid gap-1 py-5 sm:grid-cols-[9rem_1fr]">
                   <dt className="text-[0.8125rem] uppercase tracking-[0.12em] text-graphite">Redes</dt>
-                  <dd className="flex flex-wrap gap-x-5 gap-y-1">
+                  {/* Usuário à esquerda e os logos das redes no fim da linha, separados pelo traço */}
+                  <dd className="flex items-center justify-between gap-5">
                     <span className="text-graphite">{empresa.usuarioRedes}</span>
-                    <span className="flex items-center gap-3">
-                      {empresa.redes.map((r, i) => (
-                        <Fragment key={r.nome}>
-                          {i > 0 && (
-                            <span className="text-graphite/50" aria-hidden>
-                              |
-                            </span>
-                          )}
-                          <a href={r.url} target="_blank" rel="noopener noreferrer" className="hover:text-gold">
-                            {r.nome}
-                          </a>
-                        </Fragment>
-                      ))}
+                    <span className="-my-2 flex items-center gap-1">
+                      {empresa.redes.map((r, i) => {
+                        const Icone = iconesRedes[r.nome];
+                        return (
+                          <Fragment key={r.nome}>
+                            {i > 0 && <span className="h-4 border-l border-line" aria-hidden />}
+                            <a
+                              href={r.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${r.nome} da ${empresa.nome}`}
+                              className="flex size-10 items-center justify-center text-graphite transition-colors hover:text-graphite/70"
+                            >
+                              {Icone ? <Icone className="size-5" /> : r.nome}
+                            </a>
+                          </Fragment>
+                        );
+                      })}
                     </span>
                   </dd>
                 </div>

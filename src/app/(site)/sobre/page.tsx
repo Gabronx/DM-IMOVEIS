@@ -6,8 +6,14 @@ import Footer from "@/components/layout/Footer";
 import Parallax from "@/components/motion/Parallax";
 import Avaliacoes from "@/components/home/Avaliacoes";
 import RetratoConsultora from "@/components/ui/RetratoConsultora";
+import { IconChave, IconEtiqueta, IconLaudo, IconPatrimonio } from "@/components/ui/Icons";
 import { empresa, linkWhatsApp } from "@/content/site";
 import { getHome, getSobre } from "@/lib/conteudo";
+
+/** Ícone de cada serviço, pela primeira palavra do título (os títulos vêm do conteúdo editável). */
+const ICONE_SERVICO = { compra: IconChave, venda: IconEtiqueta, "avaliação": IconLaudo, consultoria: IconPatrimonio };
+const iconeServico = (titulo: string) =>
+  ICONE_SERVICO[titulo.trim().split(/\s+/)[0].toLowerCase() as keyof typeof ICONE_SERVICO];
 
 export const metadata: Metadata = {
   title: "A consultoria",
@@ -58,19 +64,26 @@ export default async function Sobre() {
 
         {/* ---------- Serviços ---------- */}
         <section aria-labelledby="servicos" className="container-page pt-16 md:pt-24">
-          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:gap-20">
-            <h2 id="servicos" data-reveal className="font-serif text-[2.5rem] leading-[1.05] md:order-2 md:text-right md:text-[3.25rem]">
-              O que fazemos
-            </h2>
-            <ul className="border-t border-line md:order-1">
-              {servicos.map((s) => (
-                <li key={s.titulo} data-reveal className="grid gap-2 border-b border-line py-6 sm:grid-cols-[12rem_1fr] sm:gap-8">
-                  <h3 className="font-serif text-[1.5rem] leading-tight">{s.titulo}</h3>
-                  <p className="leading-relaxed text-graphite">{s.texto}</p>
+          <h2 id="servicos" data-reveal className="font-serif text-[2.5rem] leading-[1.05] md:text-[3.25rem]">
+            O que fazemos
+          </h2>
+          {/* Título em cima e serviços em duas colunas. A linha de cima é uma só (no ul); as de baixo ficam por coluna. */}
+          <ul className="mt-10 grid border-t border-line md:mt-14 md:grid-cols-2 md:gap-x-20">
+            {servicos.map((s) => {
+              const Icone = iconeServico(s.titulo);
+              return (
+                <li
+                  key={s.titulo}
+                  data-reveal
+                  className="border-t border-line py-7 first:border-t-0 md:py-8 md:[&:nth-child(2)]:border-t-0"
+                >
+                  {Icone && <Icone className="mb-4 size-6 text-gold" />}
+                  <h3 className="font-serif text-[1.5rem] leading-tight md:text-[1.75rem]">{s.titulo}</h3>
+                  <p className="mt-2 max-w-[46ch] leading-relaxed text-graphite">{s.texto}</p>
                 </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
         </section>
 
         <Avaliacoes />

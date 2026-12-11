@@ -104,3 +104,27 @@ export const IconX = (p: P) => (
     <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
   </svg>
 );
+
+/* ---------- Serviços (página A consultoria) ---------- */
+export const IconChave = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="8" cy="16" r="4" />
+    <path d="M10.9 13.1 20 4m-3 3 2 2m-4.5-.5 1.5 1.5" />
+  </svg>
+);
+export const IconEtiqueta = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 12.6V4a1 1 0 0 1 1-1h8.6l8.4 8.4a1 1 0 0 1 0 1.4l-7.8 7.8a1 1 0 0 1-1.4 0z" />
+    <circle cx="7.5" cy="7.5" r="1.3" />
+  </svg>
+);
+export const IconLaudo = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M14.5 3H6.5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V7zm0 0v4h4M9 17.5v-3m3 3v-6m3 6v-4" />
+  </svg>
+);
+export const IconPatrimonio = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M3 9.5 12 4l9 5.5M4.5 9.5h15M6.5 12.5v5m3.8-5v5m3.4-5v5m3.8-5v5M4 20.5h16" />
+  </svg>
+);
