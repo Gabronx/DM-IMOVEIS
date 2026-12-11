@@ -141,7 +141,7 @@ export default function Dashboard({
             acao.status === "publicado"
               ? `${i.codigo} está no site.`
               : acao.status === "reservado"
-                ? `${i.codigo} reservado: continua no site com o selo “Reservado”.`
+                ? `${i.codigo} marcado no site com o selo “Reservado”.`
                 : `${i.codigo} marcado como ${statusInfo[acao.status].rotulo.toLowerCase()} e retirado do site.`;
           setAviso({
             texto: msg,

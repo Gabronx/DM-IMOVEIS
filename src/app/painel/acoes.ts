@@ -17,7 +17,7 @@ function atualizarSite() {
 
 /** A página inicial mostra no máximo 6 destaques (2 linhas de 3). */
 const LIMITE_DESTAQUES = 6;
-const AVISO_LIMITE = `A página inicial mostra no máximo ${LIMITE_DESTAQUES} destaques. Tire o destaque de outro imóvel antes.`;
+const AVISO_LIMITE = `O limite de destaques na página inicial foi atingido! (${LIMITE_DESTAQUES}/${LIMITE_DESTAQUES})`;
 
 /** Quantos outros imóveis já estão em destaque (rascunhos e vendidos não contam: não aparecem no site). */
 async function destaquesOcupados(supabase: Awaited<ReturnType<typeof supabaseServidor>>, exceto: string) {
