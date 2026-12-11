@@ -99,11 +99,8 @@ export default async function Home() {
               </h2>
               <p className="mt-6 max-w-[48ch] text-[1.0625rem] leading-[1.75] text-graphite">{home.porQue.texto}</p>
               <ol className="mt-10 border-t border-line">
-                {home.porQue.diferenciais.map((d, i) => (
-                  <li key={d} className="flex gap-6 border-b border-line py-5 text-[1rem]">
-                    <span className="font-serif text-[1.375rem] leading-none text-gold">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
+                {home.porQue.diferenciais.map((d) => (
+                  <li key={d} className="border-b border-line py-5 text-[1rem]">
                     {d}
                   </li>
                 ))}
