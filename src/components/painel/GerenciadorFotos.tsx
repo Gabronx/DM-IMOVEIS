@@ -332,35 +332,18 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
                     >
                       ✕
                     </button>
-                    <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100">
-                      <button
-                        type="button"
-                        onClick={() => mover(i, i - 1)}
-                        disabled={i === 0}
-                        aria-label={`Mover foto ${i + 1} para antes`}
-                        className="flex size-7 items-center justify-center rounded-full bg-paper/90 text-[0.8125rem] disabled:invisible"
-                      >
-                        ←
-                      </button>
-                      {i !== 0 && (
+                    {i !== 0 && (
+                      <div className="absolute inset-x-1.5 bottom-1.5 flex justify-center pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100">
                         <button
                           type="button"
                           onClick={() => mover(i, 0)}
-                          className="rounded-full bg-gold px-2 text-[0.6875rem] font-medium text-white"
+                          aria-label={`Usar a foto ${i + 1} como capa`}
+                          className="rounded-full bg-black/40 px-2.5 py-1 text-[0.6875rem] font-medium text-white transition-colors duration-200 hover:bg-black/65"
                         >
                           Capa
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => mover(i, i + 1)}
-                        disabled={i === fotos.length - 1}
-                        aria-label={`Mover foto ${i + 1} para depois`}
-                        className="flex size-7 items-center justify-center rounded-full bg-paper/90 text-[0.8125rem] disabled:invisible"
-                      >
-                        →
-                      </button>
-                    </div>
+                      </div>
+                    )}
                   </div>
                   <input
                     defaultValue={f.legenda ?? ""}
