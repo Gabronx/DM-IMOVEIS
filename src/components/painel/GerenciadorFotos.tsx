@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type DragEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type DragEvent } from "react";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { BUCKET_FOTOS, urlFoto } from "@/lib/supabase/config";
 import { apagarFoto, fotosAlteradas } from "@/app/painel/acoes";
@@ -27,12 +27,52 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   const router = useRouter();
   const [fotos, setFotos] = useState(fotosIniciais);
   const [progresso, setProgresso] = useState<{ feitas: number; total: number; falhas: string[] } | null>(null);
-  const [arrastando, setArrastando] = useState<number | null>(null);
+  const [arrastando, setArrastando] = useState<string | null>(null); // id da foto sendo arrastada
   const [soltarArquivos, setSoltarArquivos] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [, iniciar] = useTransition();
   const entrada = useRef<HTMLInputElement>(null);
   const supabase = supabaseNavegador();
+
+  /* ---------- Animação da troca de ordem (FLIP) ----------
+     Durante o arraste a lista já muda de ordem e as outras miniaturas deslizam para abrir espaço,
+     como os ícones na tela do celular. Só transform (via Web Animations): não recalcula a página. */
+  const miniaturas = useRef(new Map<string, HTMLLIElement>());
+  const posicoes = useRef(new Map<string, { x: number; y: number }>());
+  const ordemNoInicio = useRef("");
+
+  const lerPosicoes = () =>
+    miniaturas.current.forEach((el, id) => {
+      const r = el.getBoundingClientRect();
+      posicoes.current.set(id, { x: r.left + scrollX, y: r.top + scrollY });
+    });
+
+  useLayoutEffect(() => {
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    miniaturas.current.forEach((el, id) => {
+      const antes = posicoes.current.get(id);
+      const visivel = el.getBoundingClientRect(); // posição na tela agora, com uma animação anterior ainda em curso
+      el.getAnimations().forEach((a) => a.cancel());
+      const r = el.getBoundingClientRect();
+      const nova = { x: r.left + scrollX, y: r.top + scrollY };
+      posicoes.current.set(id, nova);
+      if (!antes || reduzir) return;
+      // Parte de onde estava (posição anterior + o que faltava da animação anterior) até o lugar novo
+      const dx = antes.x - nova.x + (visivel.left - r.left);
+      const dy = antes.y - nova.y + (visivel.top - r.top);
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], {
+        duration: 320,
+        easing: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      });
+    });
+  }, [fotos]);
+
+  // Mudou a largura da tela: as posições guardadas deixam de valer
+  useEffect(() => {
+    addEventListener("resize", lerPosicoes);
+    return () => removeEventListener("resize", lerPosicoes);
+  }, []);
 
   const concluir = () =>
     iniciar(async () => {
@@ -97,6 +137,27 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
     const r = await apagarFoto(foto.id);
     if (r.erro) setAviso(r.erro);
     router.refresh();
+  }
+
+  /** Arrastando sobre outra miniatura: a foto arrastada passa a ocupar aquele lugar (ainda sem salvar). */
+  function abrirEspaco(alvo: HTMLLIElement, idAlvo: string) {
+    if (!arrastando || arrastando === idAlvo) return;
+    // A miniatura que acabou de deslizar ainda está passando sob o cursor: esperar evita o vai e volta
+    if (alvo.getAnimations().length) return;
+    setFotos((v) => {
+      const de = v.findIndex((f) => f.id === arrastando);
+      const para = v.findIndex((f) => f.id === idAlvo);
+      if (de < 0 || para < 0) return v;
+      const lista = [...v];
+      const [item] = lista.splice(de, 1);
+      lista.splice(para, 0, item);
+      return lista;
+    });
+  }
+
+  function terminarArraste() {
+    setArrastando(null);
+    if (fotos.map((f) => f.id).join() !== ordemNoInicio.current) salvarOrdem(fotos);
   }
 
   function mover(de: number, para: number) {
@@ -233,21 +294,28 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
               {fotos.map((f, i) => (
                 <li
                   key={f.id}
+                  ref={(el) => {
+                    if (el) miniaturas.current.set(f.id, el);
+                    else miniaturas.current.delete(f.id);
+                  }}
                   draggable
                   onDragStart={(e) => {
-                    setArrastando(i);
+                    ordemNoInicio.current = fotos.map((x) => x.id).join();
+                    setArrastando(f.id);
                     e.dataTransfer.effectAllowed = "move";
                   }}
-                  onDragEnd={() => setArrastando(null)}
-                  onDragOver={(e) => arrastando !== null && e.preventDefault()}
+                  onDragEnd={terminarArraste}
+                  onDragOver={(e) => {
+                    if (arrastando === null) return;
+                    e.preventDefault();
+                    abrirEspaco(e.currentTarget, f.id);
+                  }}
                   onDrop={(e) => {
                     if (arrastando === null) return;
                     e.preventDefault();
                     e.stopPropagation();
-                    mover(arrastando, i);
-                    setArrastando(null);
                   }}
-                  className={`group transition-opacity ${arrastando === i ? "opacity-30" : ""}`}
+                  className={`group transition-opacity duration-200 ${arrastando === f.id ? "opacity-30" : ""}`}
                 >
                   <div
                     className={`relative aspect-[4/3] cursor-grab overflow-hidden rounded-[10px] bg-mist active:cursor-grabbing`}
