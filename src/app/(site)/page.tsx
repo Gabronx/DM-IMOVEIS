@@ -4,6 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
 import Avaliacoes from "@/components/home/Avaliacoes";
+import ListaBairros from "@/components/home/ListaBairros";
 import CardImovel from "@/components/imovel/CardImovel";
 import Parallax from "@/components/motion/Parallax";
 import { IconSeta } from "@/components/ui/Icons";
@@ -126,27 +127,7 @@ export default async function Home() {
                 Imóveis selecionados nos bairros mais procurados de Curitiba e da região metropolitana.
               </p>
             </div>
-            {/* Celular: grade de 2 colunas (dois bairros por linha); telas maiores: 2 colunas corridas */}
-            <ul data-reveal className="grid grid-cols-2 gap-x-4 border-t border-line sm:block sm:columns-2 sm:gap-x-10">
-              {bairros.map((b) => (
-                <li key={`${b.bairro}-${b.cidade}`} className="break-inside-avoid border-b border-line">
-                  <Link
-                    href={`/comprar?bairro=${encodeURIComponent(b.bairro)}`}
-                    className="group flex items-center justify-between gap-4 py-4"
-                  >
-                    <span className="min-w-0">
-                      <span className="block font-serif text-[1.25rem] leading-tight transition-colors duration-300 group-hover:text-gold sm:text-[1.5rem]">
-                        {b.bairro}
-                      </span>
-                      <span className="text-[0.8125rem] text-graphite">
-                        {b.cidade} · {b.total} {b.total === 1 ? "imóvel" : "imóveis"}
-                      </span>
-                    </span>
-                    <IconSeta className="hidden size-5 shrink-0 -translate-x-2 text-gold opacity-0 sm:block transition-all duration-500 ease-[var(--ease-soft)] group-hover:translate-x-0 group-hover:opacity-100" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <ListaBairros bairros={bairros} />
           </div>
         </section>
 

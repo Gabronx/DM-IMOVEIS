@@ -31,7 +31,8 @@ export default function CardImovel({
         />
         {/* Selos: tipo e Reservado em cima; Estuda permuta embaixo à direita; Exclusivo é a faixa no pé da foto */}
         <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          <span className={`${selo} min-w-0 truncate bg-paper/90 text-ink backdrop-blur-sm`}>{imovel.tipo}</span>
+          {/* Sem backdrop-blur: com um por card, a rolagem de listas longas pesava */}
+          <span className={`${selo} min-w-0 truncate bg-paper/95 text-ink`}>{imovel.tipo}</span>
           {imovel.reservado && <span className={`${selo} shrink-0 bg-gold text-white`}>Reservado</span>}
         </div>
         {imovel.aceitaPermuta && (
