@@ -76,8 +76,9 @@ export default function FormContato() {
         <textarea
           name="mensagem"
           rows={5}
+          maxLength={500}
           defaultValue={v.mensagem}
-          className={`${campoCls} resize-y`}
+          className={`${campoCls} resize-none`}
           {...a11y(`${id}-msg`, e.mensagem)}
         />
       </Campo>

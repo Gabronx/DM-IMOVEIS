@@ -112,8 +112,9 @@ export default function FormInteresse({ codigo }: { codigo: string }) {
           id={`${id}-msg`}
           name="mensagem"
           rows={3}
+          maxLength={500}
           defaultValue={v.mensagem ?? `Olá! Tenho interesse no imóvel cód. ${codigo}.`}
-          className={`${campoCls} resize-y`}
+          className={`${campoCls} resize-none`}
         />
       </div>
 

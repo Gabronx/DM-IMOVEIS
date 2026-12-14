@@ -104,9 +104,10 @@ export default function FormAnuncie() {
           id={`${id}-obs`}
           name="observacoes"
           rows={4}
+          maxLength={500}
           placeholder="Metragem, número de quartos, valor pretendido, melhor horário para contato…"
           defaultValue={v.observacoes}
-          className={`${campoCls} resize-y`}
+          className={`${campoCls} resize-none`}
         />
       </Campo>
 

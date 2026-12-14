@@ -81,6 +81,7 @@ export default function FormMensagemRapida({ codigo }: { codigo: string }) {
           id={`${id}-msg`}
           name="mensagem"
           rows={dados ? 2 : 3}
+          maxLength={500}
           value={mensagem}
           onChange={(ev) => setMensagem(ev.target.value)}
           className={`${campoCls} mt-0 resize-none`}
