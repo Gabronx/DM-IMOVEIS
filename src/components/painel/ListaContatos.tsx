@@ -2,6 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { excluirLead, marcarLead } from "@/app/painel/acoes";
+import { IconWhatsApp } from "@/components/ui/Icons";
 import type { Lead } from "@/lib/painel/dados";
 
 const origens: Record<Lead["origem"], string> = {
@@ -36,13 +37,17 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
   return (
     <ul className="mt-6 space-y-3">
       {lista.map((l) => (
-        <li key={l.id} className={`rounded-[16px] p-5 ${l.lido ? "bg-white" : "bg-[linear-gradient(110deg,var(--color-gold-soft),white_55%)]"}`}>
+        <li key={l.id} className={`relative rounded-[16px] p-5 ${l.lido ? "bg-white" : "bg-[linear-gradient(110deg,var(--color-gold-soft),white_55%)]"}`}>
+          {!l.lido && (
+            <span className="absolute -top-2.5 left-5 rounded-full bg-gold px-2.5 py-0.5 text-[0.75rem] font-semibold text-white shadow-sm">
+              Novo
+            </span>
+          )}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="flex flex-wrap items-center gap-2 text-[0.75rem] text-graphite">
-                {!l.lido && <span className="rounded-full bg-gold px-2 py-0.5 font-semibold text-white">Novo</span>}
+              <p className="flex items-center gap-2 text-[0.75rem] whitespace-nowrap text-graphite">
                 <span>{origens[l.origem]}</span>
-                {l.imovel_codigo && <span>· Imóvel {l.imovel_codigo}</span>}
+                {l.imovel_codigo && <span>· {l.imovel_codigo}</span>}
                 <span>· {data.format(new Date(l.criado_em))}</span>
               </p>
               <p className="mt-1 text-[1.125rem] font-medium">{l.nome}</p>
@@ -53,9 +58,16 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                 · {l.telefone}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 text-[0.8125rem]">
-              <a href={whatsapp(l.telefone, l.nome)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-ink px-4 py-2 text-white hover:bg-gold">
-                Responder no WhatsApp
+            <div className="flex w-full flex-nowrap items-center gap-2 text-[0.8125rem] md:w-auto">
+              <a
+                href={whatsapp(l.telefone, l.nome)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Responder no WhatsApp"
+                title="Responder no WhatsApp"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white hover:bg-gold"
+              >
+                <IconWhatsApp className="size-[1.125rem]" />
               </a>
               <button
                 type="button"
@@ -65,9 +77,11 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                     await marcarLead(l.id, !l.lido);
                   })
                 }
+                aria-label={l.lido ? "Marcar como novo" : "Marcar como lido"}
+                title={l.lido ? "Marcar como novo" : "Marcar como lido"}
                 className="rounded-full bg-mist px-4 py-2 transition-colors hover:bg-ink hover:text-white"
               >
-                {l.lido ? "Marcar como novo" : "Marcar como lido"}
+                {l.lido ? "Desmarcar" : "Marcar"}
               </button>
               <button
                 type="button"
@@ -78,7 +92,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                     await excluirLead(l.id);
                   });
                 }}
-                className="rounded-full px-3 py-2 text-red-700 hover:bg-red-50"
+                className="ml-auto rounded-full px-3 py-2 text-red-700 hover:bg-red-50 md:ml-0"
               >
                 Apagar
               </button>
