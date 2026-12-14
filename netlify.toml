@@ -14,3 +14,7 @@
 # números. O script só carrega depois que o visitante aceita os cookies (src/components/layout/Analytics.tsx).
 [context.production.environment]
   NEXT_PUBLIC_GA_ID = "G-VL6G2X83MX"
+  # Endereço oficial do site (links canônicos, sitemap, e-mails de lead).
+  NEXT_PUBLIC_SITE_URL = "https://dmconsultimoveis.com.br"
+  # Libera a indexação no Google (robots.txt e meta tags). Só na produção.
+  NEXT_PUBLIC_INDEXAR = "true"
