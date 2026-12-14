@@ -277,6 +277,28 @@ export async function getBairros() {
   return [...mapa.values()].sort((a, b) => b.total - a.total || a.bairro.localeCompare(b.bairro));
 }
 
+export type BairroPagina = { slug: string; bairro: string; cidade: string; total: number };
+
+/** Bairros que viram página própria (/comprar/[bairro]), deduplicados por slug (fica o de mais imóveis). */
+export async function getBairrosPaginas(): Promise<BairroPagina[]> {
+  const bairros = await getBairros();
+  const porSlug = new Map<string, BairroPagina>();
+  for (const b of bairros) {
+    const slug = slugificar(b.bairro);
+    const atual = porSlug.get(slug);
+    if (!atual || b.total > atual.total) porSlug.set(slug, { slug, bairro: b.bairro, cidade: b.cidade, total: b.total });
+  }
+  return [...porSlug.values()];
+}
+
+/** Imóveis à venda de um bairro, pelo slug da URL (null se o bairro não existe). */
+export async function getImoveisDoBairro(slug: string) {
+  const alvo = (await getBairrosPaginas()).find((b) => b.slug === slug);
+  if (!alvo) return null;
+  const imoveis = (await getImoveis("venda")).filter((i) => i.bairro === alvo.bairro && i.cidade === alvo.cidade);
+  return { ...alvo, imoveis };
+}
+
 export type OpcoesBusca = {
   cidades: string[];
   bairros: { bairro: string; cidade: string }[];

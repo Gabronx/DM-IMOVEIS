@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { empresa } from "@/content/site";
-import { getImoveis, urlImovel } from "@/lib/imoveis";
+import { getBairrosPaginas, getImoveis, urlImovel } from "@/lib/imoveis";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = empresa.siteUrl;
-  const imoveis = await getImoveis();
+  const [imoveis, bairros] = await Promise.all([getImoveis(), getBairrosPaginas()]);
   const paginas: MetadataRoute.Sitemap = [
     { url: base, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/comprar`, changeFrequency: "daily", priority: 0.9 },
@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [
     ...paginas,
+    ...bairros.map((b) => ({
+      url: `${base}/comprar/${b.slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     ...imoveis.map((i) => ({
       url: `${base}${urlImovel(i)}`,
       lastModified: i.atualizadoEm,

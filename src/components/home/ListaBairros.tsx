@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconSeta } from "@/components/ui/Icons";
+import { slugificar } from "@/lib/slug";
 
 type Bairro = { bairro: string; cidade: string; total: number };
 
@@ -44,7 +45,7 @@ function Grade({ itens, id, className = "" }: { itens: Bairro[]; id?: string; cl
     <ul id={id} className={`grid grid-cols-2 gap-x-4 sm:block sm:columns-2 sm:gap-x-10 ${className}`}>
       {itens.map((b) => (
         <li key={`${b.bairro}-${b.cidade}`} className="break-inside-avoid border-b border-line">
-          <Link href={`/comprar?bairro=${encodeURIComponent(b.bairro)}`} className="group flex items-center justify-between gap-4 py-4">
+          <Link href={`/comprar/${slugificar(b.bairro)}`} className="group flex items-center justify-between gap-4 py-4">
             <span className="min-w-0">
               <span className="block font-serif text-[1.25rem] leading-tight transition-colors duration-300 group-hover:text-gold sm:text-[1.5rem]">
                 {b.bairro}
