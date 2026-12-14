@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
@@ -13,6 +14,10 @@ import { empresa, linkWhatsApp } from "@/content/site";
 import { getHome } from "@/lib/conteudo";
 import { getBairros, getDestaques, getImoveis, getOpcoesBusca } from "@/lib/imoveis";
 import { jsonLd as serializarJsonLd } from "@/lib/jsonld";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const home = await getHome();
@@ -31,6 +36,7 @@ export default async function Home() {
     telephone: `+${empresa.whatsapp}`,
     email: empresa.email,
     image: `${empresa.siteUrl}/img/site/hero/imagem.jpg`,
+    logo: `${empresa.siteUrl}/img/simbolo-dm-preto.png`,
     address: {
       "@type": "PostalAddress",
       streetAddress: `${empresa.endereco.logradouro} - ${empresa.endereco.bairro}`,
