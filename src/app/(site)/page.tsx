@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
 import Avaliacoes from "@/components/home/Avaliacoes";
 import ListaBairros from "@/components/home/ListaBairros";
+import FAQ from "@/components/home/FAQ";
 import CardImovel from "@/components/imovel/CardImovel";
 import Parallax from "@/components/motion/Parallax";
 import { IconSeta } from "@/components/ui/Icons";
@@ -179,6 +180,9 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {/* ---------------- Perguntas frequentes (última seção antes do rodapé) ---------------- */}
+        <FAQ className="container-page pb-20 md:pb-28" />
       </main>
       <Footer />
 
