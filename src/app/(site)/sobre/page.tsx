@@ -93,8 +93,8 @@ export default async function Sobre() {
           <div data-reveal className="flex flex-col items-start gap-8 border-t border-line pt-16 md:flex-row md:items-end md:justify-between">
             <p className="font-serif text-[2.5rem] leading-[1.05] md:text-[3.25rem]">
               {/* Duas linhas no computador; no celular quebra naturalmente */}
-              <span className="md:block md:whitespace-nowrap">Vamos conversar sobre</span>{" "}
-              <span className="md:block md:whitespace-nowrap">o seu próximo passo?</span>
+              <span className="md:block md:whitespace-nowrap">Seu próximo passo começa</span>{" "}
+              <span className="md:block md:whitespace-nowrap">com uma boa conversa.</span>
             </p>
             <div className="flex flex-wrap gap-3">
               <a
