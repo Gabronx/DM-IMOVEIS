@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // Em dev o otimizador do Next baixa e reprocessa cada foto do Supabase na hora, e com
+    // galerias grandes isso estoura o tempo limite ("upstream image response timed out"),
+    // deixando a página travada nos esqueletos. Fora de produção, servimos as imagens direto
+    // da origem (sem otimização local). Em produção nada muda: otimizadas e em cache na CDN.
+    unoptimized: !producao,
     formats: ["image/avif", "image/webp"],
     // 85 para as fotos grandes de ambiente (banner, faixas); 75 (padrão) para o resto
     qualities: [75, 85],
