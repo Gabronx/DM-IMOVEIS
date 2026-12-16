@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition, type DragEvent } from "react";
 import { supabaseNavegador } from "@/lib/supabase/navegador";
 import { BUCKET_FOTOS, urlFoto } from "@/lib/supabase/config";
-import { apagarFoto, fotosAlteradas } from "@/app/painel/acoes";
+import { apagarFoto, apagarFotos, fotosAlteradas } from "@/app/painel/acoes";
 import type { FotoPainel } from "@/lib/painel/dados";
 import { prepararFoto } from "@/lib/painel/foto";
 import { ErroFoto, pareceFoto } from "@/lib/painel/formatosApple";
+import { useConfirmacao } from "./Confirmacao";
 
 const IconeFoto = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
@@ -30,9 +31,11 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   const [arrastando, setArrastando] = useState<string | null>(null); // id da foto sendo arrastada
   const [soltarArquivos, setSoltarArquivos] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [selecao, setSelecao] = useState<Set<string>>(new Set()); // ids das fotos marcadas para apagar em massa
   const [, iniciar] = useTransition();
   const entrada = useRef<HTMLInputElement>(null);
   const supabase = supabaseNavegador();
+  const { confirmar, dialogo } = useConfirmacao();
 
   /* ---------- Animação da troca de ordem (FLIP) ----------
      Durante o arraste a lista já muda de ordem e as outras miniaturas deslizam para abrir espaço,
@@ -131,10 +134,51 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
   }
 
   async function apagar(foto: FotoPainel) {
-    if (!confirm("Excluir esta foto? Não dá para desfazer.")) return;
+    if (!(await confirmar({ titulo: "Excluir esta foto?", descricao: "Essa ação não pode ser desfeita." }))) return;
     setFotos((v) => v.filter((f) => f.id !== foto.id));
+    tirarDaSelecao(foto.id);
     // No servidor: a sessão do navegador não consegue apagar o arquivo do Storage (ver apagarFoto)
     const r = await apagarFoto(foto.id);
+    if (r.erro) setAviso(r.erro);
+    router.refresh();
+  }
+
+  /* ---------- Seleção em massa ---------- */
+  const todasSelecionadas = fotos.length > 0 && selecao.size === fotos.length;
+
+  function alternarSelecao(id: string) {
+    setSelecao((s) => {
+      const nova = new Set(s);
+      if (nova.has(id)) nova.delete(id);
+      else nova.add(id);
+      return nova;
+    });
+  }
+
+  function tirarDaSelecao(id: string) {
+    setSelecao((s) => {
+      if (!s.has(id)) return s;
+      const nova = new Set(s);
+      nova.delete(id);
+      return nova;
+    });
+  }
+
+  function selecionarTodas() {
+    setSelecao(todasSelecionadas ? new Set() : new Set(fotos.map((f) => f.id)));
+  }
+
+  async function apagarSelecionadas() {
+    const ids = fotos.filter((f) => selecao.has(f.id)).map((f) => f.id);
+    if (!ids.length) return;
+    const ok = await confirmar({
+      titulo: `Excluir ${ids.length} ${ids.length === 1 ? "foto" : "fotos"}?`,
+      descricao: "Essa ação não pode ser desfeita.",
+    });
+    if (!ok) return;
+    setFotos((v) => v.filter((f) => !selecao.has(f.id)));
+    setSelecao(new Set());
+    const r = await apagarFotos(ids);
     if (r.erro) setAviso(r.erro);
     router.refresh();
   }
@@ -290,6 +334,35 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
               </button>
             </div>
 
+            {/* ---------- Seleção em massa ----------
+               O grupo da direita fica sempre montado (só invisível quando nada está marcado),
+               para a barra não mudar de altura ao surgir o botão "Excluir selecionadas". */}
+            <div className="mt-3 flex items-center gap-x-4 border-t border-line pt-3">
+              <button
+                type="button"
+                onClick={selecionarTodas}
+                className="text-[0.8125rem] font-medium text-graphite underline-offset-4 transition-colors hover:text-ink hover:underline"
+              >
+                {todasSelecionadas ? "Limpar seleção" : "Selecionar todas"}
+              </button>
+              <div
+                aria-hidden={selecao.size === 0}
+                className={`ml-auto flex items-center gap-x-4 ${selecao.size === 0 ? "invisible pointer-events-none" : ""}`}
+              >
+                <span className="hidden text-[0.8125rem] text-graphite sm:inline">
+                  {selecao.size} de {fotos.length} selecionada{selecao.size === 1 ? "" : "s"}
+                </span>
+                <button
+                  type="button"
+                  onClick={apagarSelecionadas}
+                  disabled={selecao.size === 0}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-[0.8125rem] font-medium text-white transition-colors hover:bg-red-700"
+                >
+                  ✕ Excluir selecionadas
+                </button>
+              </div>
+            </div>
+
             <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
               {fotos.map((f, i) => (
                 <li
@@ -317,11 +390,26 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
                   }}
                   className={`group transition-opacity duration-200 ${arrastando === f.id ? "opacity-30" : ""}`}
                 >
-                  <div
-                    className={`relative aspect-[4/3] cursor-grab overflow-hidden rounded-[10px] bg-mist active:cursor-grabbing`}
-                  >
+                  <div className="relative aspect-[4/3] cursor-grab overflow-hidden rounded-[10px] bg-mist active:cursor-grabbing">
                     <Image src={f.url} alt={f.legenda || `Foto ${i + 1}`} fill sizes="140px" className="object-cover transition-transform duration-[1200ms] ease-[var(--ease-soft)] group-hover:scale-[1.06]" draggable={false} />
-                    <span className={`absolute left-1.5 top-1.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums ${i === 0 ? "bg-gold text-white" : "bg-paper/90"}`}>
+                    {/* Checkbox de seleção (para apagar em massa) */}
+                    <button
+                      type="button"
+                      onClick={() => alternarSelecao(f.id)}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      aria-pressed={selecao.has(f.id)}
+                      aria-label={`${selecao.has(f.id) ? "Desmarcar" : "Selecionar"} foto ${i + 1}`}
+                      className={`absolute left-1.5 top-1.5 z-10 flex size-6 items-center justify-center rounded-full border transition-all duration-200 focus-visible:opacity-100 ${
+                        selecao.has(f.id)
+                          ? "border-gold bg-gold text-white"
+                          : "border-white/80 bg-black/40 text-white/0 hover:bg-black/60 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100"
+                      } ${selecao.size > 0 ? "pointer-fine:opacity-100" : ""}`}
+                    >
+                      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
+                        <path d="m5 12.5 4.5 4.5L19 7" />
+                      </svg>
+                    </button>
+                    <span className={`absolute bottom-1.5 left-1.5 rounded-full px-1.5 text-[0.6875rem] font-medium tabular-nums ${i === 0 ? "bg-gold text-white" : "bg-paper/90"}`}>
                       {i + 1}
                     </span>
                     <button
@@ -389,6 +477,8 @@ export default function GerenciadorFotos({ imovelId, fotosIniciais }: { imovelId
           {aviso && <p className="mt-1 text-red-700">{aviso}</p>}
         </div>
       )}
+
+      {dialogo}
     </section>
   );
 }

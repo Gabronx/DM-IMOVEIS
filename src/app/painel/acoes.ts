@@ -281,6 +281,18 @@ export async function apagarFoto(id: string) {
   return { ok: true };
 }
 
+/** Seleção em massa: apaga os arquivos do Storage e as linhas de várias fotos de uma vez. */
+export async function apagarFotos(ids: string[]) {
+  const { supabase } = await exigirUsuario();
+  if (!ids.length) return { ok: true };
+  const { data } = await supabase.from("fotos").select("caminho").in("id", ids);
+  await apagarArquivos((data ?? []).map((f) => f.caminho));
+  const { error } = await supabase.from("fotos").delete().in("id", ids);
+  if (error) return { erro: "Não foi possível excluir as fotos." };
+  atualizarSite();
+  return { ok: true };
+}
+
 /** Chamado pelo painel depois de enviar, reordenar, legendar ou apagar fotos (feito direto do navegador). */
 export async function fotosAlteradas() {
   await exigirUsuario();

@@ -4,6 +4,7 @@ import { useOptimistic, useTransition } from "react";
 import { excluirLead, marcarLead } from "@/app/painel/acoes";
 import { IconWhatsApp } from "@/components/ui/Icons";
 import type { Lead } from "@/lib/painel/dados";
+import { useConfirmacao } from "./Confirmacao";
 
 const origens: Record<Lead["origem"], string> = {
   "interesse-imovel": "Interesse em imóvel",
@@ -25,6 +26,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
       : atual.map((l) => (l.id === mudanca.id ? { ...l, lido: mudanca.lido ?? l.lido } : l)),
   );
   const [, iniciar] = useTransition();
+  const { confirmar, dialogo } = useConfirmacao();
 
   if (lista.length === 0) {
     return (
@@ -35,8 +37,10 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
   }
 
   return (
-    <ul className="mt-6 space-y-3">
-      {lista.map((l) => (
+    <>
+      {dialogo}
+      <ul className="mt-6 space-y-3">
+        {lista.map((l) => (
         <li key={l.id} className={`relative rounded-[16px] p-5 ${l.lido ? "bg-white" : "bg-[linear-gradient(110deg,var(--color-gold-soft),white_55%)]"}`}>
           {!l.lido && (
             <span className="absolute -top-2.5 left-5 rounded-full bg-gold px-2.5 py-0.5 text-[0.75rem] font-semibold text-white shadow-sm">
@@ -58,16 +62,18 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                 · {l.telefone}
               </p>
             </div>
-            <div className="flex w-full flex-nowrap items-center gap-2 text-[0.8125rem] md:w-auto">
+            <div className="flex w-full flex-nowrap items-center gap-2 text-[0.8125rem] md:w-auto md:flex-wrap">
               <a
                 href={whatsapp(l.telefone, l.nome)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Responder no WhatsApp"
                 title="Responder no WhatsApp"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-white hover:bg-gold"
+                className="flex size-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink text-white transition-colors hover:bg-gold md:h-auto md:w-auto md:px-4 md:py-2"
               >
-                <IconWhatsApp className="size-[1.125rem]" />
+                {/* Mobile: só o ícone; desktop: botão com texto, como era antes */}
+                <IconWhatsApp className="size-[1.125rem] md:hidden" />
+                <span className="hidden md:inline">Responder no WhatsApp</span>
               </a>
               <button
                 type="button"
@@ -79,14 +85,21 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
                 }
                 aria-label={l.lido ? "Marcar como novo" : "Marcar como lido"}
                 title={l.lido ? "Marcar como novo" : "Marcar como lido"}
-                className="rounded-full bg-mist px-4 py-2 transition-colors hover:bg-ink hover:text-white"
+                className="whitespace-nowrap rounded-full bg-mist px-4 py-2 transition-colors hover:bg-ink hover:text-white"
               >
-                {l.lido ? "Desmarcar" : "Marcar"}
+                {/* Mobile: texto curto; desktop: texto completo, como era antes */}
+                <span className="md:hidden">{l.lido ? "Desmarcar" : "Marcar"}</span>
+                <span className="hidden md:inline">{l.lido ? "Marcar como novo" : "Marcar como lido"}</span>
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (!confirm(`Apagar o contato de ${l.nome}?`)) return;
+                onClick={async () => {
+                  const ok = await confirmar({
+                    titulo: `Apagar o contato de ${l.nome}?`,
+                    descricao: "Essa ação não pode ser desfeita.",
+                    rotuloConfirmar: "Apagar",
+                  });
+                  if (!ok) return;
                   iniciar(async () => {
                     alterar({ id: l.id, removido: true });
                     await excluirLead(l.id);
@@ -110,6 +123,7 @@ export default function ListaContatos({ leads }: { leads: Lead[] }) {
           )}
         </li>
       ))}
-    </ul>
+      </ul>
+    </>
   );
 }
