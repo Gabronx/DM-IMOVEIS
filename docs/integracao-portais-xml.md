@@ -4,8 +4,11 @@
 > nos portais **Grupo Zap (ZAP + VivaReal)**, **Chaves na Mão** e **ImovelWeb /
 > Wimoveis** a partir do nosso banco (Supabase), sem cadastro manual em cada portal.
 >
-> Status: **planejamento** (nada implementado). Aguardando decisão da Deborah de
-> adotar o site como fonte única. Última atualização: 17/12/2026.
+> Status (17/12/2026): a Deborah confirmou adotar o site como fonte única.
+> **Implementado:** feed VRSync (`/feed/vrsync.xml`) + conversão de fotos para JPG
+> (`/feed/foto.jpg`); feed OpenNavent (`/feed/opennavent.xml`). **Pendente:** bloco
+> `caracteristicas` do OpenNavent (depende do catálogo da API deles), webhook de
+> leads do Zap, homologação e validação oficial. Branch `feat/integracao-portais-xml`.
 
 ---
 
