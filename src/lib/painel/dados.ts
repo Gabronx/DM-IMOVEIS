@@ -54,7 +54,7 @@ export type ImovelPainel = {
 
 export type Lead = {
   id: string;
-  origem: "interesse-imovel" | "anuncie" | "contato";
+  origem: "interesse-imovel" | "anuncie" | "contato" | "portal";
   nome: string;
   email: string;
   telefone: string;

@@ -6,9 +6,10 @@
 >
 > Status (17/12/2026): a Deborah confirmou adotar o site como fonte única.
 > **Implementado:** feed VRSync (`/feed/vrsync.xml`) + conversão de fotos para JPG
-> (`/feed/foto.jpg`); feed OpenNavent (`/feed/opennavent.xml`). **Pendente:** bloco
-> `caracteristicas` do OpenNavent (depende do catálogo da API deles), webhook de
-> leads do Zap, homologação e validação oficial. Branch `feat/integracao-portais-xml`.
+> (`/feed/foto.jpg`); feed OpenNavent (`/feed/opennavent.xml`); webhook de leads do
+> Zap (`/api/leads/zap`, Basic Auth + idempotência por `originLeadId`). **Pendente:**
+> bloco `caracteristicas` do OpenNavent (catálogo da API deles), homologação e
+> validação oficial, Secret Keys. Branch `feat/integracao-portais-xml`.
 
 ---
 
