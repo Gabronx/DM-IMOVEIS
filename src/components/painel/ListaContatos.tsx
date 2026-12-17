@@ -10,6 +10,7 @@ const origens: Record<Lead["origem"], string> = {
   "interesse-imovel": "Interesse em imóvel",
   anuncie: "Quer anunciar",
   contato: "Contato",
+  portal: "Portal",
 };
 const data = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
 

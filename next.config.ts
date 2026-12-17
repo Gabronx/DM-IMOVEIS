@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // sharp (conversão webp→JPG no feed dos portais) é um módulo nativo: não deve ser empacotado.
+  serverExternalPackages: ["sharp"],
   images: {
     // Em dev o otimizador do Next baixa e reprocessa cada foto do Supabase na hora, e com
     // galerias grandes isso estoura o tempo limite ("upstream image response timed out"),

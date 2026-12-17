@@ -30,7 +30,8 @@
     "react-aria": "^3.50.0",
     "react-dom": "19.3.0",
     "react-stately": "^3.48.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

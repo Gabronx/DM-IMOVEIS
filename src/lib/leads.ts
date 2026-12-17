@@ -19,13 +19,15 @@ import { supabaseAdmin } from "./supabase/admin";
  */
 
 export type Lead = {
-  origem: "interesse-imovel" | "anuncie" | "contato";
+  origem: "interesse-imovel" | "anuncie" | "contato" | "portal";
   nome: string;
   email: string;
   telefone: string;
   mensagem?: string;
   imovel?: { codigo: string; titulo: string; url: string };
   extras?: Record<string, string>;
+  /** Id do lead no sistema de origem (ex.: originLeadId do Zap); garante que não entre duplicado. */
+  externoId?: string;
 };
 
 function escapar(s: string) {
@@ -133,6 +135,15 @@ export async function enviarLead(lead: Lead) {
   const banco = supabaseAdmin();
   let id: string | null = null;
   if (banco) {
+    // Idempotência: lead de origem externa (portal) que já chegou antes não entra de novo
+    // nem dispara aviso. Protege contra os reenvios do webhook.
+    if (lead.externoId) {
+      const { data: existente } = await banco.from("leads").select("id").eq("externo_id", lead.externoId).maybeSingle();
+      if (existente) {
+        console.info(`[lead] duplicado ignorado externo_id=${lead.externoId} origem=${lead.origem}`);
+        return;
+      }
+    }
     const { data, error } = await banco
       .from("leads")
       .insert({
@@ -143,9 +154,15 @@ export async function enviarLead(lead: Lead) {
         mensagem: lead.mensagem ?? null,
         imovel_codigo: lead.imovel?.codigo ?? null,
         extras: lead.extras ?? {},
+        externo_id: lead.externoId ?? null,
       })
       .select("id")
       .single();
+    // 23505 = violação de índice único (externo_id): outro envio do mesmo lead passou primeiro.
+    if (error?.code === "23505") {
+      console.info(`[lead] duplicado ignorado externo_id=${lead.externoId} origem=${lead.origem}`);
+      return;
+    }
     if (error) throw new Error(`Banco: ${error.message}`);
     id = data.id;
   }
